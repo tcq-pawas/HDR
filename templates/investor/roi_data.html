@@ -16,7 +16,7 @@
 <div class="roi-data-page">
     <!-- ROI Summary Cards -->
     <div class="row g-4 mb-4 kpi-row roi-summary-cards">
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 col-xl-3 kpi-summary-card">
             <div class="bg-success text-white kpi-card">
                 <h5>Total Returns</h5>
                 <h2 class="fw-bold fs-2">${{ roi_analysis.total_returns|intcomma }}</h2>
@@ -25,7 +25,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 col-xl-3 kpi-summary-card">
             <div class="bg-primary text-white kpi-card">
                 <h5>Average ROI</h5>
                 <h2 class="fw-bold fs-2">{{ roi_analysis.total_roi_percentage|floatformat:2 }}%</h2>
@@ -34,7 +34,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 col-xl-3 kpi-summary-card">
             <div class="bg-info text-white kpi-card">
                 <h5>Active Records</h5>
                 <h2 class="fw-bold fs-2">{{ roi_analysis.active_roi_records }}</h2>
@@ -43,7 +43,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 col-xl-3 kpi-summary-card">
             <div class="bg-warning text-white kpi-card">
                 <h5>Months Tracked</h5>
                 <h2 class="fw-bold fs-2">{{ roi_analysis.monthly_returns|length }}</h2>
@@ -129,7 +129,7 @@
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="6" class="text-center text-muted">No monthly returns data available</td>
+                            <td colspan="6" class="text-center text-muted rio-table-empty">No monthly returns data available</td>
                         </tr>
                         {% endfor %}
                     </tbody>
