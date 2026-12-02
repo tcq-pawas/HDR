@@ -134,7 +134,8 @@ def property_detail(request, pk):
     if not is_user_admin:
         kwargs['is_admin_list'] = False
         
-    property_obj = get_object_or_404(Property, **kwargs)
+    property_obj = get_object_or_404(
+        Property.objects.prefetch_related('images', 'videos'), **kwargs)
     form = InquiryForm()
     
     # Check if this property is saved by current user
@@ -154,6 +155,7 @@ def property_detail(request, pk):
     return render(request, 'buy/property_detail.html', {
         'property': property_obj,
         'images': property_obj.images.all(),
+        'videos': property_obj.videos.all(),
         'form': form,
         'is_saved': is_saved,
         'similar_properties': similar_properties

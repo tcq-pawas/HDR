@@ -491,6 +491,26 @@
         font-size: 0.9rem;
     }
 
+    .thumbnail.video-thumbnail {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eef4f0;
+        position: relative;
+    }
+
+    .thumbnail.video-thumbnail .video-thumb-icon {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0F6A3C;
+        font-size: 1.6rem;
+        background: rgba(238, 244, 240, 0.55);
+        border-radius: 10px;
+    }
+
     /* Features Strip */
     .features-strip {
         display: grid;
@@ -1528,10 +1548,15 @@
                         <img src="{{ property.images.first.image.url }}" alt="{{ property.title }}" class="main-image"
                             id="mainImage">
                         {% else %}
-                        <div
+                        <div id="mainMediaPlaceholder"
                             style="width:100%; height:100%; background:#f5f5f5; display:flex; align-items:center; justify-content:center; color:#999;">
                             <i class="bi bi-image" style="font-size:4rem;"></i>
                         </div>
+                        {% endif %}
+
+                        {% if videos %}
+                        <video id="mainVideo" controls playsinline preload="metadata"
+                            style="display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#000; z-index:6;"></video>
                         {% endif %}
 
                         {% if property.images.count > 1 or property.featured_image and property.images.count > 0 %}
@@ -1562,7 +1587,7 @@
                     </div>
 
                     <!-- Thumbnail Gallery -->
-                    {% if property.images.all %}
+                    {% if property.images.all or videos %}
                     <div class="thumbnail-gallery">
                         {% if property.featured_image %}
                         <img src="{{ property.featured_image.url }}" alt="Cover Thumbnail"
@@ -1583,6 +1608,13 @@
                             +{{ property.images.count|add:"-5" }}
                         </div>
                         {% endif %}
+
+                        {% for vid in videos %}
+                        <div class="thumbnail video-thumbnail" data-video-url="{{ vid.video.url }}"
+                            onclick="changeVideo(this)" title="Property video">
+                            <span class="video-thumb-icon"><i class="bi bi-play-circle-fill"></i></span>
+                        </div>
+                        {% endfor %}
                     </div>
                     {% endif %}
                 </div>
@@ -2199,7 +2231,37 @@
         return document.querySelectorAll('img.thumbnail');
     }
 
+    function hideMainVideo() {
+        const mainVideo = document.getElementById('mainVideo');
+        if (mainVideo) {
+            mainVideo.pause();
+            mainVideo.style.display = 'none';
+        }
+        const mainImage = document.getElementById('mainImage');
+        if (mainImage) mainImage.style.display = '';
+        const placeholder = document.getElementById('mainMediaPlaceholder');
+        if (placeholder) placeholder.style.display = '';
+    }
+
+    function changeVideo(thumb) {
+        const url = thumb.getAttribute('data-video-url');
+        const mainVideo = document.getElementById('mainVideo');
+        if (!mainVideo || !url) return;
+        if (mainVideo.dataset.src !== url) {
+            mainVideo.src = url;
+            mainVideo.dataset.src = url;
+        }
+        mainVideo.style.display = 'block';
+        const mainImage = document.getElementById('mainImage');
+        if (mainImage) mainImage.style.display = 'none';
+        const placeholder = document.getElementById('mainMediaPlaceholder');
+        if (placeholder) placeholder.style.display = 'none';
+        document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
+        thumb.classList.add('active');
+    }
+
     function changeImage(src, index) {
+        hideMainVideo();
         const mainImage = document.getElementById('mainImage');
         const idx = parseInt(index);
         if (mainImage) {
@@ -2229,6 +2291,14 @@
             changeImage(thumbs[currentImageIndex].src, currentImageIndex);
         }
     }
+
+    // If the property has videos but no images, show the first video by default
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!document.getElementById('mainImage')) {
+            const firstVideoThumb = document.querySelector('.thumbnail.video-thumbnail');
+            if (firstVideoThumb) changeVideo(firstVideoThumb);
+        }
+    });
 
     document.addEventListener('keydown', (e) => {
         if (lightbox && lightbox.classList.contains('open')) {

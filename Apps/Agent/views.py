@@ -14,7 +14,7 @@ from datetime import timedelta
 import csv
 
 from django.views.decorators.http import require_GET
-from Apps.PublicPage.models import Property, PropertyInquiry, LocationData, PropertyImage
+from Apps.PublicPage.models import Property, PropertyInquiry, LocationData, PropertyImage, PropertyVideo
 from Apps.Administration.auth_utils import get_user_role
 from Apps.Subscriptions.models import UserSubscription
 from Apps.Subscriptions.utils import (
@@ -557,6 +557,13 @@ def _save_new_property(form, request, property_type, is_admin=False):
         except ValidationError:
             pass
 
+    for video in request.FILES.getlist('property_videos'):
+        try:
+            validate_video_file(video)
+            PropertyVideo.objects.create(property=property_obj, video=video)
+        except ValidationError:
+            pass
+
     return property_obj
 
 
@@ -636,7 +643,15 @@ def property_edit(request, pk):
                     PropertyImage.objects.create(property=property_obj, image=image, category='General')
                 except ValidationError:
                     pass
-                
+
+            # Save uploaded property videos
+            for video in request.FILES.getlist('property_videos'):
+                try:
+                    validate_video_file(video)
+                    PropertyVideo.objects.create(property=property_obj, video=video)
+                except ValidationError:
+                    pass
+
             messages.success(request, "Property updated successfully!")
             if is_admin:
                 return redirect('admin_dash:admin-property-list')
@@ -651,14 +666,16 @@ def property_edit(request, pk):
         else:
             form = PropertyForm(instance=property_obj)
     
-    # Get property images
+    # Get property images and videos
     images = property_obj.images.all()
-    
+    videos = property_obj.videos.all()
+
     base_template = 'administration/admin_base.html' if is_admin else 'agent/agent_base.html'
     context = {
         'form': form,
         'property': property_obj,
         'images': images,
+        'videos': videos,
         'property_type': property_type,
         'title': f'Edit Property - {property_obj.title}',
         'base_template': base_template
@@ -670,6 +687,28 @@ def property_edit(request, pk):
     if property_type == 'plot':
         return render(request, 'agent/plots_small_land_form.html', context)
     return render(request, 'agent/property_form.html', context)
+
+
+@login_required
+def property_video_delete(request, pk):
+    """Delete a previously uploaded property video"""
+    user_role = get_user_role(request.user)
+    if user_role not in ['agent', 'owner', 'admin'] and not request.user.is_superuser and not request.user.is_staff:
+        raise PermissionDenied("Access denied. This page is only accessible to agents, owners, or admins.")
+
+    is_admin = user_role == 'admin' or request.user.is_superuser or request.user.is_staff
+    video = get_object_or_404(PropertyVideo.objects.select_related('property__seller'), pk=pk)
+
+    if not is_admin and video.property.seller_id != request.user.pk:
+        raise PermissionDenied("You can only delete videos on your own properties.")
+
+    if request.method == 'POST':
+        property_pk = video.property_id
+        video.delete()
+        messages.success(request, "Video deleted successfully!")
+        return redirect('agent:property_edit', pk=property_pk)
+
+    return redirect('agent:property_edit', pk=video.property_id)
 
 
 @login_required

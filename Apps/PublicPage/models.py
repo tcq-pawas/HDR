@@ -805,6 +805,21 @@ class WebsiteEnquiry(models.Model):
         return f"{self.enquiry_id} — {self.full_name} ({self.get_status_display()})"
 
 
+class PropertyVideo(models.Model):
+    """Videos uploaded for a property listing (MP4, MOV, WebM)."""
+    property = models.ForeignKey(Property, related_name='videos', on_delete=models.CASCADE)
+    video = models.FileField(upload_to=get_property_image_path, storage=PropertyMediaStorage())
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Property Video"
+        verbose_name_plural = "Property Videos"
+        ordering = ['-uploaded_at']
+
+    def __str__(self):
+        return f"Video for {self.property.title}"
+
+
 class LocationData(models.Model):
     """Model to store location data from CSV import"""
     geo_name_id = models.IntegerField(unique=True, primary_key=True)
