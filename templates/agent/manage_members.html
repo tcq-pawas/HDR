@@ -84,42 +84,61 @@
                     </td>
                     <td class="text-end pe-4 py-3">
                         {% if not m.is_owner %}
-                            {% if row.invite_url %}
-                            <button type="button"
-                                    class="btn btn-outline-secondary btn-sm action-btn"
-                                    data-copy-link="{{ row.invite_url }}"
-                                    title="Copy invitation link">
-                                <i class="bi bi-clipboard"></i> Copy Link
-                            </button>
-                            <form method="post"
-                                  action="{% url 'organization:resend-invitation' organization.id m.id %}"
-                                  class="d-inline">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-outline-primary btn-sm action-btn">
-                                    <i class="bi bi-envelope"></i> Resend
+                            <div class="dropdown d-inline-block">
+                                <button class="btn btn-sm btn-light border rounded-2 px-2 py-1"
+                                        type="button"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false"
+                                        title="Actions">
+                                    <i class="bi bi-three-dots-vertical"></i>
                                 </button>
-                            </form>
-                            {% endif %}
-                            {% if m.status != 'inactive' %}
-                            <form method="post"
-                                  action="{% url 'organization:deactivate-agent' organization.id m.id %}"
-                                  onsubmit="return confirm('Deactivate {{ m.agent.email }}?');"
-                                  class="d-inline">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-outline-warning btn-sm action-btn">
-                                    <i class="bi bi-pause-circle"></i> Deactivate
-                                </button>
-                            </form>
-                            {% endif %}
-                            <form method="post"
-                                  action="{% url 'organization:remove-agent' organization.id m.id %}"
-                                  onsubmit="return confirm('Remove {{ m.agent.email }} from this organization?');"
-                                  class="d-inline">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-outline-danger btn-sm action-btn">
-                                    <i class="bi bi-person-x"></i> Remove
-                                </button>
-                            </form>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">
+                                    {% if row.invite_url %}
+                                    <li>
+                                        <button type="button"
+                                                class="dropdown-item d-flex align-items-center gap-2"
+                                                data-copy-link="{{ row.invite_url }}">
+                                            <i class="bi bi-clipboard text-secondary"></i> Copy Link
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <form method="post"
+                                              action="{% url 'organization:resend-invitation' organization.id m.id %}"
+                                              class="m-0">
+                                            {% csrf_token %}
+                                            <button type="submit" class="dropdown-item d-flex align-items-center gap-2">
+                                                <i class="bi bi-envelope text-primary"></i> Resend
+                                            </button>
+                                        </form>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    {% endif %}
+                                    {% if m.status != 'inactive' %}
+                                    <li>
+                                        <form method="post"
+                                              action="{% url 'organization:deactivate-agent' organization.id m.id %}"
+                                              onsubmit="return confirm('Deactivate {{ m.agent.email }}?');"
+                                              class="m-0">
+                                            {% csrf_token %}
+                                            <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-warning">
+                                                <i class="bi bi-pause-circle"></i> Deactivate
+                                            </button>
+                                        </form>
+                                    </li>
+                                    {% endif %}
+                                    <li>
+                                        <form method="post"
+                                              action="{% url 'organization:remove-agent' organization.id m.id %}"
+                                              onsubmit="return confirm('Remove {{ m.agent.email }} from this organization?');"
+                                              class="m-0">
+                                            {% csrf_token %}
+                                            <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger">
+                                                <i class="bi bi-person-x"></i> Remove
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
                         {% endif %}
                     </td>
                     {% endif %}
