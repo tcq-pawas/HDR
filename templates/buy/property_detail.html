@@ -800,6 +800,23 @@
         border-color: #0a502d;
     }
 
+    .btn-disabled-auth,
+    .btn-disabled-auth:hover {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .btn-primary.btn-disabled-auth:hover {
+        background: #0F6A3C;
+    }
+
+    .btn-secondary.btn-disabled-auth:hover {
+        background: white;
+        border-color: #0F6A3C;
+    }
+
     .action-row {
         display: flex;
         gap: 12px;
@@ -1813,13 +1830,27 @@
                         </div>
                     </div>
                     <div class="agent-buttons">
-                        <a href="tel: {{ property.seller.agent_profile.phone }}" class="btn-primary">
-                            <i class="bi bi-telephone-fill"></i> Contact Agent
-                        </a>
-                        <a href="https://wa.me/{{ property.seller.agent_profile.phone }}" target="_blank" class="btn-secondary">
-                            <i class="bi bi-whatsapp"></i> WhatsApp
-                        </a>
+                        {% if user.is_authenticated %}
+                            <a href="tel:{{ property.seller.agent_profile.phone }}" class="btn-primary">
+                                <i class="bi bi-telephone-fill"></i> Contact Agent
+                            </a>
+                            <a href="https://wa.me/{{ property.seller.agent_profile.phone }}" target="_blank" class="btn-secondary">
+                                <i class="bi bi-whatsapp"></i> WhatsApp
+                            </a>
+                        {% else %}
+                            <button type="button" class="btn-primary btn-disabled-auth" disabled title="Please login to contact agent">
+                                <i class="bi bi-telephone-fill"></i> Contact Agent
+                            </button>
+                            <button type="button" class="btn-secondary btn-disabled-auth" disabled title="Please login to contact via WhatsApp">
+                                <i class="bi bi-whatsapp"></i> WhatsApp
+                            </button>
+                        {% endif %}
                     </div>
+                    {% if not user.is_authenticated %}
+                    <p style="font-size: 0.78rem; color: #64748b; text-align: center; margin-top: 8px; margin-bottom: 12px;">
+                        <i class="bi bi-lock-fill"></i> <a href="{% url 'auth:login' %}?next={{ request.path }}" style="color: #0F6A3C; font-weight: 600; text-decoration: none;">Login</a> to contact agent or message on WhatsApp.
+                    </p>
+                    {% endif %}
                     <div class="action-row">
                         <a href="javascript:void(0)" class="action-link" onclick="shareProperty('{{ property.title|escapejs }}', window.location.href)">
                             <i class="bi bi-share"></i> <span id="shareBtnText">Share</span>
@@ -1833,6 +1864,14 @@
                 <!-- Enquiry Form -->
                 <div class="card enquiry-form-section">
                     <h3>Request More Information</h3>
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show py-2 px-3 mb-3" role="alert" style="font-size: 0.88rem; border-radius: 10px;">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="padding: 0.7rem;"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
                     <form method="post" action="{% url 'buy:send_inquiry' property.id %}">
                         {% csrf_token %}
                         <div class="form-group">
@@ -1844,7 +1883,10 @@
                         </div>
                         <div class="form-group">
                             <label for="{{ form.phone.id_for_label }}">Phone</label>
-                            <input type="tel" name="phone" id="phone" required placeholder="Enter your phone number">
+                            {{ form.phone }}
+                            {% if form.phone.errors %}
+                            <small style="color:#dc3545;">{{ form.phone.errors }}</small>
+                            {% endif %}
                         </div>
                         <div class="form-group">
                             <label for="{{ form.email.id_for_label }}">Email</label>

@@ -1,4 +1,5 @@
 from django import forms
+from django.core.validators import RegexValidator
 from Apps.PublicPage.models import PropertyInquiry
 
 class PropertySearchForm(forms.Form):
@@ -115,6 +116,29 @@ class PropertySearchForm(forms.Form):
     )
 
 class InquiryForm(forms.ModelForm):
+    phone_regex = RegexValidator(
+        regex=r'^\d{10}$',
+        message="Phone number must be exactly 10 digits."
+    )
+    phone = forms.CharField(
+        validators=[phone_regex],
+        max_length=10,
+        min_length=10,
+        required=True,
+        widget=forms.TextInput(attrs={
+            'id': 'phone',
+            'type': 'tel',
+            'class': 'form-control',
+            'placeholder': 'Enter 10-digit phone number',
+            'maxlength': '10',
+            'minlength': '10',
+            'pattern': '[0-9]{10}',
+            'inputmode': 'numeric',
+            'title': 'Please enter a valid 10-digit phone number',
+            'oninput': "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);",
+        })
+    )
+
     class Meta:
         model = PropertyInquiry
         fields = ['name', 'email', 'message']
@@ -123,3 +147,9 @@ class InquiryForm(forms.ModelForm):
             'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Enter your email address'}),
             'message': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Write your message or inquiry details here...'}),
         }
+
+    def clean_phone(self):
+        phone = (self.cleaned_data.get('phone') or '').strip()
+        if not phone.isdigit() or len(phone) != 10:
+            raise forms.ValidationError("Phone number must be exactly 10 digits.")
+        return phone

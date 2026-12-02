@@ -71,8 +71,50 @@ class BuyAppTests(TestCase):
     def test_send_inquiry(self):
         response = self.client.post(reverse('buy:send_inquiry', args=[self.approved_prop.pk]), {
             'name': 'John Doe',
+            'phone': '9876543210',
             'email': 'john@example.com',
             'message': 'Is this listing still available?'
         })
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(PropertyInquiry.objects.filter(related_property=self.approved_prop, email='john@example.com').exists())
+        self.assertTrue(
+            PropertyInquiry.objects.filter(
+                related_property=self.approved_prop,
+                email='john@example.com',
+                phone_number='9876543210',
+            ).exists()
+        )
+
+    def test_send_inquiry_rejects_invalid_phone(self):
+        for bad_phone in ['986456464545645655', '12345', '98765abcde']:
+            response = self.client.post(reverse('buy:send_inquiry', args=[self.approved_prop.pk]), {
+                'name': 'Bad Phone',
+                'phone': bad_phone,
+                'email': 'bad@example.com',
+                'message': 'Testing invalid phone'
+            })
+            self.assertEqual(response.status_code, 302)
+            self.assertFalse(
+                PropertyInquiry.objects.filter(related_property=self.approved_prop, email='bad@example.com').exists()
+            )
+
+    def test_contact_buttons_require_login(self):
+        from Apps.Agent.models import AgentProfile
+        seller = User.objects.create_user(username='seller1', password='password123')
+        AgentProfile.objects.create(user=seller, phone='9988776655')
+        self.approved_prop.seller = seller
+        self.approved_prop.save()
+
+        # Anonymous user sees disabled buttons without tel:/wa.me links
+        anon_resp = self.client.get(reverse('buy:property_detail', args=[self.approved_prop.pk]))
+        self.assertEqual(anon_resp.status_code, 200)
+        self.assertContains(anon_resp, 'disabled title="Please login to contact agent"')
+        self.assertNotContains(anon_resp, 'tel:9988776655')
+        self.assertNotContains(anon_resp, 'wa.me/9988776655')
+
+        # Logged-in user sees active tel:/wa.me links
+        self.client.login(username='buyer1', password='password123')
+        auth_resp = self.client.get(reverse('buy:property_detail', args=[self.approved_prop.pk]))
+        self.assertEqual(auth_resp.status_code, 200)
+        self.assertNotContains(auth_resp, 'disabled title="Please login to contact agent"')
+        self.assertContains(auth_resp, 'tel:9988776655')
+        self.assertContains(auth_resp, 'wa.me/9988776655')

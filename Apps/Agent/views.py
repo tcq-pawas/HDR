@@ -844,10 +844,19 @@ def lead_detail(request, pk):
     
     lead = get_object_or_404(Lead.objects.select_related('property', 'agent'), pk=pk, agent=request.user)
     follow_ups = lead.follow_ups.all().order_by('-scheduled_date')
+    inquiries = []
+    if lead.phone:
+        inquiries = PropertyInquiry.objects.filter(
+            agent_profile__user=request.user,
+            phone_number=lead.phone
+        ).select_related('related_property').order_by('-created_at')
+        if inquiries.exists():
+            follow_ups = follow_ups.exclude(notes__startswith="Inquiry for '")
     
     context = {
         'lead': lead,
         'follow_ups': follow_ups,
+        'inquiries': inquiries,
     }
     
     return render(request, 'agent/lead_detail.html', context)
