@@ -93,18 +93,34 @@
                 </div>
             </div>
             <div class="profile-right">
-                <a href="tel:{{ agent.phone|default:'+919506688688' }}" class="action-btn call-btn">
-                    <i class="fas fa-phone"></i>
-                    Call Now
-                </a>
-                <a href="https://wa.me/{{ agent.phone|default:'919506688688' }}" class="action-btn whatsapp-btn" target="_blank">
-                    <i class="fab fa-whatsapp"></i>
-                    WhatsApp
-                </a>
+                {% if user.is_authenticated %}
+                    <a href="tel:{{ agent.phone|default:'+919506688688' }}" class="action-btn call-btn">
+                        <i class="fas fa-phone"></i>
+                        Call Now
+                    </a>
+                    <a href="https://wa.me/{{ agent.phone|default:'919506688688' }}" class="action-btn whatsapp-btn" target="_blank">
+                        <i class="fab fa-whatsapp"></i>
+                        WhatsApp
+                    </a>
+                {% else %}
+                    <button type="button" class="action-btn call-btn btn-disabled-auth" disabled title="Please login to call agent">
+                        <i class="fas fa-phone"></i>
+                        Call Now
+                    </button>
+                    <button type="button" class="action-btn whatsapp-btn btn-disabled-auth" disabled title="Please login to contact via WhatsApp">
+                        <i class="fab fa-whatsapp"></i>
+                        WhatsApp
+                    </button>
+                {% endif %}
                 <button class="action-btn share-btn" onclick="shareProfile()">
                     <i class="fas fa-share-alt"></i>
                     Share Profile
                 </button>
+                {% if not user.is_authenticated %}
+                <p style="font-size: 0.78rem; color: #64748b; text-align: center; margin: 2px 0 0;">
+                    <i class="fas fa-lock"></i> <a href="{% url 'auth:login' %}?next={{ request.path }}" style="color: #0F6A3C; font-weight: 600; text-decoration: none;">Login</a> to call or WhatsApp.
+                </p>
+                {% endif %}
             </div>
         </div>
     </div>
@@ -797,6 +813,22 @@
     .share-btn:hover {
         background: #0F6A3C;
         color: white;
+    }
+
+    .btn-disabled-auth,
+    .btn-disabled-auth:hover {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .call-btn.btn-disabled-auth:hover {
+        background: #10B981;
+    }
+
+    .whatsapp-btn.btn-disabled-auth:hover {
+        background: #25D366;
     }
 
     /* Statistics Section */

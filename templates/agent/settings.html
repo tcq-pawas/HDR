@@ -205,6 +205,29 @@ function setMsg(id, text, color) {
     if (el) { el.textContent = text; el.style.color = color || '#374151'; }
 }
 
+let otpResendInterval = null;
+
+function startResendTimer(btn) {
+    if (otpResendInterval) {
+        clearInterval(otpResendInterval);
+    }
+    let secondsLeft = 60;
+    btn.disabled = true;
+    btn.textContent = `Resend OTP in ${secondsLeft}s`;
+
+    otpResendInterval = setInterval(() => {
+        secondsLeft -= 1;
+        if (secondsLeft > 0) {
+            btn.textContent = `Resend OTP in ${secondsLeft}s`;
+        } else {
+            clearInterval(otpResendInterval);
+            otpResendInterval = null;
+            btn.disabled = false;
+            btn.textContent = 'Resend OTP';
+        }
+    }, 1000);
+}
+
 function sendMobileOTP() {
     const phone = document.getElementById('otp-phone-input').value.trim();
     if (!phone) { setMsg('otp-send-msg', 'Please enter your mobile number.', '#dc2626'); return; }
@@ -228,6 +251,7 @@ function sendMobileOTP() {
             setMsg('otp-send-msg', '✓ OTP sent! Check your SMS.', '#16a34a');
             document.getElementById('otp-step-verify').style.display = 'block';
             document.getElementById('otp-code-input').focus();
+            startResendTimer(btn);
         } else {
             setMsg('otp-send-msg', data.message || 'Failed to send OTP.', '#dc2626');
             btn.disabled = false;
@@ -278,6 +302,10 @@ function verifyMobileOTP() {
 }
 
 function resetOTPFlow() {
+    if (otpResendInterval) {
+        clearInterval(otpResendInterval);
+        otpResendInterval = null;
+    }
     document.getElementById('otp-step-verify').style.display = 'none';
     document.getElementById('otp-send-btn').disabled = false;
     document.getElementById('otp-send-btn').textContent = 'Send OTP';
