@@ -1,6 +1,6 @@
 from django.contrib import admin
 from import_export.admin import ImportExportModelAdmin
-from .models import Property, PropertyImage, PropertyInquiry
+from .models import Property, PropertyImage, PropertyInquiry, PropertyVideo
 from .models import ContactInquiry, Inquiry
 from .models import WebsiteEnquiry, LocationData
 from .resources import LocationDataResource
@@ -16,6 +16,15 @@ class PropertyImageAdmin(admin.ModelAdmin):
     list_display = ('property', 'category', 'image')
     list_filter = ('category',)
     search_fields = ('property__title',)
+    autocomplete_fields = ('property',)
+
+
+@admin.register(PropertyVideo)
+class PropertyVideoAdmin(admin.ModelAdmin):
+    list_display = ('property', 'video', 'uploaded_at')
+    search_fields = ('property__title',)
+    readonly_fields = ('uploaded_at',)
+    date_hierarchy = 'uploaded_at'
     autocomplete_fields = ('property',)
 
 

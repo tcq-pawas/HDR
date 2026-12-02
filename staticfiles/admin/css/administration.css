@@ -961,6 +961,9 @@ h1, h2, h3, h4, h5, h6,
    SMALL PHONES — 480px and below
    ============================================================ */
 @media (max-width: 480px) {
+    .modal .modal-footer{
+        gap:8px !important;
+    }
     .main-content-wrapper {
         padding: 64px 10px 16px;
     }
@@ -1912,10 +1915,12 @@ h1, h2, h3, h4, h5, h6,
 .property-slug {
     display: block;
     max-width: 220px;
+    min-width: 200px;
     margin-top: 3px;
     color: #94a3b8 !important;
     font-size: .65rem;
     line-height: 1.3;
+    white-space: normal;
     overflow-wrap: anywhere;
 }
 
@@ -4373,6 +4378,12 @@ h1, h2, h3, h4, h5, h6,
     }
 }
 
+@media (max-width: 769px){
+    .filter-bar-modern .dropdown-menu{
+        left:auto !important;
+    }
+}
+
 @media (max-width: 767.98px) {
 
     html,
@@ -4487,10 +4498,10 @@ h1, h2, h3, h4, h5, h6,
 
     .filter-bar-modern .dropdown-menu {
         position: absolute !important;
-        left: auto !important;
+        left: 0 !important;
         right: 0 !important;
-        width: min(260px, calc(100vw - 30px));
-        max-width: calc(100vw - 30px);
+        width: min(260px, calc(100vw - 24px));
+        max-width: calc(100vw - 24px);
         max-height: 220px;
         overflow-y: auto;
         z-index: 1080;
@@ -4641,6 +4652,9 @@ h1, h2, h3, h4, h5, h6,
 }
 
 @media (max-width: 420px) {
+    .filter-bar-modern .dropdown-menu {
+        left: -190px !important;
+    }
     .container-fluid {
         padding-left: 7px !important;
         padding-right: 7px !important;
@@ -4668,11 +4682,6 @@ h1, h2, h3, h4, h5, h6,
     .filter-bar-modern .form-select,
     .filter-bar-modern .btn {
         font-size: .72rem;
-    }
-
-    .filter-bar-modern .dropdown-menu {
-        width: calc(100vw - 24px);
-        max-width: calc(100vw - 24px);
     }
 
     .card-body {
@@ -6324,7 +6333,9 @@ h1, h2, h3, h4, h5, h6,
     min-width: 56px;
     border-radius: 8px;
 }
-
+.property-review-table td:first-child {
+    min-width: 320px;
+}
 .property-info {
     min-width: 0;
     max-width: 220px;
@@ -6335,6 +6346,7 @@ h1, h2, h3, h4, h5, h6,
     font-weight: 600;
     line-height: 1.3;
     word-break: break-word;
+    /* white-space: normal; */
 }
 
 .property-info-slug {
@@ -6343,6 +6355,12 @@ h1, h2, h3, h4, h5, h6,
     line-height: 1.3;
     word-break: break-all;
     margin-top: 3px;
+}
+
+.property-info-title,
+.property-info-slug{
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 /* Badges */
@@ -6428,6 +6446,7 @@ h1, h2, h3, h4, h5, h6,
     line-height: 1.3;
     margin-bottom: 3px;
     word-break: break-word;
+    white-space: normal; 
 }
 
 .mobile-property-slug {
@@ -6435,6 +6454,7 @@ h1, h2, h3, h4, h5, h6,
     color: #6c757d;
     word-break: break-all;
     line-height: 1.3;
+    white-space: normal; 
 }
 
 .mobile-property-id {
@@ -6849,6 +6869,27 @@ h1, h2, h3, h4, h5, h6,
     color: #0d6efd;
     font-weight: 600;
 }
+.property-review-action-btn{
+    flex-wrap: wrap;
+}
+
+.property-review-action-btn button{
+    padding:8px 15px;
+}
+
+.property-review-action-btn button:nth-child(1){
+    min-height:3.125rem;
+}
+
+.property-review-action-btn button:nth-child(2){
+    min-height:3.125rem;
+}
+
+.property-review-action-btn .status-bg-danger ,
+.property-review-action-btn .status-bg-success {
+    width:300px;
+    min-width: 140px;
+}
 
 /* .budget-date-container {
     border:2px solid green;
@@ -7077,6 +7118,18 @@ h1, h2, h3, h4, h5, h6,
 }
 
 @media (max-width: 768px) {
+    .property-review-action-btn button{
+       padding:5px 13px;
+    }
+
+    .property-review-action-btn button:nth-child(1){
+       min-height:2.5rem;
+    } 
+
+    .property-review-action-btn button:nth-child(2){
+        min-height:2.5rem;
+    }
+
     .reports-page {
         width: 100%;
         padding: 0;
@@ -7625,6 +7678,9 @@ h1, h2, h3, h4, h5, h6,
 
 /* Table card header responsive */
 @media (max-width: 767.98px) {
+    .row.mb-4.action-btn-box > .col-12{
+        padding:4px;
+    }
     .card-header .d-flex.justify-content-between.align-items-center {
         flex-direction: column;
         align-items: stretch !important;
@@ -8677,6 +8733,23 @@ h1, h2, h3, h4, h5, h6,
     color: var(--primary);
 }
 
+.property-review-action-btn .status-bg-danger ,
+.property-review-action-btn .status-bg-success {
+    width:230px;
+}
+
+.communication-form-row{
+    display: flex;
+}
+
+.communication-form-field {
+    min-width: 0;              
+}
+.communication-form-field .form-control,
+.communication-form-field .form-select {
+    width: 100%;
+}
+
 /* View Profile Responsive */
 @media (min-width: 1400px) {
     .profile-container {
@@ -8761,6 +8834,12 @@ h1, h2, h3, h4, h5, h6,
 }
 
 @media (max-width:768px){
+    .property-review-action-btn .status-bg-danger ,
+    .property-review-action-btn .status-bg-success {
+        width:250px;
+        min-width: 110px;
+        font-size: 13px !important;
+    }
     .main-content-wrapper .property-summary-card h6.summary-card-title {
         font-size: 0.9rem;
     }
@@ -8917,6 +8996,14 @@ h1, h2, h3, h4, h5, h6,
 }
 
 @media (max-width: 480px) {
+    .property-review-action-btn .status-bg-danger ,
+    .property-review-action-btn .status-bg-success {
+        width:290px;
+    }
+    .communication-form-actions{
+        flex-direction: column;
+        gap:10px !important;
+    }
     .profile-breadcrumb {
         font-size: 0.72rem;
     }

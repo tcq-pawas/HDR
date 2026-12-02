@@ -223,21 +223,16 @@
 
                 <!-- Actions -->
                 <td>
-                    <div class="action-cell">
-                        <a href="{% url 'agent:lead_detail' lead.id %}" class="btn-view" title="View Lead">
+                    <div class="action-buttons">
+                        <a href="{% url 'agent:lead_detail' lead.id %}" class="action-btn view-btn" title="View Lead">
                             <i class="bi bi-eye"></i>
                         </a>
-                        <div class="btn-more" title="More options" onclick="toggleDropdown(event, 'drop-{{ lead.id }}')">
-                            <i class="bi bi-three-dots-vertical"></i>
-                            <div id="drop-{{ lead.id }}" class="lead-dropdown">
-                                <a href="{% url 'agent:lead_edit' lead.id %}">
-                                    <i class="bi bi-pencil"></i> Edit
-                                </a>
-                                <a href="{% url 'agent:lead_add_followup' lead.id %}">
-                                    <i class="bi bi-plus-circle"></i> Follow-up
-                                </a>
-                            </div>
-                        </div>
+                        <a href="{% url 'agent:lead_edit' lead.id %}" class="action-btn edit-btn" title="Edit Lead">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a href="{% url 'agent:lead_add_followup' lead.id %}" class="action-btn followup-btn" title="Add Follow-up">
+                            <i class="bi bi-plus-circle"></i>
+                        </a>
                     </div>
                 </td>
             </tr>
@@ -291,16 +286,6 @@
     </div>
 
 <script>
-function toggleDropdown(event, id) {
-    event.stopPropagation();
-    const drop = document.getElementById(id);
-    const allDrops = document.querySelectorAll('.lead-dropdown');
-    allDrops.forEach(d => { if (d.id !== id) d.style.display = 'none'; });
-    drop.style.display = drop.style.display === 'none' ? 'block' : 'none';
-}
-document.addEventListener('click', () => {
-    document.querySelectorAll('.lead-dropdown').forEach(d => d.style.display = 'none');
-});
 // Auto-submit on date change
 document.querySelectorAll('input[type="date"]').forEach(el => {
     el.addEventListener('change', () => document.getElementById('leadFilterForm').submit());

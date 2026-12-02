@@ -63,7 +63,7 @@
             align-items: center !important;
             justify-content: space-between !important;
             height: 100% !important;
-            width: 100% !important;
+            width: 99% !important;
             padding: 0 24px 0 20px !important;
         }
 
@@ -320,6 +320,11 @@
 
         /* Desktop Mini-Sidebar (Collapsed State) */
         @media (min-width: 769px) {
+            .customer-dashboard #sidebar.offcanvas {
+                visibility: visible !important;
+                transform: none !important;
+                z-index: 1000 !important;
+            }
             body.sidebar-collapsed .sidebar {
                 width: 78px !important;
                 min-width: 78px !important;
@@ -448,12 +453,27 @@
         }
 
         @media (max-width: 768px) {
+            .customer-header .header-page-title {
+                display: none;
+            }
             .customer-header {
                 left: 0 !important;
                 width: 100% !important;
             }
             .customer-header .header-content {
                 padding: 0 16px !important;
+            }
+            .customer-dashboard #sidebar.offcanvas {
+                width: min(280px, 86vw) !important;
+                max-width: 280px;
+                z-index: 1045 !important;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .customer-dashboard #sidebar.offcanvas,
+            body.customer-dashboard .offcanvas-backdrop {
+                transition: none !important;
             }
         }
     </style>
@@ -494,7 +514,7 @@
         <div class="header-content">
             <!-- Left: Sidebar toggle + Page Title -->
             <div class="header-left">
-                <button type="button" class="sidebar-toggle-btn" onclick="toggleSidebar()" aria-label="Toggle Navigation">
+                <button type="button" class="sidebar-toggle-btn" onclick="toggleSidebar()" aria-label="Toggle Navigation" aria-controls="sidebar" aria-expanded="false">
                     <i class="bi bi-list"></i>
                 </button>
                 <h1 class="header-page-title mb-0">
@@ -580,7 +600,7 @@
              FIXED SIDEBAR
              ===================================================== -->
 
-        <div class="sidebar p-3" id="sidebar">
+        <div class="sidebar p-3 offcanvas offcanvas-start" id="sidebar" tabindex="-1" aria-label="Customer navigation">
 
             <!-- HHectare Logo Container -->
             <a class="sidebar-brand-box" href="{% url 'customer:dashboard' %}">
@@ -723,21 +743,18 @@
 
     <script>
 
-        /*
-         * Toggle Sidebar
-         *
-         * Closed:
-         *     Sidebar hidden
-         *     Hamburger visible
-         *
-         * Open:
-         *     Sidebar visible
-         *     Hamburger hidden
-         */
         function toggleSidebar() {
             if (window.innerWidth <= 768) {
                 const sidebar = document.getElementById('sidebar');
-                if (sidebar) sidebar.classList.toggle('show');
+                if (sidebar && window.bootstrap && bootstrap.Offcanvas) {
+                    bootstrap.Offcanvas.getOrCreateInstance(sidebar, {
+                        backdrop: true,
+                        keyboard: true,
+                        scroll: false
+                    }).toggle();
+                } else if (sidebar) {
+                    console.error('Bootstrap Offcanvas is unavailable; customer sidebar cannot open.');
+                }
             } else {
                 document.body.classList.toggle('sidebar-collapsed');
                 try {
@@ -746,89 +763,37 @@
             }
         }
 
+        const customerSidebar = document.getElementById('sidebar');
+        const customerSidebarToggle = document.querySelector('.sidebar-toggle-btn');
 
-        /*
-         * =========================================================
-         * CLOSE SIDEBAR WHEN CLICKING OUTSIDE
-         * =========================================================
-         */
+        if (customerSidebar && customerSidebarToggle) {
+            customerSidebar.addEventListener('show.bs.offcanvas', function () {
+                customerSidebarToggle.setAttribute('aria-expanded', 'true');
+            });
+            customerSidebar.addEventListener('hide.bs.offcanvas', function () {
+                const isDesktopExpanded = window.innerWidth > 768 &&
+                    !document.body.classList.contains('sidebar-collapsed');
+                customerSidebarToggle.setAttribute('aria-expanded', isDesktopExpanded ? 'true' : 'false');
+            });
 
-        document.addEventListener('click', function (event) {
-
-            const sidebar = document.getElementById('sidebar');
-            const toggle = document.querySelector('.mobile-menu-toggle');
-
-
-            if (!sidebar || !toggle) {
-                return;
-            }
-
-
-            /*
-             * Only apply this behavior on mobile.
-             */
-            if (window.innerWidth <= 768) {
-
-
-                /*
-                 * If sidebar is open and the user clicks outside
-                 * both the sidebar and hamburger button...
-                 */
-                if (
-                    sidebar.classList.contains('show') &&
-                    !sidebar.contains(event.target) &&
-                    !toggle.contains(event.target)
-                ) {
-
-                    /*
-                     * Close sidebar.
-                     */
-                    sidebar.classList.remove('show');
-
-
-                    /*
-                     * Show hamburger again.
-                     */
-                    toggle.classList.remove('hide');
-
-                }
-
-            }
-
-        });
-
-
-        /*
-         * =========================================================
-         * HANDLE WINDOW RESIZE
-         * =========================================================
-         */
+            const sidebarIsExpanded = window.innerWidth <= 768
+                ? customerSidebar.classList.contains('show')
+                : !document.body.classList.contains('sidebar-collapsed');
+            customerSidebarToggle.setAttribute('aria-expanded', sidebarIsExpanded ? 'true' : 'false');
+        }
 
         window.addEventListener('resize', function () {
-
-            const sidebar = document.getElementById('sidebar');
-            const toggle = document.querySelector('.mobile-menu-toggle');
-
-
-            if (!sidebar || !toggle) {
-                return;
+            if (window.innerWidth > 768 && customerSidebar && customerSidebar.classList.contains('show') &&
+                window.bootstrap && bootstrap.Offcanvas) {
+                const offcanvas = bootstrap.Offcanvas.getInstance(customerSidebar);
+                if (offcanvas) offcanvas.hide();
             }
-
-
-            /*
-             * When moving to desktop:
-             *
-             * - Close sidebar
-             * - Reset hamburger state
-             */
-            if (window.innerWidth > 768) {
-
-                sidebar.classList.remove('show');
-
-                toggle.classList.remove('hide');
-
+            if (customerSidebarToggle) {
+                const isExpanded = window.innerWidth <= 768 
+                    ? Boolean(customerSidebar && customerSidebar.classList.contains('show'))
+                    : !document.body.classList.contains('sidebar-collapsed');
+                customerSidebarToggle.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
             }
-
         });
 
     </script>

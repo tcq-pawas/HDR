@@ -171,17 +171,17 @@
 
                                 </div>
 
-                                <div class="inquiry-filter-actions d-flex align-items-center gap-2 flex-shrink-0">
-                                    <button type="submit" class="btn btn-brand" style="border-radius:10px; height:42px; color:var(--primary) ; border: 2px solid var(--primary); width: auto; flex: 0 0 auto;">
+                                <div class="inquiry-filter-actions d-flex align-items-center gap-2">
+                                    <button type="submit" class="btn btn-brand inquiry-filter-action" aria-label="Apply filters" title="Apply filters">
                                         <i class="fas fa-search"></i> 
                                     </button>
-                                    <a href="{% url 'admin_dash:inquiry-management-page' %}" class="btn btn-outline-secondary d-flex align-items-center justify-content-center" style="height:42px; border-radius:10px; color:var(--primary) ; border: 2px solid var(--primary); width: auto; flex: 0 0 auto;">
+                                    <a href="{% url 'admin_dash:inquiry-management-page' %}" class="btn btn-outline-secondary inquiry-filter-action" aria-label="Reset filters" title="Reset filters">
                                         <i class="fas fa-rotate-left"></i> 
                                     </a>
                                     <div class="dropdown">
-                                        <button class="btn btn-outline-secondary dropdown-toggle" id="exportDropdownBtn" type="button"
+                                        <button class="btn btn-outline-secondary dropdown-toggle inquiry-filter-action" id="exportDropdownBtn" type="button"
                                                 data-bs-toggle="dropdown" data-bs-boundary="viewport" aria-expanded="false"
-                                                style="border-radius:10px; height:42px; white-space: nowrap; color:var(--primary) ; border: 2px solid var(--primary); width: auto; flex: 0 0 auto;">
+                                                aria-label="Export inquiries" title="Export inquiries">
                                             <i class="fas fa-download"></i> 
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="exportDropdownBtn">
@@ -885,7 +885,27 @@
         gap: 8px;
         flex: 0 0 auto;
         width: auto;
+        margin-left: auto;
     }
+
+    .inquiry-filter-actions .inquiry-filter-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 42px;
+        width: 42px;
+        min-width: 42px;
+        height: 42px;
+        padding: 0;
+        border-radius: 10px;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+    }
+
+    .inquiry-filter-actions .dropdown {
+        flex: 0 0 42px;
+    }
+
     /* Mobile (< 768px): Compact layout */
     @media (max-width: 767.98px) {
         .search-control {
@@ -906,13 +926,19 @@
         
         /* Keep action buttons compact on mobile */
         .inquiry-filter-actions {
-            flex: 0 0 auto;
-            width: auto;
+            flex: 1 1 100%;
+            width: 100%;
+            margin-left: 0;
         }
     }
+
     @media (max-width:375px){
         .inquiry-filter-row{
             gap:0.6rem;
+        }
+
+        .inquiry-filter-actions {
+            justify-content: flex-start;
         }
     }
 </style>

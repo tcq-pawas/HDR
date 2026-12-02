@@ -273,6 +273,10 @@
             transition: width 0.3s ease, min-width 0.3s ease, max-width 0.3s ease, transform 0.3s ease !important;
         }
 
+        .investor-dashboard .investor-sidebar-overlay {
+            display: none;
+        }
+
         .investor-dashboard .main-content {
             margin-left: 220px !important;
             width: calc(100% - 220px) !important;
@@ -418,6 +422,32 @@
         }
 
         @media (max-width: 768px) {
+            .investor-header .header-page-title {
+                display: none;
+            }
+            
+            .investor-dashboard .sidebar {
+                z-index: 1002;
+            }
+
+            .investor-dashboard .investor-sidebar-overlay {
+                display: block;
+                position: fixed;
+                inset: 0;
+                border: 0;
+                padding: 0;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 1001;
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s ease;
+            }
+
+            .investor-dashboard.mobile-sidebar-open .investor-sidebar-overlay {
+                opacity: 0.5;
+                visibility: visible;
+            }
+
             .investor-header {
                 left: 0 !important;
                 width: 100% !important;
@@ -530,6 +560,8 @@
         </div>
     </header>
 
+    <button type="button" class="investor-sidebar-overlay" aria-label="Close navigation"></button>
+
     <div class="app-container">
         <!-- Fixed Sidebar -->
         <div class="sidebar p-3" id="sidebar">
@@ -540,7 +572,7 @@
                 </a>
             </div>
             
-            <div class="mb-4 sidebar-user-card">
+            <!-- <div class="mb-4 sidebar-user-card">
                 <div class="text-center">
                     <div class="rounded-circle bg-white text-success d-inline-flex align-items-center justify-content-center" style="width: 56px; height: 56px; overflow: hidden;">
                         {% if profile and profile.profile_image %}
@@ -559,7 +591,7 @@
                         {% endif %}
                     </div>
                 </div>
-            </div>
+            </div> -->
             
             <nav class="nav flex-column">
                 <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'investor:dashboard' %}">
@@ -614,7 +646,10 @@
             const sidebar = document.getElementById('sidebar');
 
             if (isMobile) {
-                if (sidebar) sidebar.classList.toggle('show');
+                if (sidebar) {
+                    sidebar.classList.toggle('show');
+                    document.body.classList.toggle('mobile-sidebar-open', sidebar.classList.contains('show'));
+                }
             } else {
                 document.body.classList.toggle('sidebar-collapsed');
                 try {
@@ -631,6 +666,7 @@
             if (window.innerWidth <= 768 && sidebar) {
                 if (!sidebar.contains(event.target) && (!toggle || !toggle.contains(event.target))) {
                     sidebar.classList.remove('show');
+                    document.body.classList.remove('mobile-sidebar-open');
                 }
             }
         });
@@ -640,6 +676,7 @@
             const sidebar = document.getElementById('sidebar');
             if (window.innerWidth > 768 && sidebar) {
                 sidebar.classList.remove('show');
+                document.body.classList.remove('mobile-sidebar-open');
             }
         });
     </script>
