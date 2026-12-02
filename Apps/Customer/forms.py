@@ -118,11 +118,18 @@ class CreatePropertyInquiryForm(forms.ModelForm):
         })
     )
     phone_number = forms.CharField(
-        max_length=15,
+        validators=[RegexValidator(regex=r'^\d{10}$', message="Phone number must be exactly 10 digits.")],
+        max_length=10,
+        min_length=10,
         required=True,
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Enter your phone number',
+            'placeholder': 'Enter 10-digit phone number',
+            'maxlength': '10',
+            'minlength': '10',
+            'pattern': '[0-9]{10}',
+            'inputmode': 'numeric',
+            'oninput': "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);",
         })
     )
     email = forms.EmailField(

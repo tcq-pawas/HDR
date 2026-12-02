@@ -300,7 +300,10 @@
                 <!-- Phone -->
                 <div>
                     <label class="org-create-form__label">Phone <span style="color: #dc2626;">*</span></label>
-                    <input type="text" name="phone" class="org-create-form__input" value="{{ data.phone|default:'' }}" placeholder="e.g. +91 98765 43210">
+                    <input type="tel" name="phone" class="org-create-form__input" value="{{ data.phone|default:'' }}"
+                           placeholder="10-digit phone number" maxlength="10" minlength="10" pattern="[0-9]{10}"
+                           inputmode="numeric" title="Please enter a valid 10-digit phone number"
+                           oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" required>
                     {% if errors.phone %}
                         <div class="org-create-form__error">{{ errors.phone }}</div>
                     {% endif %}
@@ -343,7 +346,7 @@
                 <!-- Zip Code -->
                 <div>
                     <label class="org-create-form__label">Zip Code</label>
-                    <input type="text" name="zip_code" class="org-create-form__input" value="{{ data.zip_code|default:'' }}" placeholder="Zip / Postal code">
+                    <input type="text" name="zip_code" class="org-create-form__input" value="{{ data.zip_code|default:'' }}" placeholder="6-digit Zip / Postal code" maxlength="6" minlength="6" pattern="[0-9]{6}" inputmode="numeric" title="Please enter a valid 6-digit postal code" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);">
                 </div>
 
                 <!-- Logo Upload (full width) -->

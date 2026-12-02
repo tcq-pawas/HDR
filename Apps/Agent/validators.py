@@ -1,5 +1,6 @@
 import os
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import UploadedFile
 from django.utils.translation import gettext_lazy as _
 
 # Dangerous extensions and MIME types that could cause XSS or code execution
@@ -28,7 +29,7 @@ def validate_file_upload(file_obj, allowed_extensions, max_size_mb=10, label="Fi
     2. Extension against allowed whitelist and dangerous blacklist
     3. Basic MIME type and file header integrity checks
     """
-    if not file_obj:
+    if not file_obj or not isinstance(file_obj, UploadedFile):
         return
 
     # 1. File Size Check

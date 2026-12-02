@@ -405,6 +405,12 @@
                         <input type="text"
                                class="form-control"
                                name="phone_number"
+                               maxlength="10"
+                               minlength="10"
+                               pattern="[0-9]{10}"
+                               inputmode="numeric"
+                               title="Please enter a valid 10-digit phone number"
+                               oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);"
                                value="{{ admin_profile.phone|default:'' }}">
 
                     </div>

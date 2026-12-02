@@ -87,6 +87,12 @@ def property_detail(request, slug):
             phone_number = request.POST.get('phone_number')
 
         message = request.POST.get('message')
+
+        phone_clean = (phone_number or '').strip()
+        if not phone_clean.isdigit() or len(phone_clean) != 10:
+            from django.contrib import messages
+            messages.error(request, 'Please enter a valid 10-digit phone number.')
+            return redirect('public:property_detail', slug=slug)
         
         agent_profile = AgentProfile.objects.filter(user=property_obj.seller).first()
         
