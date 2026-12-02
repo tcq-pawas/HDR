@@ -1575,6 +1575,54 @@
             }
         }
 
+        @media (max-width: 991.98px) {
+            .admin-dashboard nav.sidebar.offcanvas {
+                position: fixed !important;
+                top: 0 !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                width: min(290px, 86vw) !important;
+                min-width: 0 !important;
+                max-width: 290px !important;
+                height: 100vh;
+                z-index: 1045 !important;
+                overflow-x: hidden;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .admin-dashboard nav.sidebar.offcanvas:not(.show) {
+                transform: translateX(-100%) !important;
+                visibility: hidden !important;
+            }
+
+            .admin-dashboard nav.sidebar.offcanvas.show {
+                transform: none !important;
+                visibility: visible !important;
+            }
+        }
+
+        @media (max-width: 991.98px) and (prefers-reduced-motion: reduce) {
+            .admin-dashboard nav.sidebar.offcanvas {
+                transition: none !important;
+            }
+        }
+
+        @media (min-width: 992px) {
+            .admin-dashboard nav.sidebar.offcanvas {
+                position: fixed !important;
+                top: 0 !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                height: 100vh;
+                z-index: 1000 !important;
+                transform: none !important;
+                visibility: visible !important;
+                transition: width 0.3s ease, min-width 0.3s ease, max-width 0.3s ease, transform 0.3s ease !important;
+                border: 0 !important;
+            }
+        }
+
         /* ============================================================
            MOBILE — up to 767px
            ============================================================ */
@@ -1589,27 +1637,6 @@
                 display: block;
                 width: 100%;
                 min-height: 100vh;
-            }
-
-            /* Sidebar overlay behavior */
-            .sidebar {
-                width: min(290px, 86vw) !important;
-                max-width: 290px;
-                height: 100vh;
-                position: fixed !important;
-                top: 0;
-                left: 0;
-                z-index: 1100;
-                transform: translateX(-105%);
-                transition: transform .28s ease, box-shadow .28s ease;
-                overflow-y: auto;
-                overflow-x: hidden;
-                -webkit-overflow-scrolling: touch;
-            }
-
-            .sidebar.show {
-                transform: translateX(0);
-                box-shadow: 12px 0 32px rgba(0, 0, 0, .18);
             }
 
             .main-content {
@@ -2209,18 +2236,6 @@
 
         /* Mobile sidebar */
         @media (max-width: 767.98px) {
-            .sidebar {
-                width: min(290px, 86vw) !important;
-                min-width: min(290px, 86vw) !important;
-                max-width: min(290px, 86vw) !important;
-                transform: translateX(-105%);
-                box-shadow: 12px 0 32px rgba(0,0,0,.22);
-            }
-
-            .sidebar.show {
-                transform: translateX(0);
-            }
-
             .sidebar-brand {
                 padding: 20px 16px 16px !important;
             }
@@ -2909,6 +2924,11 @@
                 padding-top: 70px !important;
             }
         }
+        @media (max-width:768px){
+            .admin-header .header-page-title{
+                display: none;
+            }
+        }
 </style>
 
 
@@ -2940,7 +2960,7 @@
         <div class="header-content">
             <!-- Left: Sidebar toggle + Page Title -->
             <div class="header-left">
-                <button type="button" class="sidebar-toggle-btn" onclick="toggleSidebar()" aria-label="Toggle Navigation">
+                <button type="button" class="sidebar-toggle-btn" onclick="toggleSidebar()" aria-label="Toggle Navigation" aria-controls="sidebar" aria-expanded="false">
                     <i class="bi bi-list"></i>
                 </button>
                 <h1 class="header-page-title mb-0">
@@ -3128,7 +3148,7 @@
     <div class="app-container">
 
         <!-- Sidebar -->
-        <nav class="sidebar" id="sidebar">
+        <nav class="sidebar offcanvas offcanvas-start" id="sidebar" tabindex="-1" aria-label="Admin navigation">
 
             <a class="sidebar-brand-box" href="{% url 'admin_dash:dashboard' %}">
                 <img class="sidebar-logo-full" src="{% static 'img/logo.png' %}" alt="HHectare Logo" title="HHectare">
@@ -3386,12 +3406,22 @@
         function toggleSidebar() {
             if (window.innerWidth < 992) {
                 const sidebar = document.getElementById('sidebar');
-                if (sidebar) sidebar.classList.toggle('show');
+                if (sidebar && window.bootstrap && bootstrap.Offcanvas) {
+                    bootstrap.Offcanvas.getOrCreateInstance(sidebar, {
+                        backdrop: true,
+                        keyboard: true,
+                        scroll: false
+                    }).toggle();
+                }
             } else {
                 document.body.classList.toggle('sidebar-collapsed');
                 try {
                     localStorage.setItem('admin_sidebar_collapsed', document.body.classList.contains('sidebar-collapsed'));
                 } catch (e) {}
+                const toggle = document.querySelector('.sidebar-toggle-btn');
+                if (toggle) {
+                    toggle.setAttribute('aria-expanded', document.body.classList.contains('sidebar-collapsed') ? 'false' : 'true');
+                }
             }
         }
 
@@ -3404,6 +3434,8 @@
                         e.stopPropagation();
                         // Expand sidebar first
                         document.body.classList.remove('sidebar-collapsed');
+                        const toggle = document.querySelector('.sidebar-toggle-btn');
+                        if (toggle) toggle.setAttribute('aria-expanded', 'true');
                         try { localStorage.setItem('admin_sidebar_collapsed', 'false'); } catch(ex) {}
                         // Open the target collapse after sidebar transition
                         const targetId = link.getAttribute('data-bs-target');
@@ -3421,57 +3453,43 @@
             });
         });
 
-        // Close sidebar when clicking outside on mobile
+        const adminSidebar = document.getElementById('sidebar');
+        const adminSidebarToggle = document.querySelector('.sidebar-toggle-btn');
 
-
-
-        document.addEventListener('click', function (event) {
-
-
-
-            const sidebar = document.getElementById('sidebar');
-
-
-
-            const toggle = document.querySelector('.mobile-menu-toggle');
-
-
-
-
-
-
-
-            if (window.innerWidth <= 768 &&
-
-
-
-                !sidebar.contains(event.target) &&
-
-
-
-                !toggle.contains(event.target) &&
-
-
-
-                sidebar.classList.contains('show')) {
-
-
-
-                sidebar.classList.remove('show');
-
-
-
-                // Show hamburger again after sidebar is closed.
-                if (toggle) {
-                    toggle.classList.remove('sidebar-open');
+        if (adminSidebar && adminSidebarToggle) {
+            adminSidebar.addEventListener('show.bs.offcanvas', function () {
+                adminSidebarToggle.setAttribute('aria-expanded', 'true');
+            });
+            adminSidebar.addEventListener('hide.bs.offcanvas', function () {
+                const isDesktopExpanded = window.innerWidth >= 992 &&
+                    !document.body.classList.contains('sidebar-collapsed');
+                adminSidebarToggle.setAttribute('aria-expanded', isDesktopExpanded ? 'true' : 'false');
+            });
+            adminSidebar.addEventListener('shown.bs.offcanvas', function () {
+                if (window.innerWidth >= 992) {
+                    const offcanvas = bootstrap.Offcanvas.getInstance(adminSidebar);
+                    if (offcanvas) offcanvas.hide();
                 }
+            });
 
+            const sidebarIsExpanded = window.innerWidth < 992
+                ? adminSidebar.classList.contains('show')
+                : !document.body.classList.contains('sidebar-collapsed');
+            adminSidebarToggle.setAttribute('aria-expanded', sidebarIsExpanded ? 'true' : 'false');
+        }
 
-
+        window.addEventListener('resize', function () {
+            if (window.innerWidth >= 992 && adminSidebar && adminSidebar.classList.contains('show') &&
+                window.bootstrap && bootstrap.Offcanvas) {
+                const offcanvas = bootstrap.Offcanvas.getInstance(adminSidebar);
+                if (offcanvas) offcanvas.hide();
             }
-
-
-
+            if (adminSidebarToggle) {
+                const isExpanded = window.innerWidth < 992
+                    ? Boolean(adminSidebar && adminSidebar.classList.contains('show'))
+                    : !document.body.classList.contains('sidebar-collapsed');
+                adminSidebarToggle.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+            }
         });
 
 

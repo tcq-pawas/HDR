@@ -116,7 +116,7 @@
     /* Main Layout */
     .main-content {
         display: grid;
-        grid-template-columns: 60% 40%;
+        grid-template-columns: 58% 40%;
         gap: 24px;
         padding: 24px 0;
     }
@@ -751,6 +751,7 @@
         margin-bottom: 16px;
     }
 
+    .btn-contact-agent ,
     .btn-primary {
         flex: 1;
         padding: 14px 24px;
@@ -770,7 +771,9 @@
         gap: 8px;
     }
 
+    .btn-contact-agent:hover,
     .btn-primary:hover {
+        color: white;
         background: #0a502d;
         transform: translateY(-2px);
         box-shadow: 0 4px 12px rgba(15, 106, 60, 0.3);
@@ -796,7 +799,8 @@
     }
 
     .btn-secondary:hover {
-        background: #f8fafc;
+        color: #f8fafc;
+        background:#0F6A3C;
         border-color: #0a502d;
     }
 
@@ -1272,6 +1276,7 @@
             flex-direction: column;
         }
 
+        .btn-contact-agent,
         .btn-primary,
         .btn-secondary {
             min-height: 48px;
@@ -1406,6 +1411,7 @@
             gap: 8px;
         }
 
+        .btn-contact-agent,
         .btn-primary,
         .btn-secondary {
             padding: 12px 16px;
@@ -1458,6 +1464,7 @@
     .nav-btn,
     .wishlist-btn,
     .thumbnail,
+    .btn-contact-agent,
     .btn-primary,
     .btn-secondary,
     .action-link,
@@ -1509,7 +1516,7 @@
     <div class="property-detail-container">
         <!-- Main Content -->
         <div class="main-content">
-            <!-- Left Column (60%) -->
+            <!-- Left Column (58%) -->
             <div class="left-column">
                 <!-- Property Gallery -->
                 <div class="card gallery-section">
@@ -1830,21 +1837,12 @@
                         </div>
                     </div>
                     <div class="agent-buttons">
-                        {% if user.is_authenticated %}
-                            <a href="tel:{{ property.seller.agent_profile.phone }}" class="btn-primary">
-                                <i class="bi bi-telephone-fill"></i> Contact Agent
-                            </a>
-                            <a href="https://wa.me/{{ property.seller.agent_profile.phone }}" target="_blank" class="btn-secondary">
-                                <i class="bi bi-whatsapp"></i> WhatsApp
-                            </a>
-                        {% else %}
-                            <button type="button" class="btn-primary btn-disabled-auth" disabled title="Please login to contact agent">
-                                <i class="bi bi-telephone-fill"></i> Contact Agent
-                            </button>
-                            <button type="button" class="btn-secondary btn-disabled-auth" disabled title="Please login to contact via WhatsApp">
-                                <i class="bi bi-whatsapp"></i> WhatsApp
-                            </button>
-                        {% endif %}
+                        <a href="tel: {{ property.seller.agent_profile.phone }}" class="btn-contact-agent">
+                            <i class="bi bi-telephone-fill"></i> Contact Agent
+                        </a>
+                        <a href="https://wa.me/{{ property.seller.agent_profile.phone }}" target="_blank" class="btn-secondary">
+                            <i class="bi bi-whatsapp"></i> WhatsApp
+                        </a>
                     </div>
                     {% if not user.is_authenticated %}
                     <p style="font-size: 0.78rem; color: #64748b; text-align: center; margin-top: 8px; margin-bottom: 12px;">
