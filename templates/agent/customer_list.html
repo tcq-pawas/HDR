@@ -1,5 +1,6 @@
 {% extends "agent/agent_base.html" %}
 {% load static %}
+{% load custom_tags %}
 
 {% block title %}Customers | HHectare{% endblock %}
 
@@ -42,7 +43,7 @@
             <tbody>
                 {% for customer in customers %}
                     <tr>
-                        <td>{{ customer.enquiry_id }}</td>
+                        <td>{{ customer.enquiry_id|display_id }}</td>
                         <td>{{ customer.property_title|default:"-" }}</td>
                         <td>{{ customer.property_price|default:"-" }}</td>
                         <td><strong>{{ customer.name }}</strong></td>

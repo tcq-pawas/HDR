@@ -1,6 +1,7 @@
 {% extends "investor/investor_base.html" %}
 {% load static %}
 {% load humanize %}
+{% load custom_tags %}
 
 {% block title %}Investment Details - {{ investment.listing.title }} - HHectare{% endblock %}
 
@@ -20,7 +21,7 @@
                 <h5 class="card-title mb-0">Investment Information</h5>
             </div>
             <div class="card-body">
-                <p><strong>Investment ID:</strong> INV-{{ investment.id|stringformat:"04d" }}</p>
+                <p><strong>Investment ID:</strong> {{ investment.id|display_id }}</p>
                 <p><strong>Listing:</strong> {{ investment.listing.title }}</p>
                 <p><strong>Property:</strong> {{ investment.listing.property_obj.title }}</p>
                 <p><strong>Amount:</strong> ${{ investment.amount|intcomma }}</p>

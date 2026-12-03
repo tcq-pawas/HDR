@@ -1,6 +1,7 @@
 {% extends 'administration/admin_base.html' %}
 {% load static %}
 {% load humanize %}
+{% load custom_tags %}
 
 {% block title %}My Properties - Admin Dashboard{% endblock %}
 
@@ -195,7 +196,7 @@
                             <td>
 
                                 <span class="badge bg-light text-dark property-id">
-                                    #{{ property.id }}
+                                    {{ property.id|display_id }}
                                 </span>
 
                             </td>

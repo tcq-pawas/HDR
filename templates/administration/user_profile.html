@@ -1,5 +1,6 @@
 {% extends "administration/admin_base.html" %}
 {% load static %}
+{% load custom_tags %}
 {% load humanize %}
 
 {% block title %}User Profile - {% endblock %}
@@ -356,7 +357,7 @@
             <h5 class="d-flex align-items-center gap-2"><i class="fas fa-cog"></i> Account Information</h5>
             <div class="info-row d-flex justify-content-between">
                 <div class="info-label">User ID</div>
-                <div class="info-value">#{{ viewed_user.id }}</div>
+                <div class="info-value">{{ viewed_user.id|display_id }}</div>
             </div>
             <div class="info-row d-flex justify-content-between">
                 <div class="info-label">Created Date</div>
