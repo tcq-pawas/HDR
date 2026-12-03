@@ -1,5 +1,6 @@
 {% extends "administration/admin_base.html" %}
 {% load static %}
+{% load custom_tags %}
 {% load humanize %}
 
 {% block title %}Inquiry Management - Admin Dashboard{% endblock %}
@@ -298,7 +299,7 @@
                                         <input type="checkbox" class="form-check-input inquiry-select" value="{{ inquiry.id }}">
                                     </td>
 
-                                    <td class="enquiry-id-cell">{{ inquiry.enquiry_id }}</td>
+                                    <td class="enquiry-id-cell">{{ inquiry.enquiry_id|display_id }}</td>
 
                                     <td>
                                         

@@ -189,28 +189,16 @@
                     <td>{{ communication.sent_at|date:"d M Y" }}<br><span class="comm-time">{{ communication.sent_at|date:"h:i A" }}</span></td>
                     <td><span class="comm-status-badge status-{{ communication.status }}">{{ communication.get_status_display }}</span></td>
                     <td>
-                        <div class="comm-actions dropdown">
-                            <button class="comm-action-btn comm-view-btn" title="View Details"><i class="bi bi-eye"></i></button>
-                            <button class="comm-action-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="More Actions">
-                                <i class="bi bi-three-dots-vertical"></i>
+                        <div class="comm-actions">
+                            <button class="comm-action-btn comm-view-btn" type="button" title="View Details" aria-label="View details">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">
-                                <li>
-                                    <a class="dropdown-item comm-view-item" href="javascript:void(0);">
-                                        <i class="bi bi-eye text-primary me-2"></i> View Details
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="mailto:{{ communication.recipient }}?subject=Re: {{ communication.subject|urlencode }}">
-                                        <i class="bi bi-reply text-success me-2"></i> Reply
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="{% url 'agent:communication_send' %}">
-                                        <i class="bi bi-send text-info me-2"></i> Compose New
-                                    </a>
-                                </li>
-                            </ul>
+                            <a class="comm-action-btn" href="mailto:{{ communication.recipient }}?subject=Re: {{ communication.subject|urlencode }}" title="Reply" aria-label="Reply">
+                                <i class="bi bi-reply" aria-hidden="true"></i>
+                            </a>
+                            <a class="comm-action-btn" href="{% url 'agent:communication_send' %}" title="Compose New" aria-label="Compose new email">
+                                <i class="bi bi-send" aria-hidden="true"></i>
+                            </a>
                         </div>
                     </td>
                 </tr>
@@ -386,14 +374,6 @@
 
         viewBtns.forEach(btn => {
             btn.addEventListener('click', function (e) {
-                e.stopPropagation();
-                openPanel(this.closest('.comm-row'));
-            });
-        });
-
-        document.querySelectorAll('.comm-view-item').forEach(item => {
-            item.addEventListener('click', function (e) {
-                e.preventDefault();
                 e.stopPropagation();
                 openPanel(this.closest('.comm-row'));
             });

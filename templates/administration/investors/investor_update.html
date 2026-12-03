@@ -47,7 +47,7 @@
                         </div>
                         <div class="col-md-6">
                             <label for="phone" class="form-label">Mobile Number</label>
-                            <input type="tel" class="form-control" id="phone" name="phone" value="{{ profile.phone|default:'' }}">
+                            <input type="tel" class="form-control" id="phone" name="phone" value="{{ profile.phone|default:'' }}" maxlength="10" minlength="10" pattern="[0-9]{10}" inputmode="numeric" title="Please enter a valid 10-digit phone number" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);">
                         </div>
                     </div>
                     

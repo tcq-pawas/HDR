@@ -1,6 +1,7 @@
 {% extends "customer/customer_base.html" %}
 {% load humanize %}
 {% load static %}
+{% load custom_tags %}
 
 {% block title %}{{ property.title }} - Property Details{% endblock %}
 
@@ -16,7 +17,7 @@
     <!-- ===== Page Hero (same light-mint style as the other customer pages) ===== -->
     <div class="pd-hero">
         <div class="pd-hero-text">
-            <span class="pd-eyebrow"><i class="fas fa-hashtag"></i> Property ID {{ property.id }}</span>
+            <span class="pd-eyebrow"><i class="fas fa-hashtag"></i> Property ID {{ property.id|display_id }}</span>
             <h1 class="pd-title">Property Details</h1>
             <p class="pd-subtitle">Added on {{ property.created_at|date:"M d, Y H:i"|default:"recently" }}</p>
         </div>
