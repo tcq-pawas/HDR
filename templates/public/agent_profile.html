@@ -103,14 +103,14 @@
                         WhatsApp
                     </a>
                 {% else %}
-                    <button type="button" class="action-btn call-btn btn-disabled-auth" disabled title="Please login to call agent">
+                    <a href="{% url 'auth:login' %}?next={{ request.path }}" class="action-btn call-btn" title="Login to call agent">
                         <i class="fas fa-phone"></i>
                         Call Now
-                    </button>
-                    <button type="button" class="action-btn whatsapp-btn btn-disabled-auth" disabled title="Please login to contact via WhatsApp">
+                    </a>
+                    <a href="{% url 'auth:login' %}?next={{ request.path }}" class="action-btn whatsapp-btn" title="Login to contact via WhatsApp">
                         <i class="fab fa-whatsapp"></i>
                         WhatsApp
-                    </button>
+                    </a>
                 {% endif %}
                 <button class="action-btn share-btn" onclick="shareProfile()">
                     <i class="fas fa-share-alt"></i>
@@ -215,7 +215,7 @@
                     <i class="fas fa-map-marker-alt"></i>
                     <div class="contact-info">
                         <span class="contact-label">Location</span>
-                        <span class="contact-value">{{ agent.territory|default:"Bangalore, India" }}</span>
+                        <span class="contact-value">{% if agent.city or agent.state %}{{ agent.city }}{% if agent.city and agent.state %}, {% endif %}{{ agent.state }}{% elif agent.territory %}{{ agent.territory }}{% else %}Not specified{% endif %}</span>
                     </div>
                 </div>
                 <div class="contact-item">

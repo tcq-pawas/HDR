@@ -3,6 +3,7 @@ from django.contrib.auth.models import User
 from Apps.PublicPage.models import Property
 from Apps.Administration.auth_utils import assign_user_group
 from .models import AgentProfile
+from Apps.Administration.models import UserVerification
 
 
 class AgentDashboardTest(TestCase):
@@ -35,6 +36,44 @@ class AgentDashboardTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('stats', response.context)
 
+    def test_changing_phone_resets_mobile_verification(self):
+        verification = UserVerification.objects.create(
+            user=self.user,
+            phone_number='9999999999',
+            is_mobile_verified=True,
+            mobile_otp='123456',
+        )
+        self.client.login(username='testuser', password='testpass123')
+
+        response = self.client.post('/agent/settings/', {
+            'email': self.user.email,
+            'phone': '8888888888',
+        })
+
+        self.assertEqual(response.status_code, 302)
+        self.agent_profile.refresh_from_db()
+        verification.refresh_from_db()
+        self.assertEqual(self.agent_profile.phone, '8888888888')
+        self.assertFalse(verification.is_mobile_verified)
+        self.assertIsNone(verification.phone_number)
+        self.assertIsNone(verification.mobile_otp)
+
+    def test_settings_displays_current_profile_phone(self):
+        UserVerification.objects.create(
+            user=self.user,
+            phone_number='9999999999',
+            is_mobile_verified=True,
+        )
+        self.agent_profile.phone = '8888888888'
+        self.agent_profile.save(update_fields=['phone'])
+        self.client.login(username='testuser', password='testpass123')
+
+        response = self.client.get('/agent/settings/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['phone_for_otp'], '8888888888')
+        self.assertFalse(response.context['is_mobile_verified'])
+
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.exceptions import ValidationError
@@ -63,4 +102,3 @@ class FileUploadSecurityTest(TestCase):
         file_obj = SimpleUploadedFile("script.html", html_bytes, content_type="text/html")
         with self.assertRaises(ValidationError):
             validate_document_file(file_obj)
-

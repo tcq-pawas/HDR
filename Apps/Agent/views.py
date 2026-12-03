@@ -731,8 +731,27 @@ def settings(request):
     if request.method == 'POST':
         form = AgentProfileForm(request.POST, request.FILES, instance=agent_profile, user=request.user)
         if form.is_valid():
+            phone_changed = (
+                agent_profile.phone.strip()
+                != form.cleaned_data['phone'].strip()
+            )
             # AgentProfileForm.save() also persists the linked user's name and email.
             form.save()
+            if phone_changed:
+                from Apps.Administration.models import UserVerification
+                verification, _ = UserVerification.objects.get_or_create(
+                    user=request.user
+                )
+                verification.phone_number = None
+                verification.is_mobile_verified = False
+                verification.mobile_otp = None
+                verification.otp_created_at = None
+                verification.save(update_fields=[
+                    'phone_number',
+                    'is_mobile_verified',
+                    'mobile_otp',
+                    'otp_created_at',
+                ])
             messages.success(request, "Settings updated successfully!")
             return redirect('agent:settings')
     else:
@@ -741,9 +760,24 @@ def settings(request):
     # Fetch mobile verification status so the template can render the OTP widget
     from Apps.Administration.models import UserVerification
     verification, _ = UserVerification.objects.get_or_create(user=request.user)
+    if (
+        agent_profile.phone.strip()
+        and verification.phone_number
+        and verification.phone_number.strip() != agent_profile.phone.strip()
+    ):
+        verification.phone_number = None
+        verification.is_mobile_verified = False
+        verification.mobile_otp = None
+        verification.otp_created_at = None
+        verification.save(update_fields=[
+            'phone_number',
+            'is_mobile_verified',
+            'mobile_otp',
+            'otp_created_at',
+        ])
     is_mobile_verified = verification.is_mobile_verified
-    # Prefer the number stored in UserVerification; fall back to agent profile phone
-    phone_for_otp = verification.phone_number or agent_profile.phone or ''
+    # The profile phone is the current contact number; verification can be stale.
+    phone_for_otp = agent_profile.phone or verification.phone_number or ''
 
     context = {
         'form': form,

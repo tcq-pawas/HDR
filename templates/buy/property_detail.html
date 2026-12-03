@@ -1229,7 +1229,6 @@
                         </div>
                     </div>
                     <div class="price-large">₹{{ property.price|floatformat:0 }}</div>
-                    <div class="price-total-text">Total Price: ₹{{ property.price|floatformat:0 }}</div>
                 </div>
 
                 <!-- Agent Card -->
@@ -1289,12 +1288,12 @@
                                 <i class="bi bi-whatsapp"></i> WhatsApp
                             </a>
                         {% else %}
-                            <button type="button" class="btn-primary btn-disabled-auth" disabled title="Please login to contact agent">
+                            <a href="{% url 'auth:login' %}?next={{ request.path }}" class="btn-primary" title="Login to contact agent">
                                 <i class="bi bi-telephone-fill"></i> Contact Agent
-                            </button>
-                            <button type="button" class="btn-secondary btn-disabled-auth" disabled title="Please login to contact via WhatsApp">
+                            </a>
+                            <a href="{% url 'auth:login' %}?next={{ request.path }}" class="btn-secondary" title="Login to contact via WhatsApp">
                                 <i class="bi bi-whatsapp"></i> WhatsApp
-                            </button>
+                            </a>
                         {% endif %}
                     </div>
                     {% if not user.is_authenticated %}

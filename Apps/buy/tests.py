@@ -104,10 +104,10 @@ class BuyAppTests(TestCase):
         self.approved_prop.seller = seller
         self.approved_prop.save()
 
-        # Anonymous user sees disabled buttons without tel:/wa.me links
+        # Anonymous user sees login redirect links without tel:/wa.me links
         anon_resp = self.client.get(reverse('buy:property_detail', args=[self.approved_prop.pk]))
         self.assertEqual(anon_resp.status_code, 200)
-        self.assertContains(anon_resp, 'disabled title="Please login to contact agent"')
+        self.assertContains(anon_resp, 'title="Login to contact agent"')
         self.assertNotContains(anon_resp, 'tel:9988776655')
         self.assertNotContains(anon_resp, 'wa.me/9988776655')
 
@@ -115,6 +115,6 @@ class BuyAppTests(TestCase):
         self.client.login(username='buyer1', password='password123')
         auth_resp = self.client.get(reverse('buy:property_detail', args=[self.approved_prop.pk]))
         self.assertEqual(auth_resp.status_code, 200)
-        self.assertNotContains(auth_resp, 'disabled title="Please login to contact agent"')
+        self.assertNotContains(auth_resp, 'title="Login to contact agent"')
         self.assertContains(auth_resp, 'tel:9988776655')
         self.assertContains(auth_resp, 'wa.me/9988776655')

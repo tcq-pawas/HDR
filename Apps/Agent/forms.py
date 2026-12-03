@@ -826,7 +826,7 @@ class AgentProfileForm(forms.ModelForm):
     
     class Meta:
         model = AgentProfile
-        fields = ['phone', 'alternate_phone', 'company_name', 'bio', 'profile_image', 'employee_id', 'territory', 'commission_rate', 'target_sales', 'notification_email', 'notification_sms', 'notification_whatsapp', 'address', 'city', 'state', 'pincode']
+        fields = ['phone', 'alternate_phone', 'company_name', 'bio', 'profile_image', 'employee_id', 'territory', 'experience_years', 'commission_rate', 'target_sales', 'notification_email', 'notification_sms', 'notification_whatsapp', 'address', 'city', 'state', 'pincode']
         widgets = {
             'phone': forms.TextInput(attrs={
                 'class': 'form-control',
@@ -866,6 +866,12 @@ class AgentProfileForm(forms.ModelForm):
             'territory': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Assigned Territory'
+            }),
+            'experience_years': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Years of Experience',
+                'min': '0',
+                'max': '60'
             }),
             'commission_rate': forms.NumberInput(attrs={
                 'class': 'form-control',
