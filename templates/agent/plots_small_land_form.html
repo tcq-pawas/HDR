@@ -269,12 +269,36 @@
                             <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 10px;">Currently Uploaded Gallery Images:</p>
                             <div style="display: flex; flex-wrap: wrap; gap: 10px;">
                             {% for img in images %}
-                                <div style="position: relative;">
+                                <div id="gallery-img-{{ img.id }}" style="position: relative; display: inline-block;">
                                     <img src="{{ img.image.url }}" alt="Gallery Image" style="width: 80px; height: 80px; object-fit: cover; border-radius: 4px; border: 1px solid #cbd5e1;">
+                                    <button type="button" onclick="deleteGalleryImage(this, {{ img.id }})" data-delete-url="{% url 'agent:property_image_delete' property.id img.id %}" title="Delete Image" aria-label="Delete gallery image" style="position: absolute; top: 3px; right: 3px; z-index: 2; width: 24px; height: 24px; border-radius: 50%; background: #ef4444; color: #fff; border: 2px solid #fff; font-size: 16px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.35);">&times;</button>
                                 </div>
                             {% endfor %}
                             </div>
                         </div>
+                        <script>
+                        function deleteGalleryImage(button, imageId) {
+                            if (!confirm('Delete this gallery image?')) return;
+                            const csrf = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+                            fetch(button.dataset.deleteUrl, {
+                                method: 'POST',
+                                headers: { 'X-CSRFToken': csrf, 'X-Requested-With': 'XMLHttpRequest' }
+                            })
+                            .then(r => {
+                                if (!r.ok) throw new Error('Could not delete the gallery image.');
+                                return r.json();
+                            })
+                            .then(data => {
+                                if (data.success) {
+                                    const el = document.getElementById(`gallery-img-${imageId}`);
+                                    if (el) el.remove();
+                                } else {
+                                    throw new Error(data.error || 'Could not delete the gallery image.');
+                                }
+                            })
+                            .catch(error => alert(error.message));
+                        }
+                        </script>
                     {% endif %}
                 </div>
             </div>

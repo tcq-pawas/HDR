@@ -13,7 +13,7 @@ from django.utils import timezone
 from datetime import timedelta
 import csv
 
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 from Apps.PublicPage.models import Property, PropertyInquiry, LocationData, PropertyImage
 from Apps.Administration.auth_utils import get_user_role
 from Apps.Subscriptions.models import UserSubscription
@@ -681,6 +681,25 @@ def get_cities_by_state(request):
         cities = LocationData.objects.filter(state=state).values_list('city', flat=True).distinct().order_by('city')
         return JsonResponse({'cities': list(cities)})
     return JsonResponse({'cities': []})
+
+
+@login_required
+@require_POST
+def property_image_delete(request, pk, image_id):
+    """Delete a gallery image from a property via AJAX."""
+    user_role = get_user_role(request.user)
+    if user_role not in ['agent', 'owner', 'admin'] and not request.user.is_superuser and not request.user.is_staff:
+        return JsonResponse({'success': False, 'error': 'Permission denied'}, status=403)
+    is_admin = user_role == 'admin' or request.user.is_superuser or request.user.is_staff
+    if is_admin:
+        property_obj = get_object_or_404(Property, pk=pk)
+    else:
+        property_obj = get_object_or_404(Property, pk=pk, seller=request.user)
+    img = get_object_or_404(PropertyImage, pk=image_id, property=property_obj)
+    if img.image:
+        img.image.delete(save=False)
+    img.delete()
+    return JsonResponse({'success': True})
 
 
 @login_required

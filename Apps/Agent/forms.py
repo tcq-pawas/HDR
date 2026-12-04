@@ -458,7 +458,15 @@ class AgriculturalLandForm(forms.ModelForm):
             'area_unit': forms.Select(attrs={'class': 'form-select', 'id': 'area_unit_select'}),
             # Land Ownership Information
             'owner_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Owner Name'}),
-            'owner_mobile': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Owner Mobile'}),
+            'owner_mobile': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': '10-digit Owner Mobile',
+                'maxlength': '10',
+                'minlength': '10',
+                'pattern': '[0-9]{10}',
+                'inputmode': 'numeric',
+                'oninput': "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);",
+            }),
             'owner_email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Owner Email'}),
             'ownership_type': forms.Select(attrs={'class': 'form-select'}),
             # Revenue & Legal Information
@@ -546,7 +554,7 @@ class AgriculturalLandForm(forms.ModelForm):
             'requires_authentication': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'allowed_roles': forms.Select(attrs={'class': 'form-select'}),
         }
-    
+
     def save(self, commit=True):
         instance = super().save(commit=False)
         # Auto-generate land code if not provided
