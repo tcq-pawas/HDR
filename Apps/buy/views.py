@@ -134,7 +134,8 @@ def property_detail(request, pk):
     if not is_user_admin:
         kwargs['is_admin_list'] = False
         
-    property_obj = get_object_or_404(Property, **kwargs)
+    property_obj = get_object_or_404(
+        Property.objects.prefetch_related('images', 'videos'), **kwargs)
     form = InquiryForm()
     
     # Check if this property is saved by current user
@@ -154,6 +155,7 @@ def property_detail(request, pk):
     return render(request, 'buy/property_detail.html', {
         'property': property_obj,
         'images': property_obj.images.all(),
+        'videos': property_obj.videos.all(),
         'form': form,
         'is_saved': is_saved,
         'similar_properties': similar_properties
@@ -216,14 +218,14 @@ def send_inquiry(request, pk):
         if form.is_valid():
             inquiry = form.save(commit=False)
             inquiry.related_property = property_obj
-            inquiry.phone_number = request.POST.get('phone')
+            phone_value = form.cleaned_data['phone']
+            inquiry.phone_number = phone_value
             if property_obj.seller:
                 agent_profile = getattr(property_obj.seller, 'agent_profile', None)
                 inquiry.agent_profile = agent_profile
             inquiry.save()
             
             #Lead create + follow up note
-            phone_value = getattr(inquiry, 'phone', None) or request.POST.get('phone')
             message_value = getattr(inquiry, 'message', None) or request.POST.get('message')
             
             if property_obj.seller and phone_value:
@@ -267,8 +269,18 @@ def send_inquiry(request, pk):
 
             messages.success(request, "Your inquiry has been sent to the seller successfully!")
             return redirect('buy:property_detail', pk=pk)
-            
-    messages.error(request, "Failed to submit inquiry. Please check the form fields.")
+
+        error_list = [
+            f"{field.replace('_', ' ').title()}: {err}"
+            for field, errs in form.errors.items()
+            for err in errs
+        ]
+        messages.error(
+            request,
+            " ".join(error_list) if error_list else "Failed to submit inquiry. Please check the form fields."
+        )
+        return redirect('buy:property_detail', pk=pk)
+
     return redirect('buy:property_detail', pk=pk)
 
 

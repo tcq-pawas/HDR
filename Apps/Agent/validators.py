@@ -18,7 +18,12 @@ DANGEROUS_MIME_TYPES = {
 
 ALLOWED_IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp'}
 ALLOWED_DOCUMENT_EXTENSIONS = {'.pdf', '.jpg', '.jpeg', '.png', '.webp'}
-ALLOWED_VIDEO_EXTENSIONS = {'.mp4', '.webm'}
+ALLOWED_VIDEO_EXTENSIONS = {'.mp4', '.mov', '.webm'}
+ALLOWED_VIDEO_MIME_TYPES = {
+    'video/mp4', 'video/quicktime', 'video/webm', 'video/x-m4v',
+    'application/mp4', 'application/quicktime', 'application/octet-stream',
+    'binary/octet-stream', 'application/x-matroska',
+}
 
 
 def validate_file_upload(file_obj, allowed_extensions, max_size_mb=10, label="File"):
@@ -95,3 +100,8 @@ def validate_document_file(file_obj):
 def validate_video_file(file_obj):
     """Validator for video uploads (max 50MB)"""
     validate_file_upload(file_obj, allowed_extensions=ALLOWED_VIDEO_EXTENSIONS, max_size_mb=50, label="Video")
+    content_type = getattr(file_obj, 'content_type', '').lower()
+    if content_type and content_type not in ALLOWED_VIDEO_MIME_TYPES:
+        raise ValidationError(
+            _(f"Invalid video file type '{content_type}'. Allowed formats: MP4, MOV, WebM")
+        )

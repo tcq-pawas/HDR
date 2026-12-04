@@ -265,11 +265,15 @@ HHectare System
 def contact(request):
     from django.contrib import messages
     if request.method == 'POST':
-        full_name = request.POST.get('full_name')
-        phone = request.POST.get('phone_number')
-        email = request.POST.get('email')
+        full_name = (request.POST.get('full_name') or '').strip()
+        phone = (request.POST.get('phone_number') or '').strip()
+        email = (request.POST.get('email') or '').strip()
         budget = request.POST.get('budget')
-        message = request.POST.get('message')
+        message = (request.POST.get('message') or '').strip()
+
+        if not phone.isdigit() or len(phone) != 10:
+            messages.error(request, 'Please enter a valid 10-digit phone number.')
+            return redirect('public:contact')
 
         # Clean budget choice placeholder
         budget = request.POST.get('budget') or '-'

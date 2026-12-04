@@ -277,6 +277,34 @@
                         </div>
                     {% endif %}
                 </div>
+
+                <div style="background: #f8fafc; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #e2e8f0;">
+                    <h4 style="margin-top: 0; color: #1e293b; font-size: 1rem; margin-bottom: 5px;">Property Videos</h4>
+                    <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 15px;">Upload property videos (MP4, MOV or WebM, max 50MB each). You can select multiple videos.</p>
+                    <div class="form-row">
+                        <div class="form-group feature-img-box" style="width: 100%;">
+                            <label for="property_videos_input">Select Property Videos</label>
+                            <input type="file" id="property_videos_input" name="property_videos" class="form-control" multiple accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm">
+                        </div>
+                    </div>
+
+                    {% if videos %}
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #cbd5e1;">
+                            <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 10px;">Currently Uploaded Videos:</p>
+                            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                            {% for vid in videos %}
+                                <div style="position: relative; width: 160px;">
+                                    <video src="{{ vid.video.url }}" controls style="width: 100%; height: 90px; object-fit: cover; border-radius: 4px; border: 1px solid #cbd5e1; background: #000;"></video>
+                                    <form method="post" action="{% url 'agent:property_video_delete' vid.pk %}" onsubmit="return confirm('Delete this video?');" style="position: absolute; top: -8px; right: -8px;">
+                                        {% csrf_token %}
+                                        <button type="submit" title="Delete video" style="background: #ef4444; color: white; border: none; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1;">&times;</button>
+                                    </form>
+                                </div>
+                            {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
             </div>
         </div>
 
