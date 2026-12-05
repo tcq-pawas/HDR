@@ -405,6 +405,7 @@
 
 /* FAQ Section */
 .faq-container {
+    width: 100%;
     max-width: 900px;
     margin: 0 auto;
 }
@@ -478,25 +479,24 @@
     font-size: 2rem;
 }
 .cta-banner .btn-cta-yellow{
-    font-size: 15px;
+    color: #1f1f1f;
 }
 .cta-banner .btn-cta-yellow,
 .cta-banner .btn-cta-outline {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
+    font-size: 14px;
     text-decoration: none;
 }
 
 .sell-page-body .cta-banner-description {
-    font-size: 1.1rem !important;
     max-width:100%;
     text-align: center;
 }
 
-.sell-page-body .cta-banner .cta-banner-content .cta-banner-title{
-    font-size: 2rem !important;
+.cta-banner-padding{
+    padding:73px 6%;
 }
 
 /* Responsive */
@@ -525,7 +525,14 @@
 
 @media (max-width:1024px){
     .cta-banner-section .cta-banner{
-       height: 423px;
+       height: auto;
+    }
+    .cta-banner-content{
+        gap:28px;
+    }
+    .btn-cta-outline,
+    .btn-cta-yellow{
+        padding: 6px 24px !important;
     }
 }
 @media (min-width: 769px) {
@@ -535,22 +542,18 @@
     .cta-banner{
        height: 407px;
     } 
-    .cta-banner .btn-cta-yellow{
-      font-size: 13px;
-    }
+
     .sell-page-body .cta-banner-description {
       text-align: left;
     }
 }
 @media (max-width:768px){
-    .sell-page-body .cta-banner .cta-banner-content .cta-banner-title{
-       font-size: 1.5rem !important;
+    .cta-banner .cta-banner-content { gap: 48px ; }
+    .btn-cta-outline{
+        padding: 6px 30px !important;
     }
-    .cta-banner-section .cta-banner{
-       height: 395px;
-    }
-    .sell-page-body .cta-banner-description {
-       font-size: 1rem !important;
+    .faq-question{
+        font-size: 1rem !important;
     }
 }
 @media (max-width: 767px) {
@@ -584,13 +587,10 @@
         padding:96px 20px;
     }
     .cta-banner-section .cta-banner{
-       height: 435px;
+       padding: 32px;
     }
-    .sell-page-body .cta-banner .cta-banner-content .cta-banner-title{
-       font-size: 1.3rem !important;
-    }
-    .sell-page-body .cta-banner-description {
-       font-size: 0.8rem !important;
+    .cta-banner-buttons {
+        gap:20px
     }
 }
 
@@ -726,7 +726,7 @@
                     <div class="faq-icon">
                         <i class="bi bi-question-lg"></i>
                     </div>
-                    <span class="faq-question" style="font-size: 1.3rem !important;">How do I list my property for sale?</span>
+                    <span class="faq-question">How do I list my property for sale?</span>
                     <i class="bi bi-chevron-down faq-chevron"></i>
                 </button>
                 <div id="faq1" class="collapse show" data-bs-parent=".faq-container">
@@ -742,7 +742,7 @@
                     <div class="faq-icon">
                         <i class="bi bi-question-lg"></i>
                     </div>
-                    <span class="faq-question" style="font-size: 1.3rem !important;">What documents do I need to sell my property?</span>
+                    <span class="faq-question">What documents do I need to sell my property?</span>
                     <i class="bi bi-chevron-down faq-chevron"></i>
                 </button>
                 <div id="faq2" class="collapse" data-bs-parent=".faq-container">
@@ -758,7 +758,7 @@
                     <div class="faq-icon">
                         <i class="bi bi-question-lg"></i>
                     </div>
-                    <span class="faq-question" style="font-size: 1.3rem !important;">How long does it take to sell my property?</span>
+                    <span class="faq-question">How long does it take to sell my property?</span>
                     <i class="bi bi-chevron-down faq-chevron"></i>
                 </button>
                 <div id="faq3" class="collapse" data-bs-parent=".faq-container">
@@ -774,7 +774,7 @@
                     <div class="faq-icon">
                         <i class="bi bi-question-lg"></i>
                     </div>
-                    <span class="faq-question" style="font-size: 1.3rem !important;">What are your commission rates?</span>
+                    <span class="faq-question">What are your commission rates?</span>
                     <i class="bi bi-chevron-down faq-chevron"></i>
                 </button>
                 <div id="faq4" class="collapse" data-bs-parent=".faq-container">
@@ -790,7 +790,7 @@
                     <div class="faq-icon">
                         <i class="bi bi-question-lg"></i>
                     </div>
-                    <span class="faq-question" style="font-size: 1.3rem !important;">Can I edit my listing after it's published?</span>
+                    <span class="faq-question">Can I edit my listing after it's published?</span>
                     <i class="bi bi-chevron-down faq-chevron"></i>
                 </button>
                 <div id="faq5" class="collapse" data-bs-parent=".faq-container">
@@ -806,7 +806,7 @@
                     <div class="faq-icon">
                         <i class="bi bi-question-lg"></i>
                     </div>
-                    <span class="faq-question" style="font-size: 1.3rem !important;">How will I receive inquiries from buyers?</span>
+                    <span class="faq-question">How will I receive inquiries from buyers?</span>
                     <i class="bi bi-chevron-down faq-chevron"></i>
                 </button>
                 <div id="faq6" class="collapse" data-bs-parent=".faq-container">
@@ -821,7 +821,7 @@
 
 <!-- ========== BOTTOM CTA SECTION ========== -->
 <section class="cta-banner-section">
-        <div class="cta-banner">
+        <div class="cta-banner cta-banner-padding">
             <span class="leaf-decoration leaf-decoration-left">🌿</span>
             <span class="leaf-decoration leaf-decoration-right">🌿</span>
             <div class="cta-banner-content">
@@ -832,10 +832,12 @@
                 </div>
                 <div class="cta-banner-buttons">
                     <a href="/agent/dashboard/" class="btn-cta-yellow">
-                        <i class="bi bi-list-check"></i> List Your Property
+                        <!-- <i class="bi bi-list-check"></i>  -->
+                        List Your Property
                     </a>
                     <a href="/contact/" class="btn-cta-outline">
-                        <i class="bi bi-person-lines-fill"></i> Talk to Advisor
+                        <!-- <i class="bi bi-person-lines-fill"></i>  -->
+                        Talk to Advisor
                     </a>
                 </div>
             </div>
