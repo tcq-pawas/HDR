@@ -1,16 +1,8 @@
-from django.urls import path, include
-from rest_framework.routers import DefaultRouter
+from django.urls import path
 from . import views
-from .public_views import (
-    PublicPropertyViewSet, PropertyImageViewSet,
-    public_property_list, public_property_detail, public_home
-)
+from .public_views import public_property_list, public_property_detail, public_home
 
 app_name = 'public'
-
-router = DefaultRouter()
-router.register(r'properties', PublicPropertyViewSet, basename='property-api')
-router.register(r'images', PropertyImageViewSet, basename='property-image-api')
 
 urlpatterns = [
     # Public pages (view-only with limited data)
@@ -33,9 +25,7 @@ urlpatterns = [
 ),
     path('blogs/', views.blogs_page, name='blogs'),
     path('blogs/<slug:slug>/', views.blog_detail_page, name='blog_detail'),
-    
-    # API endpoints
-    path('api/', include(router.urls)),
+
     path('admin/enquiries/', views.website_enquiry_list, name='website_enquiry_list'),
     path('import-location-data/', views.import_location_data_view, name='import_location_data'),
 ]

@@ -113,7 +113,7 @@ def property_detail(request, slug):
                 phone=phone_number,
                 defaults={
                     'name': name or 'Website Visitor',
-                    'email': email,
+                    'email': email or '',
                     'property': property_obj,
                     'source': 'website',
                     'status': 'new',
@@ -625,68 +625,13 @@ def blogs_page(request):
     Renders the Blogs page.
     RESTRICTED: Only fetches from the configured company's RSS feed in settings.py.
     """
-    import xml.etree.ElementTree as ET
-    import urllib.request
-    from urllib.parse import urlparse
     from django.conf import settings
+    from .blog_service import fetch_blogs_feed, _cms_config
 
-    cms_base = getattr(settings, 'INSIGHT_CMS_BASE_URL', 'http://127.0.0.1:8000').rstrip('/')
-    company_slug = getattr(settings, 'INSIGHT_CMS_COMPANY_SLUG', 'hd-reality')
-    company_rss_url = f"{cms_base}/company/{company_slug}/rss/"
+    cms_base, company_slug = _cms_config()
+    rss_url = f"{cms_base}/company/{company_slug}/rss/"
 
-    # Allowed domains whitelist
-    ALLOWED_RSS_DOMAINS = [
-        '127.0.0.1',
-        'localhost',
-        'heydayrealty.com',
-        'www.heydayrealty.com',
-    ]
-
-    rss_url = company_rss_url
-    blogs = []
-    feed_title = "Blogs & News"
-    error_message = None
-
-    parsed = urlparse(rss_url)
-    hostname = parsed.hostname or ''
-    if hostname not in ALLOWED_RSS_DOMAINS:
-        error_message = "Access denied: Only authorized company blogs are allowed."
-    else:
-        try:
-            req = urllib.request.Request(
-                rss_url,
-                headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
-            )
-            with urllib.request.urlopen(req, timeout=5) as response:
-                xml_data = response.read()
-                root = ET.fromstring(xml_data)
-
-                channel = root.find('channel')
-                if channel is not None:
-                    title_elem = channel.find('title')
-                    if title_elem is not None and title_elem.text:
-                        feed_title = title_elem.text
-
-                    for item in channel.findall('item'):
-                        title = item.findtext('title', 'No Title')
-                        link = item.findtext('link', '#')
-                        pub_date = item.findtext('pubDate', '')
-                        description = item.findtext('description', '')
-
-                        image_url = ''
-                        enclosure = item.find('enclosure')
-                        if enclosure is not None and enclosure.get('type', '').startswith('image'):
-                            image_url = enclosure.get('url', '')
-
-                        blogs.append({
-                            'title': title,
-                            'link': link,
-                            'pub_date': pub_date,
-                            'description': description,
-                            'image_url': image_url or 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80'
-                        })
-        except Exception as e:
-            error_message = f"Could not load blogs: {str(e)}"
+    blogs, feed_title, error_message = fetch_blogs_feed()
 
     return render(request, 'public/blogs.html', {
         'blogs': blogs,
@@ -704,203 +649,71 @@ def blog_detail_page(request, slug):
     dynamically loaded from InsightCMS using settings configuration.
     Includes live Comment section and submission support.
     """
-    import xml.etree.ElementTree as ET
-    import urllib.request
-    import json
-    import re
     from django.conf import settings
     from django.contrib import messages
+    from .blog_service import (
+        fetch_blog_detail, submit_blog_comment, delete_blog_comment,
+        _cms_config,
+    )
 
-    cms_base = getattr(settings, 'INSIGHT_CMS_BASE_URL', 'http://127.0.0.1:8000').rstrip('/')
-    company_slug = getattr(settings, 'INSIGHT_CMS_COMPANY_SLUG', 'hd-reality')
-    cms_blog_url = f"{cms_base}/blog/{slug}/"
-    rss_url = f"{cms_base}/company/{company_slug}/rss/"
-    comments_api_url = f"{cms_base}/blogs/{slug}/comments/api/"
-    comments_submit_url = f"{cms_base}/blogs/{slug}/comments/submit/"
+    cms_base, company_slug = _cms_config()
 
     # Handle Comment Submission / Deletion from HeyDay
     if request.method == 'POST':
         action = request.POST.get('action')
         if action == 'delete':
-            comment_id = request.POST.get('comment_id')
-            if comment_id:
-                try:
-                    payload = json.dumps({
-                        'action': 'delete',
-                        'comment_id': comment_id,
-                    }).encode('utf-8')
-                    req_del = urllib.request.Request(
-                        comments_submit_url,
-                        data=payload,
-                        headers={'Content-Type': 'application/json', 'User-Agent': 'HeyDay-Client/1.0'}
-                    )
-                    with urllib.request.urlopen(req_del, timeout=5) as resp:
-                        resp_data = json.loads(resp.read().decode('utf-8'))
-                        if resp_data.get('success'):
-                            messages.success(request, 'Comment deleted successfully.')
-                        else:
-                            messages.error(request, resp_data.get('error', 'Could not delete comment.'))
-                except Exception as e:
-                    messages.error(request, f'Failed to delete comment: {str(e)}')
-            return redirect(request.path + '#comments')
-
-        author_name = request.POST.get('author_name', '').strip()
-        author_email = request.POST.get('author_email', '').strip()
-        content = request.POST.get('content', '').strip()
-        parent_id = request.POST.get('parent_id')
-
-        # Auto-detect if user is logged in, else use form input
-        if not author_name:
-            if request.user.is_authenticated:
-                author_name = (request.user.get_full_name() or request.user.first_name or request.user.username).strip()
-                if not author_email:
-                    author_email = (request.user.email or '').strip()
-            else:
-                author_name = 'Reader'
-
-        if content:
-            try:
-                payload = json.dumps({
-                    'author_name': author_name,
-                    'author_email': author_email,
-                    'content': content,
-                    'parent_id': parent_id if parent_id else None,
-                }).encode('utf-8')
-                req_post = urllib.request.Request(
-                    comments_submit_url,
-                    data=payload,
-                    headers={'Content-Type': 'application/json', 'User-Agent': 'HeyDay-Client/1.0'}
-                )
-                with urllib.request.urlopen(req_post, timeout=5) as resp:
-                    resp_data = json.loads(resp.read().decode('utf-8'))
-                    if resp_data.get('success'):
-                        messages.success(request, resp_data.get('message', 'Your comment has been submitted and is awaiting approval.'))
-                    else:
-                        messages.error(request, resp_data.get('error', 'Could not post comment.'))
-            except Exception as e:
-                messages.error(request, f'Failed to post comment: {str(e)}')
+            ok, msg = delete_blog_comment(slug, request.POST.get('comment_id'))
+            (messages.success if ok else messages.error)(request, msg)
         else:
-            messages.error(request, 'Please fill in both Name and Comment.')
+            author_name = request.POST.get('author_name', '').strip()
+            author_email = request.POST.get('author_email', '').strip()
+            content = request.POST.get('content', '').strip()
+            parent_id = request.POST.get('parent_id')
+
+            # Auto-detect if user is logged in, else use form input
+            if not author_name:
+                if request.user.is_authenticated:
+                    author_name = (request.user.get_full_name() or request.user.first_name or request.user.username).strip()
+                    if not author_email:
+                        author_email = (request.user.email or '').strip()
+                else:
+                    author_name = 'Reader'
+
+            ok, msg = submit_blog_comment(
+                slug=slug,
+                author_name=author_name,
+                author_email=author_email,
+                content=content,
+                parent_id=parent_id,
+            )
+            (messages.success if ok else messages.error)(request, msg)
         return redirect(request.path + '#comments')
 
-    blog = {
-        'title': slug.replace('-', ' ').title(),
-        'slug': slug,
-        'author': 'Sham Sr',
-        'pub_date': '',
-        'description': '',
-        'image_url': '',
-        'body_html': '',
-    }
-
-    # 1. Fetch live full rich HTML body from the CMS page
-    try:
-        req = urllib.request.Request(
-            cms_blog_url,
-            headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
-        )
-        with urllib.request.urlopen(req, timeout=4) as response:
-            html = response.read().decode('utf-8')
-
-            title_m = re.search(r'<h1[^>]*>([\s\S]*?)</h1>', html)
-            if title_m:
-                blog['title'] = title_m.group(1).strip()
-
-            desc_m = re.search(r'<p class="text-secondary mb-0 border-start[^>]*>([\s\S]*?)</p>', html)
-            if desc_m:
-                blog['description'] = desc_m.group(1).strip()
-
-            img_m = re.search(r'<div class="bp-detail-image-box[^\"]*">(?:[\s\S]*?)<img[^>]+src=[\"\']([^\"\']+)[\"\']', html)
-            if img_m:
-                img_url = img_m.group(1)
-                if img_url.startswith('/'):
-                    img_url = cms_base + img_url
-                blog['image_url'] = img_url
-
-            author_m = re.search(r'By <strong>([\s\S]*?)</strong>', html)
-            if author_m:
-                blog['author'] = author_m.group(1).strip()
-
-            date_m = re.search(r'Published on\s*([A-Za-z0-9, ]+)', html)
-            if date_m:
-                blog['pub_date'] = date_m.group(1).strip()
-
-            body_start = html.find('class="blog-content')
-            if body_start != -1:
-                content_open = html.find('>', body_start) + 1
-                content_close = html.find('<!-- Tags', content_open)
-                if content_close == -1:
-                    content_close = html.find('<!-- ─── Comments', content_open)
-                if content_close == -1:
-                    content_close = html.find('</main>', content_open)
-
-                body_chunk = html[content_open:content_close].strip()
-                if body_chunk.endswith('</div>'):
-                    body_chunk = body_chunk[:-6].strip()
-
-                # Fix relative media and static URLs
-                body_chunk = body_chunk.replace('src="/media/', f'src="{cms_base}/media/')
-                body_chunk = body_chunk.replace('src="/static/', f'src="{cms_base}/static/')
-                blog['body_html'] = body_chunk
-
-    except Exception as e:
-        print(f"Direct CMS fetch fallback to RSS: {e}")
-
-    # 2. Fallback to RSS metadata if needed
-    if not blog['body_html'] or not blog['image_url']:
-        try:
-            req_rss = urllib.request.Request(
-                rss_url,
-                headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
-            )
-            with urllib.request.urlopen(req_rss, timeout=4) as response:
-                xml_data = response.read()
-                root = ET.fromstring(xml_data)
-                channel = root.find('channel')
-                if channel is not None:
-                    for item in channel.findall('item'):
-                        link = item.findtext('link', '')
-                        item_slug = link.strip('/').split('/')[-1] if link else ''
-                        if item_slug == slug or slug in link:
-                            if not blog['title'] or blog['title'] == slug.replace('-', ' ').title():
-                                blog['title'] = item.findtext('title', blog['title'])
-                            if not blog['pub_date']:
-                                blog['pub_date'] = item.findtext('pubDate', '')
-                            if not blog['description']:
-                                blog['description'] = item.findtext('description', '')
-                            if not blog['image_url']:
-                                enclosure = item.find('enclosure')
-                                if enclosure is not None:
-                                    blog['image_url'] = enclosure.get('url', '')
-                            break
-        except Exception as e:
-            print(f"RSS fallback error: {e}")
-
-    # 3. Fetch Live Approved Comments from CMS
-    comments = []
-    comments_count = 0
-    allow_comments = True
-    try:
-        req_comments = urllib.request.Request(
-            comments_api_url,
-            headers={'User-Agent': 'HeyDay-Client/1.0'}
-        )
-        with urllib.request.urlopen(req_comments, timeout=4) as resp:
-            comments_data = json.loads(resp.read().decode('utf-8'))
-            if comments_data.get('success'):
-                allow_comments = comments_data.get('allow_comments', True)
-                comments = comments_data.get('comments', [])
-                comments_count = comments_data.get('count', 0)
-    except Exception as e:
-        print(f"Failed to fetch live comments: {e}")
-
-    blog['allow_comments'] = allow_comments
+    result = fetch_blog_detail(slug)
+    if result is None:
+        # Preserve previous behaviour: render the page with fallback metadata
+        # even when the CMS is unreachable.
+        result = {
+            'blog': {
+                'title': slug.replace('-', ' ').title(),
+                'slug': slug,
+                'author': 'Sham Sr',
+                'pub_date': '',
+                'description': '',
+                'image_url': '',
+                'body_html': '',
+                'allow_comments': True,
+            },
+            'comments': [],
+            'comments_count': 0,
+            'allow_comments': True,
+        }
 
     return render(request, 'public/blog_detail.html', {
-        'blog': blog,
-        'comments': comments,
-        'comments_count': comments_count,
-        'allow_comments': allow_comments,
+        'blog': result['blog'],
+        'comments': result['comments'],
+        'comments_count': result['comments_count'],
+        'allow_comments': result['allow_comments'],
         'cms_base_url': cms_base,
     })
 

@@ -232,39 +232,39 @@ SIMPLE_JWT = {
 # drf-spectacular settings
 SPECTACULAR_SETTINGS = {
     'TITLE': 'HHectare API',
-    'DESCRIPTION': 'Comprehensive API for HHectare platform including Administration, Customer, Investor, Agent, and Property management',
+    'DESCRIPTION': 'Public API for HHectare platform — properties, agents, contact enquiries, and authentication tokens',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
     'COMPONENT_SPLIT_REQUEST': True,
     'COMPONENT_NO_READ_ONLY_REQUIRED': True,
     'TAGS': [
         {
-            'name': 'Administration',
-            'description': 'Admin dashboard, user management, system settings, and contact inquiry APIs'
-        },
-        {
-            'name': 'Contact Inquiry',
-            'description': 'Public contact form submissions from multiple websites'
-        },
-        {
-            'name': 'Customer',
-            'description': 'Customer-facing APIs for property browsing and inquiries'
-        },
-        {
-            'name': 'Investor',
-            'description': 'Investor portal APIs for investment management'
-        },
-        {
-            'name': 'Agent',
-            'description': 'Agent dashboard and property management APIs'
-        },
-        {
             'name': 'Properties',
-            'description': 'Property listing, search, and management APIs'
+            'description': 'Property listing, detail, images, and enquiry APIs'
         },
         {
-            'name': 'Authentication',
-            'description': 'User authentication and authorization'
+            'name': 'Agents',
+            'description': 'Public agent directory, profile detail, and review APIs'
+        },
+        {
+            'name': 'Agent Dashboard',
+            'description': 'Authenticated agent dashboard APIs — profile, properties, leads, visits, bookings, commissions, documents, communications'
+        },
+        {
+            'name': 'Customer Dashboard',
+            'description': 'Authenticated customer dashboard APIs — profile, inquiries, saved properties, feedback'
+        },
+        {
+            'name': 'Contact',
+            'description': 'Public contact form submission'
+        },
+        {
+            'name': 'Cred',
+            'description': 'JWT access and refresh token APIs'
+        },
+        {
+            'name': 'Subscriptions',
+            'description': 'Subscription details, plans, transactions, and ledger APIs'
         },
     ],
 }

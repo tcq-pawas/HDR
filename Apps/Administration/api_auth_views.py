@@ -11,6 +11,7 @@ from django.utils import timezone
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from rest_framework_simplejwt.exceptions import AuthenticationFailed
+from drf_spectacular.utils import extend_schema
 
 from .backends import AUTH_BACKEND_PATH, get_user_by_login_identifier
 from .auth_utils import get_user_role
@@ -67,11 +68,12 @@ class IdentifierTokenObtainPairSerializer(TokenObtainPairSerializer):
 
 
 class JWTLoginView(TokenObtainPairView):
-    """POST /api/auth/jwt/login/ -> {access, refresh}"""
+    """POST /api/cred/token/ -> {access, refresh}"""
     serializer_class = IdentifierTokenObtainPairSerializer
     permission_classes = []
     authentication_classes = []
 
+    @extend_schema(tags=['Cred'])
     def post(self, request, *args, **kwargs):
         try:
             response = super().post(request, *args, **kwargs)
@@ -87,7 +89,11 @@ class JWTLoginView(TokenObtainPairView):
 
 
 class JWTRefreshView(TokenRefreshView):
-    """POST /api/auth/jwt/refresh/ -> new access token"""
+    """POST /api/cred/token/refresh/ -> new access token"""
+
+    @extend_schema(tags=['Cred'])
+    def post(self, request, *args, **kwargs):
+        return super().post(request, *args, **kwargs)
 
 
 class APIAuthLoginView(APIView):

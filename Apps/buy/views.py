@@ -265,7 +265,7 @@ def send_inquiry(request, pk):
                     phone=phone_value,
                     defaults={
                         'name': getattr(inquiry, 'name', None) or 'Website Visitor',
-                        'email': getattr(inquiry, 'email', None),
+                        'email': getattr(inquiry, 'email', None) or '',
                         'property': property_obj,
                         'source': 'website',
                         'status': 'new',
