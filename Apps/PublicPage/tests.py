@@ -2,6 +2,8 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 from Apps.Agent.models import AgentProfile
+from Apps.Customer.models import SavedProperty
+from .models import Property
 from .models import ContactInquiry
 
 
@@ -28,6 +30,43 @@ class ContactFormTests(TestCase):
             })
             self.assertEqual(response.status_code, 302)
             self.assertFalse(ContactInquiry.objects.filter(phone=bad_phone).exists())
+
+
+class PublicHomePropertyCardTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='home_buyer', password='password123')
+        self.property = Property.objects.create(
+            title='Home Farmland',
+            price=5000000,
+            location='Farm District',
+            property_type='sale',
+            category='Agricultural Land',
+            status='approved',
+            total_area=5,
+            area_unit='acre',
+        )
+
+    def test_latest_property_card_shows_fixed_wishlist_and_share_icons(self):
+        response = self.client.get(reverse('public:home'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="property-card-actions"')
+        self.assertContains(response, 'class="share-btn home-property-action"')
+        self.assertContains(response, 'flex: 0 0 32px !important;', html=False)
+        self.assertContains(response, '5 Acre')
+        self.assertNotContains(response, 'None sqft')
+
+    def test_saved_home_property_shows_remove_wishlist_action(self):
+        self.client.login(username='home_buyer', password='password123')
+        SavedProperty.objects.create(customer=self.user, property=self.property)
+
+        response = self.client.get(reverse('public:home'))
+
+        self.assertContains(
+            response,
+            reverse('buy:remove_saved_property', args=[self.property.pk]),
+        )
+        self.assertContains(response, 'Remove from Wishlist')
 
 
 class AgentProfileContactButtonsTests(TestCase):
