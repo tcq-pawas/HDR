@@ -661,7 +661,17 @@
                                     <div style="font-size: 12px; color: #6b7a7a; margin-bottom: 4px;">{{ property.location }}</div>
                                     <div style="font-size: 12px; color: #0F6A3C; font-weight: 600; margin-bottom: 8px;">{{ property.get_property_type_display }}</div>
                                     <h3 style="font-family: 'Playfair Display', serif font-weight: 600; color: #1a2e2a; margin-bottom: 8px; line-height: 1.4">{{ property.title }}</h3>
-                                    <div style="font-size: 14px; color: #6b7a7a; margin-bottom: 12px;">{{ property.area_sqft }} sqft</div>
+                                    <div style="font-size: 14px; color: #6b7a7a; margin-bottom: 12px;">
+                                        {% if property.total_area %}
+                                            {{ property.total_area|floatformat:-2 }} {{ property.get_area_unit_display|default:property.area_unit|capfirst }}
+                                        {% elif property.area_sqft %}
+                                            {{ property.area_sqft|floatformat:"0" }} Sq Ft
+                                        {% elif property.project_size_acre %}
+                                            {{ property.project_size_acre }} Acre
+                                        {% else %}
+                                            Area not specified
+                                        {% endif %}
+                                    </div>
                                     <div style="font-size: 18px; font-weight: 700; color: #0F6A3C; margin-bottom: 16px;">₹{{ property.price }}</div>
                                 </div>
                                 <div style="margin-top: auto; display: flex; gap: 10px;">

@@ -55,6 +55,73 @@ class BuyAppTests(TestCase):
         response = self.client.get(reverse('buy:property_search') + "?location=Texas")
         self.assertNotContains(response, "Approved Mansion")
 
+    def test_price_filter_uses_non_overlapping_ranges_for_farmland(self):
+        under_ten_lac = Property.objects.create(
+            title="Affordable Farmland",
+            price=999999,
+            location="Farm District",
+            property_type="sale",
+            category="Managed Farmland",
+            public_description="Affordable farmland",
+            description="Farmland listing",
+            status="approved",
+        )
+        ten_lac = Property.objects.create(
+            title="Ten Lac Farmland",
+            price=1000000,
+            location="Farm District",
+            property_type="sale",
+            category="Agricultural Land",
+            public_description="Ten lac farmland",
+            description="Farmland listing",
+            status="approved",
+        )
+        over_ten_crore = Property.objects.create(
+            title="Premium Farmland",
+            price=100000001,
+            location="Farm District",
+            property_type="sale",
+            category="Investment Farmland",
+            public_description="Premium farmland",
+            description="Farmland listing",
+            status="approved",
+        )
+
+        under_response = self.client.get(
+            reverse('buy:property_search'), {'price_range': 'under_10_lac'}
+        )
+        ten_response = self.client.get(
+            reverse('buy:property_search'), {'price_range': '10_50_lac'}
+        )
+        above_response = self.client.get(
+            reverse('buy:property_search'), {'price_range': 'above_10cr'}
+        )
+
+        self.assertIn(under_ten_lac, under_response.context['properties'])
+        self.assertNotIn(ten_lac, under_response.context['properties'])
+        self.assertIn(ten_lac, ten_response.context['properties'])
+        self.assertNotIn(under_ten_lac, ten_response.context['properties'])
+        self.assertIn(over_ten_crore, above_response.context['properties'])
+
+    def test_property_card_displays_farmland_area_and_unit(self):
+        farmland = Property.objects.create(
+            title="Five Acre Farmland",
+            price=5000000,
+            location="Farm District",
+            property_type="sale",
+            category="Managed Farmland",
+            public_description="Five acre farmland",
+            description="Farmland listing",
+            total_area=5,
+            area_unit="acre",
+            status="approved",
+        )
+
+        response = self.client.get(reverse('buy:property_search'))
+
+        self.assertContains(response, "5 Acre")
+        self.assertNotContains(response, "None sqft")
+
     def test_save_and_unsave_property(self):
         self.client.login(username='buyer1', password='password123')
         

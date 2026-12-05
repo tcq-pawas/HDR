@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -44,17 +46,19 @@ def property_search(request):
         properties = properties.filter(location__icontains=location)
     
     if price_range:
-        # Price range filtering
         price_filters = {
-            'under_10_lac': (0, 1000000),
-            '10_50_lac': (1000000, 5000000),
-            '50_lac_1cr': (5000000, 10000000),
-            '1cr_10cr': (10000000, 100000000),
-            'above_10cr': (100000000, float('inf'))
+            'under_10_lac': (None, Decimal('1000000')),
+            '10_50_lac': (Decimal('1000000'), Decimal('5000000')),
+            '50_lac_1cr': (Decimal('5000000'), Decimal('10000000')),
+            '1cr_10cr': (Decimal('10000000'), Decimal('100000000')),
+            'above_10cr': (Decimal('100000000'), None),
         }
         if price_range in price_filters:
             min_p, max_p = price_filters[price_range]
-            properties = properties.filter(price__gte=min_p, price__lte=max_p)
+            if min_p is not None:
+                properties = properties.filter(price__gte=min_p)
+            if max_p is not None:
+                properties = properties.filter(price__lt=max_p)
     
     if property_type:
         properties = properties.filter(category=property_type)
@@ -311,4 +315,3 @@ def send_inquiry(request, pk):
         return redirect('buy:property_detail', pk=pk)
 
     return redirect('buy:property_detail', pk=pk)
-
