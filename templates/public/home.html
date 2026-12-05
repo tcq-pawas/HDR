@@ -8,6 +8,93 @@
 
 {% block extra_css %}
 <style>
+    .carousel-viewport .property-card-actions {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 5;
+        display: flex;
+        flex: 0 0 auto;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+    .carousel-viewport .property-card-actions form {
+        display: flex;
+        flex: 0 0 auto;
+        margin: 0;
+    }
+
+    .carousel-viewport .home-property-action {
+        display: inline-flex;
+        flex: 0 0 32px !important;
+        align-items: center;
+        justify-content: center;
+        width: 32px !important;
+        min-width: 32px !important;
+        max-width: 32px !important;
+        height: 32px;
+        min-height: 32px;
+        padding: 0 !important;
+        border: 0;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+        color: #53635c;
+        font-size: 15px;
+        line-height: 1;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .carousel-viewport .home-property-action:hover {
+        color: #0F6A3C;
+        background: #fff;
+    }
+
+    .carousel-viewport .property-card-content {
+        gap: 0;
+    }
+
+    .carousel-viewport .home-property-price {
+        margin-bottom: 6px;
+        color: #0F6A3C;
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    .carousel-viewport .home-property-name {
+        min-height: 0;
+        margin-bottom: 5px;
+    }
+
+    .carousel-viewport .home-property-name a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .carousel-viewport .home-property-meta {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 8px;
+        overflow: hidden;
+        margin-top: 12px;
+    }
+
+    .carousel-viewport .home-property-meta span {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 5px;
+        max-width: 100%;
+        padding: 8px 10px;
+        border-radius: 18px;
+        background: #f3f6f4;
+        color: #52635a;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
     .share-btn:hover {
         border-color: #0F6A3C;
         color: #0F6A3C;
@@ -29,6 +116,7 @@
     .btn-hero-primary{
         padding-top: 11px;
     }
+
 
    @media (min-width: 1024px) and (max-width: 1439px) {
         .why-choose-card{
@@ -53,6 +141,12 @@
         }
     }
     
+    @media (max-width:1024px){
+      .cta-banner-section{
+            padding: var(--section-spacing) 5%;
+      }
+    }
+
     @media (max-width: 768px) {
         .why-invest-container .why-invest-cards .why-invest-card {
            padding:35px 16px;
@@ -64,6 +158,9 @@
         .cta-banner-description{
            max-width:100%;
            text-align: center;
+        }
+        .btn-cta-outline{
+           padding: 9px 30px !important;
         }
     }
 
@@ -82,6 +179,12 @@
         }
         .cta-banner-description{
             font-size:0.8rem;
+        }
+        .cta-banner-buttons{
+            gap:20px
+        }
+        .btn-cta-yellow{
+            padding: 10px 32px !important;
         }
     }
 
@@ -288,19 +391,44 @@
                             <img src="https://via.placeholder.com/400x300?text=Property" alt="{{ property.title }}">
                             {% endif %}
                             <div class="property-badge">Verified</div>
-                            <div class="property-wishlist">♡</div>
+                            <div class="property-card-actions">
+                                {% if user.is_authenticated %}
+                                <form method="post" action="{% if property.id in saved_property_ids %}{% url 'buy:remove_saved_property' property.id %}{% else %}{% url 'buy:save_property' property.id %}{% endif %}" onclick="event.stopPropagation()">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="home-property-action" title="{% if property.id in saved_property_ids %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}" aria-label="{% if property.id in saved_property_ids %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}">
+                                        <i class="bi {% if property.id in saved_property_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                                    </button>
+                                </form>
+                                {% else %}
+                                <a href="{% url 'auth:login' %}?next={{ request.get_full_path|urlencode }}" class="home-property-action" title="Login to save" aria-label="Login to save property">
+                                    <i class="bi bi-heart"></i>
+                                </a>
+                                {% endif %}
+                                <button type="button" class="share-btn home-property-action" onclick="event.stopPropagation(); shareProperty('{{ property.title|escapejs }}', '{% url 'buy:property_detail' property.id %}')" aria-label="Share {{ property.title|escape }}">
+                                    <i class="bi bi-share"></i>
+                                </button>
+                            </div>
                         </div>
                         <div class="property-card-content">
-                            <div class="property-state">{{ property.location }}</div>
-                            <div class="property-category">{{ property.get_property_type_display }}</div>
-                            <div class="property-name">{{ property.title }}</div>
-                            <div class="property-area">{{ property.area_sqft }} sqft</div>
-                            <div class="property-price">₹{{ property.price }}</div>
-                            <div class="property-actions">
-                                <a href="{% url 'buy:property_detail' property.id %}" class="btn-view-details">View Details</a>
-                                <button class="share-btn" onclick="shareProperty('{{ property.title|escapejs }}', '{% url 'buy:property_detail' property.id %}')">
-                                    <i class="bi bi-share"></i> Share
-                                </button>
+                            <div class="home-property-price">₹{{ property.price }}</div>
+                            <div class="property-name home-property-name">
+                                <a href="{% url 'buy:property_detail' property.id %}">{{ property.title }}</a>
+                            </div>
+                            <div class="property-state"><i class="bi bi-geo-alt-fill"></i>{{ property.location }}</div>
+                            <div class="home-property-meta">
+                                <span><i class="bi bi-rulers"></i>
+                                    {% if property.total_area %}
+                                        {{ property.total_area|floatformat:-2 }} {{ property.get_area_unit_display|default:property.area_unit|capfirst }}
+                                    {% elif property.area_sqft %}
+                                        {{ property.area_sqft|floatformat:"0" }} Sq Ft
+                                    {% elif property.project_size_acre %}
+                                        {{ property.project_size_acre }} Acre
+                                    {% else %}
+                                        Area not specified
+                                    {% endif %}
+                                </span>
+                                <span><i class="bi bi-tag-fill"></i>{{ property.category|default:property.get_property_type_display }}</span>
                             </div>
                         </div>
                     </div>
@@ -344,19 +472,44 @@
                             <img src="https://via.placeholder.com/400x300?text=Property" alt="{{ property.title }}">
                             {% endif %}
                             <div class="property-badge">Verified</div>
-                            <div class="property-wishlist">♡</div>
+                            <div class="property-card-actions">
+                                {% if user.is_authenticated %}
+                                <form method="post" action="{% if property.id in saved_property_ids %}{% url 'buy:remove_saved_property' property.id %}{% else %}{% url 'buy:save_property' property.id %}{% endif %}" onclick="event.stopPropagation()">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="home-property-action" title="{% if property.id in saved_property_ids %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}" aria-label="{% if property.id in saved_property_ids %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}">
+                                        <i class="bi {% if property.id in saved_property_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                                    </button>
+                                </form>
+                                {% else %}
+                                <a href="{% url 'auth:login' %}?next={{ request.get_full_path|urlencode }}" class="home-property-action" title="Login to save" aria-label="Login to save property">
+                                    <i class="bi bi-heart"></i>
+                                </a>
+                                {% endif %}
+                                <button type="button" class="share-btn home-property-action" onclick="event.stopPropagation(); shareProperty('{{ property.title|escapejs }}', '{% url 'buy:property_detail' property.id %}')" aria-label="Share {{ property.title|escape }}">
+                                    <i class="bi bi-share"></i>
+                                </button>
+                            </div>
                         </div>
                         <div class="property-card-content">
-                            <div class="property-state">{{ property.location }}</div>
-                            <div class="property-category">{{ property.get_property_type_display }}</div>
-                            <div class="property-name">{{ property.title }}</div>
-                            <div class="property-area">{{ property.area_sqft }} sqft</div>
-                            <div class="property-price">₹{{ property.price }}</div>
-                            <div class="property-actions">
-                                <a href="{% url 'buy:property_detail' property.id %}" class="btn-view-details">View Details</a>
-                                <button class="share-btn" onclick="shareProperty('{{ property.title|escapejs }}', '{% url 'buy:property_detail' property.id %}')">
-                                    <i class="bi bi-share"></i> Share
-                                </button>
+                            <div class="home-property-price">₹{{ property.price }}</div>
+                            <div class="property-name home-property-name">
+                                <a href="{% url 'buy:property_detail' property.id %}">{{ property.title }}</a>
+                            </div>
+                            <div class="property-state"><i class="bi bi-geo-alt-fill"></i>{{ property.location }}</div>
+                            <div class="home-property-meta">
+                                <span><i class="bi bi-rulers"></i>
+                                    {% if property.total_area %}
+                                        {{ property.total_area|floatformat:-2 }} {{ property.get_area_unit_display|default:property.area_unit|capfirst }}
+                                    {% elif property.area_sqft %}
+                                        {{ property.area_sqft|floatformat:"0" }} Sq Ft
+                                    {% elif property.project_size_acre %}
+                                        {{ property.project_size_acre }} Acre
+                                    {% else %}
+                                        Area not specified
+                                    {% endif %}
+                                </span>
+                                <span><i class="bi bi-tag-fill"></i>{{ property.category|default:property.get_property_type_display }}</span>
                             </div>
                         </div>
                     </div>

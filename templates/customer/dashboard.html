@@ -1,6 +1,7 @@
 {% extends "customer/customer_base.html" %}
 
 {% load static %}
+{% load custom_tags %}
 
 {% load humanize %}
 
@@ -96,7 +97,7 @@
                 {% if recent_inquiries %}
                     {% for inquiry in recent_inquiries %}
                         <tr>
-                            <td><strong>{{ inquiry.enquiry_id|default:inquiry.id }}</strong></td>
+                            <td><strong>{{ inquiry.enquiry_id|default:inquiry.id|display_id }}</strong></td>
                             <td>{{ inquiry.related_property.title|default:"General Inquiry" }}</td>
                             <td>{{ inquiry.related_property.location|default:"N/A" }}</td>
                             <td>{{ inquiry.phone_number|default:"N/A" }}</td>

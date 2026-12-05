@@ -61,11 +61,13 @@
                 </div>
                 <div class="agent-rating">
                     <div class="stars">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star-half-alt"></i>
+                        {% for star in "12345" %}
+                            {% if rating >= forloop.counter %}
+                                <i class="fas fa-star"></i>
+                            {% else %}
+                                <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
                     </div>
                     <span class="rating-value">{{ rating }}</span>
                     <span class="review-count">({{ reviews|length }} Reviews)</span>
@@ -103,14 +105,14 @@
                         WhatsApp
                     </a>
                 {% else %}
-                    <button type="button" class="action-btn call-btn btn-disabled-auth" disabled title="Please login to call agent">
+                    <a href="{% url 'auth:login' %}?next={{ request.path }}" class="action-btn call-btn" title="Login to call agent">
                         <i class="fas fa-phone"></i>
                         Call Now
-                    </button>
-                    <button type="button" class="action-btn whatsapp-btn btn-disabled-auth" disabled title="Please login to contact via WhatsApp">
+                    </a>
+                    <a href="{% url 'auth:login' %}?next={{ request.path }}" class="action-btn whatsapp-btn" title="Login to contact via WhatsApp">
                         <i class="fab fa-whatsapp"></i>
                         WhatsApp
-                    </button>
+                    </a>
                 {% endif %}
                 <button class="action-btn share-btn" onclick="shareProfile()">
                     <i class="fas fa-share-alt"></i>
@@ -215,7 +217,7 @@
                     <i class="fas fa-map-marker-alt"></i>
                     <div class="contact-info">
                         <span class="contact-label">Location</span>
-                        <span class="contact-value">{{ agent.territory|default:"Bangalore, India" }}</span>
+                        <span class="contact-value">{% if agent.city or agent.state %}{{ agent.city }}{% if agent.city and agent.state %}, {% endif %}{{ agent.state }}{% elif agent.territory %}{{ agent.territory }}{% else %}Not specified{% endif %}</span>
                     </div>
                 </div>
                 <div class="contact-item">
@@ -305,8 +307,9 @@
                 <!-- Left Side - Write a Review Form -->
                 <div class="review-form-section">
                     <h3>Write a Review</h3>
-                    <form method="POST" action="{% url 'public:submit_agent_review' agent.id %}">
+                    <form id="agent-review-form" method="POST" action="{% url 'public:submit_agent_review' agent.id %}">
                         {% csrf_token %}
+                        <input type="hidden" name="submission_token" value="{{ review_submission_token }}">
                         <div class="form-group">
                             <label for="reviewer_name">Your Name *</label>
                             <input type="text" id="reviewer_name" name="reviewer_name" required>
@@ -326,7 +329,7 @@
                             <label for="review_text">Your Review *</label>
                             <textarea id="review_text" name="review_text" rows="4" required placeholder="Share your experience with this agent..."></textarea>
                         </div>
-                        <button type="submit" class="submit-review-btn">Submit Review</button>
+                        <button id="submit-review-btn" type="submit" class="submit-review-btn">Submit Review</button>
                     </form>
                 </div>
 
@@ -1762,5 +1765,20 @@
             document.getElementById(tabId).classList.add('active');
         });
     });
+
+    const reviewForm = document.getElementById('agent-review-form');
+    if (reviewForm) {
+        reviewForm.addEventListener('submit', event => {
+            if (reviewForm.dataset.submitting === 'true') {
+                event.preventDefault();
+                return;
+            }
+
+            reviewForm.dataset.submitting = 'true';
+            const submitButton = document.getElementById('submit-review-btn');
+            submitButton.disabled = true;
+            submitButton.textContent = 'Submitting...';
+        });
+    }
 </script>
 {% endblock %}

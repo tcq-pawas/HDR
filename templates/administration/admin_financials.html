@@ -1,5 +1,6 @@
 {% extends "administration/admin_base.html" %}
 {% load humanize %}
+{% load custom_tags %}
 
 {% block title %}Financial Management - HHectare{% endblock %}
 
@@ -53,7 +54,7 @@
                                 <tbody>
                                     {% for tx in transactions %}
                                     <tr>
-                                        <td class="ps-4 fw-bold text-muted">#{{ tx.id }}</td>
+                                        <td class="ps-4 fw-bold text-muted">{{ tx.id|display_id }}</td>
                                         <td>
                                             <div class="fw-semibold">{{ tx.user.get_full_name|default:tx.user.username }}</div>
                                             <div class="small text-muted">{{ tx.user.email }}</div>
@@ -113,7 +114,7 @@
                                 <tbody>
                                     {% for sub in subscriptions %}
                                     <tr>
-                                        <td class="ps-4 fw-bold text-muted">#{{ sub.id }}</td>
+                                        <td class="ps-4 fw-bold text-muted">{{ sub.id|display_id }}</td>
                                         <td>
                                             <div class="fw-semibold text-dark">{{ sub.user.get_full_name|default:sub.user.username }}</div>
                                             <div class="small text-muted">{{ sub.user.email }}</div>
@@ -131,7 +132,7 @@
                                         <td>
                                             {% with latest_txn=sub.transactions.first %}
                                                 {% if latest_txn %}
-                                                    <div class="fw-semibold">Txn #{{ latest_txn.id }}</div>
+                                                    <div class="fw-semibold">Txn {{ latest_txn.id|display_id }}</div>
                                                     <div class="small text-muted">₹{{ latest_txn.amount|intcomma }}</div>
                                                 {% else %}
                                                     <div class="text-muted fst-italic">No Payment</div>

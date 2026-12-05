@@ -24,6 +24,7 @@ from django.http import JsonResponse, HttpResponse
 import os
 from Apps.PublicPage.sitemaps import PropertySitemap, StaticViewSitemap, AgentProfileSitemap
 from Apps.Organization.views import create_account as create_account_from_invitation
+from Apps.Administration.api_auth_views import JWTLoginView, JWTRefreshView
 
 # Django Admin branding
 admin.site.site_header = "HHectare Administration"
@@ -70,11 +71,21 @@ urlpatterns = [
     
     # Admin interface (Django admin)
     path('django-admin/', admin.site.urls),
-    
+
     # API Documentation (Swagger/ReDoc)
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
     path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
     path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
+
+    # Public REST API — properties, agents, contact, enquiries
+    path('api/v1/', include(('Apps.PublicPage.api_urls', 'public_api'), namespace='public_api')),
+    path('api/v1/', include(('Apps.Agent.api_urls', 'agent_api'), namespace='agent_api')),
+    path('api/v1/subscriptions/', include(('Apps.Subscriptions.api_urls', 'subscription_api'), namespace='subscription_api')),
+    path('api/v1/customer/', include(('Apps.Customer.api_urls', 'customer_api'), namespace='customer_api')),
+
+    # Credentials API — JWT access/refresh tokens (tagged "Cred" in Swagger)
+    path('api/cred/token/', JWTLoginView.as_view(), name='cred-token'),
+    path('api/cred/token/refresh/', JWTRefreshView.as_view(), name='cred-token-refresh'),
     
     # Public-facing pages (view-only)
     path('', include(('Apps.PublicPage.urls', 'public'), namespace='public')),
@@ -92,12 +103,6 @@ urlpatterns = [
     path('admin-dashboard/', include(('Apps.Administration.urls', 'admin_dash'), namespace='admin_dash')),
     path('subscriptions/', include(('Apps.Subscriptions.urls', 'subscriptions'), namespace='subscriptions')),
     path('organization/', include(('Apps.Organization.urls', 'organization'), namespace='organization')),
-    
-    # API endpoints with role-based filtering
-    path('api/customer/', include(('Apps.Customer.urls', 'api_customer'), namespace='api_customer')),
-    path('api/investor/', include(('Apps.Investor.urls', 'api_investor'), namespace='api_investor')),
-    path('api/admin/', include(('Apps.Administration.urls', 'api_admin'), namespace='api_admin')),
-    path('api-auth/', include('rest_framework.urls')),
     
     path('admin-dashboard/subscriptions/', include('Apps.Subscriptions.urls')),
 ]

@@ -1,5 +1,6 @@
 {% extends "agent/agent_base.html" %}
 {% load static %}
+{% load custom_tags %}
 {% load humanize %}
 
 {% block title %}Property Details - {{ property.title }}{% endblock %}
@@ -17,7 +18,7 @@
                 </ol>
             </nav>
             <h1 class="h2 text-white mb-2">{{ property.title }}</h1>
-            <p class="text-white mb-0">Property ID: #{{ property.id }} | Submitted by: {{ property.seller.username|default:"Agent" }}</p>
+            <p class="text-white mb-0">Property ID: {{ property.id|display_id }} | Submitted by: {{ property.seller.username|default:"Agent" }}</p>
         </div>
         <div class="col-md-4 text-md-end mt-3 mt-md-0">
             <div class="d-flex gap-2 justify-content-md-end property-action-buttons">
@@ -103,7 +104,7 @@
 
             <!-- Basic Information -->
             <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white border-0 py-3" style="border:2px solid red;">
+                <div class="card-header bg-white border-0 py-3">
                     <h5 class="mb-0">Basic Information</h5>
                 </div>
                 <div class="card-body">

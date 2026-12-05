@@ -69,12 +69,18 @@
         <div class="results-header">
             <div class="results-count">{{ page_obj.paginator.count }} Verified Agents Found</div>
             <div class="results-sort">
-                <select class="sort-select">
-                    <option>Sort By: Relevance</option>
-                    <option>Rating: High to Low</option>
-                    <option>Rating: Low to High</option>
-                    <option>Experience: High to Low</option>
-                </select>
+                <form method="get" action="{% url 'public:agents' %}">
+                    <input type="hidden" name="search" value="{{ search_query }}">
+                    <input type="hidden" name="location" value="{{ location }}">
+                    <input type="hidden" name="specialization" value="{{ specialization }}">
+                    <input type="hidden" name="languages" value="{{ languages }}">
+                    <select class="sort-select" name="sort_by" onchange="this.form.submit()" aria-label="Sort agents">
+                        <option value="relevance" {% if sort_by == 'relevance' %}selected{% endif %}>Sort By: Relevance</option>
+                        <option value="rating_high" {% if sort_by == 'rating_high' %}selected{% endif %}>Rating: High to Low</option>
+                        <option value="rating_low" {% if sort_by == 'rating_low' %}selected{% endif %}>Rating: Low to High</option>
+                        <option value="experience_high" {% if sort_by == 'experience_high' %}selected{% endif %}>Experience: High to Low</option>
+                    </select>
+                </form>
             </div>
         </div>
 
@@ -103,27 +109,23 @@
                             <h3 class="agent-name">{{ agent.user.get_full_name|default:agent.user.username }}</h3>
                             <div class="agent-rating">
                                 <i class="fas fa-star"></i>
-                                <span style="font-size: 12px !important;">4.8</span>
-                                <span class="rating-count">(124)</span>
+                                <span style="font-size: 12px !important;">{{ agent.avg_rating|floatformat:1|default:"0.0" }}</span>
+                                <span class="rating-count">({{ agent.review_count|default:0 }})</span>
                             </div>
                             <p class="agent-specialization">{{ agent.bio|truncatewords:8|default:"Real Estate Specialist" }}</p>
                             <div class="agent-location">
                                 <i class="fas fa-map-marker-alt"></i>
-                                {{ agent.territory|default:"India" }}
+                                {% if agent.city or agent.state %}{{ agent.city }}{% if agent.city and agent.state %}, {% endif %}{{ agent.state }}{% elif agent.territory %}{{ agent.territory }}{% else %}India{% endif %}
                             </div>
                             <div class="agent-stats">
                                 <div class="stat">
-                                    <span class="stat-value" style="font-size: 12px !important;">{{ agent.created_at|timesince }}</span>
+                                    <span class="stat-value" style="font-size: 12px !important;">{{ agent.experience_years|default:0 }} Year{{ agent.experience_years|default:0|pluralize }}</span>
                                     <span class="stat-label" style="font-size: 12px !important;">Experience</span>
                                 </div>
                                 <div class="stat">
                                     <span class="stat-value" style="font-size: 12px !important;">{{ agent.user.bookings.count|default:0 }}</span>
                                     <span class="stat-label" style="font-size: 12px !important;">Properties Sold</span>
                                 </div>
-                            </div>
-                            <div class="agent-tags">
-                                <span class="tag" style="font-size: 12px !important;">Residential</span>
-                                <span class="tag" style="font-size: 12px !important;">Commercial</span>
                             </div>
                             <a href="{% url 'public:agent_profile' agent.id %}" class="view-profile-btn" style="font-size: 12px !important;">View Profile</a>
                         </div>
@@ -135,7 +137,7 @@
             {% if page_obj.has_other_pages %}
                 <div class="pagination">
                     {% if page_obj.has_previous %}
-                        <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if location %}&location={{ location }}{% endif %}{% if specialization %}&specialization={{ specialization }}{% endif %}" class="pagination-btn">
+                        <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if location %}&location={{ location }}{% endif %}{% if specialization %}&specialization={{ specialization }}{% endif %}{% if languages %}&languages={{ languages }}{% endif %}&sort_by={{ sort_by }}" class="pagination-btn">
                             <i class="fas fa-chevron-left"></i>
                         </a>
                     {% endif %}
@@ -143,11 +145,11 @@
                         {% if page_obj.number == num %}
                             <span class="pagination-btn active" style="font-size: 12px !important;">{{ num }}</span>
                         {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                            <a href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if location %}&location={{ location }}{% endif %}{% if specialization %}&specialization={{ specialization }}{% endif %}" class="pagination-btn" style="font-size: 12px !important;">{{ num }}</a>
+                            <a href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if location %}&location={{ location }}{% endif %}{% if specialization %}&specialization={{ specialization }}{% endif %}{% if languages %}&languages={{ languages }}{% endif %}&sort_by={{ sort_by }}" class="pagination-btn" style="font-size: 12px !important;">{{ num }}</a>
                         {% endif %}
                     {% endfor %}
                     {% if page_obj.has_next %}
-                        <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if location %}&location={{ location }}{% endif %}{% if specialization %}&specialization={{ specialization }}{% endif %}" class="pagination-btn">
+                        <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if location %}&location={{ location }}{% endif %}{% if specialization %}&specialization={{ specialization }}{% endif %}{% if languages %}&languages={{ languages }}{% endif %}&sort_by={{ sort_by }}" class="pagination-btn">
                             <i class="fas fa-chevron-right"></i>
                         </a>
                     {% endif %}

@@ -1762,17 +1762,17 @@
                     <h2 class="section-heading">Location</h2>
                     <p class="location-address">
                         <i class="bi bi-geo-alt-fill" style="color: #0F6A3C; margin-right: 8px;"></i>
-                        {{ property.location }}
+                        {{ location_display|default:"Location not provided" }}
                     </p>
                     <div class="map-container">
-                        {% if property.google_map_link %}
-                        <iframe src="{{ property.google_map_link }}" allowfullscreen></iframe>
-                        <a href="{{ property.google_map_link }}" target="_blank" class="map-button">
+                        {% if map_link %}
+                        <iframe src="{{ map_link }}" allowfullscreen loading="lazy"></iframe>
+                        <a href="{{ map_link }}" target="_blank" rel="noopener noreferrer" class="map-button">
                             <i class="bi bi-map"></i> Google Maps
                         </a>
-                        {% elif property.location %}
-                        <iframe src="https://maps.google.com/maps?q={{ property.location|urlencode }}&output=embed" width="100%" height="100%" style="border:0;" allowfullscreen loading="lazy"></iframe>
-                        <a href="https://maps.google.com/?q={{ property.location|urlencode }}" target="_blank" class="map-button">
+                        {% elif map_query %}
+                        <iframe src="https://maps.google.com/maps?q={{ map_query|urlencode }}&output=embed" width="100%" height="100%" style="border:0;" allowfullscreen loading="lazy"></iframe>
+                        <a href="https://maps.google.com/?q={{ map_query|urlencode }}" target="_blank" rel="noopener noreferrer" class="map-button">
                             <i class="bi bi-map"></i> View on Google Maps
                         </a>
                         {% else %}
@@ -1817,7 +1817,6 @@
                         </div>
                     </div>
                     <div class="price-large">₹{{ property.price|floatformat:0 }}</div>
-                    <div class="price-total-text">Total Price: ₹{{ property.price|floatformat:0 }}</div>
                 </div>
 
                 <!-- Agent Card -->
@@ -1865,16 +1864,25 @@
                         </div>
                         <div class="agent-contact-item">
                             <i class="bi bi-geo-alt-fill"></i>
-                            <span>Bangalore, Karnataka</span>
+                            <span>{% if property.seller.agent_profile.city or property.seller.agent_profile.state %}{{ property.seller.agent_profile.city }}{% if property.seller.agent_profile.city and property.seller.agent_profile.state %}, {% endif %}{{ property.seller.agent_profile.state }}{% elif property.seller.agent_profile.territory %}{{ property.seller.agent_profile.territory }}{% else %}Not specified{% endif %}</span>
                         </div>
                     </div>
                     <div class="agent-buttons">
-                        <a href="tel: {{ property.seller.agent_profile.phone }}" class="btn-contact-agent">
-                            <i class="bi bi-telephone-fill"></i> Contact Agent
-                        </a>
-                        <a href="https://wa.me/{{ property.seller.agent_profile.phone }}" target="_blank" class="btn-secondary">
-                            <i class="bi bi-whatsapp"></i> WhatsApp
-                        </a>
+                        {% if user.is_authenticated %}
+                            <a href="tel:{{ property.seller.agent_profile.phone }}" class="btn-primary">
+                                <i class="bi bi-telephone-fill"></i> Contact Agent
+                            </a>
+                            <a href="https://wa.me/{{ property.seller.agent_profile.phone }}" target="_blank" class="btn-secondary">
+                                <i class="bi bi-whatsapp"></i> WhatsApp
+                            </a>
+                        {% else %}
+                            <a href="{% url 'auth:login' %}?next={{ request.path }}" class="btn-primary" title="Login to contact agent">
+                                <i class="bi bi-telephone-fill"></i> Contact Agent
+                            </a>
+                            <a href="{% url 'auth:login' %}?next={{ request.path }}" class="btn-secondary" title="Login to contact via WhatsApp">
+                                <i class="bi bi-whatsapp"></i> WhatsApp
+                            </a>
+                        {% endif %}
                     </div>
                     {% if not user.is_authenticated %}
                     <p style="font-size: 0.78rem; color: #64748b; text-align: center; margin-top: 8px; margin-bottom: 12px;">
