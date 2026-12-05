@@ -1,3 +1,6 @@
+import hashlib
+import json
+
 from django.db import models
 from django.contrib.auth.models import User
 from Apps.PublicPage.models import Property
@@ -587,8 +590,34 @@ class AgentReview(models.Model):
     reviewer_phone = models.CharField(max_length=20, blank=True, help_text="Phone of the reviewer (optional)")
     rating = models.PositiveSmallIntegerField(choices=RATING_CHOICES, help_text="Star rating (1-5)")
     review_text = models.TextField(help_text="Review description/thoughts")
+    submission_token = models.UUIDField(null=True, blank=True, unique=True, editable=False)
+    review_fingerprint = models.CharField(max_length=64, unique=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    @staticmethod
+    def make_review_fingerprint(agent_id, reviewer_name, reviewer_email, reviewer_phone, rating, review_text):
+        normalized_review = [
+            agent_id,
+            reviewer_name.strip().casefold(),
+            reviewer_email.strip().casefold(),
+            reviewer_phone.strip(),
+            rating,
+            review_text.strip(),
+        ]
+        fingerprint_data = json.dumps(normalized_review, ensure_ascii=False, separators=(',', ':'))
+        return hashlib.sha256(fingerprint_data.encode('utf-8')).hexdigest()
+
+    def save(self, *args, **kwargs):
+        self.review_fingerprint = self.make_review_fingerprint(
+            self.agent_id,
+            self.reviewer_name,
+            self.reviewer_email,
+            self.reviewer_phone,
+            self.rating,
+            self.review_text,
+        )
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"Review by {self.reviewer_name} for {self.agent.user.get_full_name()} - {self.rating} stars"

@@ -307,8 +307,9 @@
                 <!-- Left Side - Write a Review Form -->
                 <div class="review-form-section">
                     <h3>Write a Review</h3>
-                    <form method="POST" action="{% url 'public:submit_agent_review' agent.id %}">
+                    <form id="agent-review-form" method="POST" action="{% url 'public:submit_agent_review' agent.id %}">
                         {% csrf_token %}
+                        <input type="hidden" name="submission_token" value="{{ review_submission_token }}">
                         <div class="form-group">
                             <label for="reviewer_name">Your Name *</label>
                             <input type="text" id="reviewer_name" name="reviewer_name" required>
@@ -328,7 +329,7 @@
                             <label for="review_text">Your Review *</label>
                             <textarea id="review_text" name="review_text" rows="4" required placeholder="Share your experience with this agent..."></textarea>
                         </div>
-                        <button type="submit" class="submit-review-btn">Submit Review</button>
+                        <button id="submit-review-btn" type="submit" class="submit-review-btn">Submit Review</button>
                     </form>
                 </div>
 
@@ -1764,5 +1765,20 @@
             document.getElementById(tabId).classList.add('active');
         });
     });
+
+    const reviewForm = document.getElementById('agent-review-form');
+    if (reviewForm) {
+        reviewForm.addEventListener('submit', event => {
+            if (reviewForm.dataset.submitting === 'true') {
+                event.preventDefault();
+                return;
+            }
+
+            reviewForm.dataset.submitting = 'true';
+            const submitButton = document.getElementById('submit-review-btn');
+            submitButton.disabled = true;
+            submitButton.textContent = 'Submitting...';
+        });
+    }
 </script>
 {% endblock %}

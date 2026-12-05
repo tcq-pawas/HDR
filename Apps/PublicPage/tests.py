@@ -143,6 +143,43 @@ class AgentDirectorySortTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotIn(self.high_experience, response.context['page_obj'].object_list)
 
+    def test_replaying_review_submission_does_not_create_duplicate(self):
+        from Apps.Agent.models import AgentReview
+
+        profile_response = self.client.get(
+            reverse('public:agent_profile', args=[self.high_experience.pk])
+        )
+        submission_token = profile_response.context['review_submission_token']
+        review_data = {
+            'reviewer_name': 'Repeat Reviewer',
+            'reviewer_email': 'repeat@example.com',
+            'rating': '5',
+            'review_text': 'Excellent service',
+            'submission_token': str(submission_token),
+        }
+        refreshed_profile_response = self.client.get(
+            reverse('public:agent_profile', args=[self.high_experience.pk])
+        )
+        review_data['submission_token'] = str(
+            refreshed_profile_response.context['review_submission_token']
+        )
+        submit_url = reverse(
+            'public:submit_agent_review', args=[self.high_experience.pk]
+        )
+
+        first_response = self.client.post(submit_url, review_data)
+        replay_response = self.client.post(submit_url, review_data)
+
+        self.assertEqual(first_response.status_code, 302)
+        self.assertEqual(replay_response.status_code, 302)
+        self.assertEqual(
+            AgentReview.objects.filter(
+                agent=self.high_experience,
+                reviewer_name='Repeat Reviewer',
+            ).count(),
+            1,
+        )
+
     def test_new_review_updates_agent_profile_and_directory_rating(self):
         from Apps.Agent.models import AgentReview
 
