@@ -24,6 +24,10 @@ from django.http import JsonResponse, HttpResponse
 import os
 from Apps.PublicPage.sitemaps import PropertySitemap, StaticViewSitemap, AgentProfileSitemap
 from Apps.Organization.views import create_account as create_account_from_invitation
+from Apps.Administration.api_auth_views import (
+    APIAuthLoginView, APIAuthLogoutView, APIAuthMeView,
+    JWTLoginView, JWTRefreshView,
+)
 
 # Django Admin branding
 admin.site.site_header = "HHectare Administration"
@@ -98,6 +102,13 @@ urlpatterns = [
     path('api/investor/', include(('Apps.Investor.urls', 'api_investor'), namespace='api_investor')),
     path('api/admin/', include(('Apps.Administration.urls', 'api_admin'), namespace='api_admin')),
     path('api-auth/', include('rest_framework.urls')),
+
+    # API Authentication (token-based + JWT)
+    path('api/auth/login/', APIAuthLoginView.as_view(), name='api-auth-login'),
+    path('api/auth/logout/', APIAuthLogoutView.as_view(), name='api-auth-logout'),
+    path('api/auth/me/', APIAuthMeView.as_view(), name='api-auth-me'),
+    path('api/auth/jwt/login/', JWTLoginView.as_view(), name='api-jwt-login'),
+    path('api/auth/jwt/refresh/', JWTRefreshView.as_view(), name='api-jwt-refresh'),
     
     path('admin-dashboard/subscriptions/', include('Apps.Subscriptions.urls')),
 ]
