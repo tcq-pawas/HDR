@@ -61,11 +61,13 @@
                 </div>
                 <div class="agent-rating">
                     <div class="stars">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star-half-alt"></i>
+                        {% for star in "12345" %}
+                            {% if rating >= forloop.counter %}
+                                <i class="fas fa-star"></i>
+                            {% else %}
+                                <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
                     </div>
                     <span class="rating-value">{{ rating }}</span>
                     <span class="review-count">({{ reviews|length }} Reviews)</span>

@@ -3,6 +3,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import HttpResponse, JsonResponse
+from django.views.decorators.cache import never_cache
 from .models import Inquiry, Property, PropertyInquiry, PropertyImage, WebsiteEnquiry, ContactInquiry
 from Apps.Agent.models import AgentProfile, Lead
 import random
@@ -311,6 +312,7 @@ def contact(request):
 def career(request):
     return render(request, 'public/career.html')
 
+@never_cache
 def agents(request):
     """
     Public agents listing page with search filters
@@ -331,15 +333,7 @@ def agents(request):
     
     # Apply filters
     if search_query:
-        agents_list = agents_list.filter(
-            Q(user__first_name__icontains=search_query) |
-            Q(user__last_name__icontains=search_query) |
-            Q(user__username__icontains=search_query) |
-            Q(company_name__icontains=search_query) |
-            Q(territory__icontains=search_query) |
-            Q(city__icontains=search_query) |
-            Q(state__icontains=search_query)
-        )
+        agents_list = agents_list.filter(user__username__icontains=search_query)
     
     if location:
         loc_parts = [p.strip() for p in location.split(',') if p.strip() and p.strip().lower() not in ('in', 'india')]
@@ -908,8 +902,6 @@ def blog_detail_page(request, slug):
         'allow_comments': allow_comments,
         'cms_base_url': cms_base,
     })
-
-
 
 
 

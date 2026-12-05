@@ -58,7 +58,9 @@ class AgentProfileContactButtonsTests(TestCase):
 class AgentDirectorySortTests(TestCase):
     def setUp(self):
         self.low_experience_user = User.objects.create_user(username='agent_low_exp')
-        self.high_experience_user = User.objects.create_user(username='agent_high_exp')
+        self.high_experience_user = User.objects.create_user(
+            username='agent_high_exp', first_name='Jordan'
+        )
         self.middle_experience_user = User.objects.create_user(username='agent_mid_exp')
         self.low_experience = AgentProfile.objects.create(
             user=self.low_experience_user, experience_years=2
@@ -82,3 +84,55 @@ class AgentDirectorySortTests(TestCase):
             [self.high_experience, self.middle_experience, self.low_experience],
         )
         self.assertContains(response, 'value="experience_high" selected')
+
+    def test_agent_search_matches_username(self):
+        response = self.client.get(
+            reverse('public:agents'), {'search': 'agent_high_exp'}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            list(response.context['page_obj'].object_list),
+            [self.high_experience],
+        )
+
+    def test_agent_search_does_not_match_display_name(self):
+        response = self.client.get(
+            reverse('public:agents'), {'search': 'Jordan'}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(self.high_experience, response.context['page_obj'].object_list)
+
+    def test_new_review_updates_agent_profile_and_directory_rating(self):
+        from Apps.Agent.models import AgentReview
+
+        AgentReview.objects.create(
+            agent=self.high_experience,
+            reviewer_name='Existing Reviewer',
+            rating=4,
+            review_text='Good service',
+        )
+        review_response = self.client.post(
+            reverse('public:submit_agent_review', args=[self.high_experience.pk]),
+            {
+                'reviewer_name': 'New Reviewer',
+                'rating': '2',
+                'review_text': 'Needs improvement',
+            },
+        )
+        self.assertRedirects(
+            review_response,
+            reverse('public:agent_profile', args=[self.high_experience.pk]),
+        )
+
+        profile_response = self.client.get(
+            reverse('public:agent_profile', args=[self.high_experience.pk])
+        )
+        directory_response = self.client.get(reverse('public:agents'))
+
+        self.assertContains(profile_response, '<span class="rating-value">3.0</span>', html=True)
+        self.assertContains(profile_response, '(2 Reviews)')
+        self.assertContains(directory_response, '<span style="font-size: 12px !important;">3.0</span>', html=True)
+        self.assertContains(directory_response, '<span class="rating-count">(2)</span>', html=True)
+        self.assertEqual(directory_response['Cache-Control'], 'max-age=0, no-cache, no-store, must-revalidate, private')
