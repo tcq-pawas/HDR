@@ -458,7 +458,15 @@ class AgriculturalLandForm(forms.ModelForm):
             'area_unit': forms.Select(attrs={'class': 'form-select', 'id': 'area_unit_select'}),
             # Land Ownership Information
             'owner_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Owner Name'}),
-            'owner_mobile': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Owner Mobile'}),
+            'owner_mobile': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': '10-digit Owner Mobile',
+                'maxlength': '10',
+                'minlength': '10',
+                'pattern': '[0-9]{10}',
+                'inputmode': 'numeric',
+                'oninput': "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);",
+            }),
             'owner_email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Owner Email'}),
             'ownership_type': forms.Select(attrs={'class': 'form-select'}),
             # Revenue & Legal Information
@@ -546,7 +554,7 @@ class AgriculturalLandForm(forms.ModelForm):
             'requires_authentication': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'allowed_roles': forms.Select(attrs={'class': 'form-select'}),
         }
-    
+
     def save(self, commit=True):
         instance = super().save(commit=False)
         # Auto-generate land code if not provided
@@ -826,7 +834,7 @@ class AgentProfileForm(forms.ModelForm):
     
     class Meta:
         model = AgentProfile
-        fields = ['phone', 'alternate_phone', 'company_name', 'bio', 'profile_image', 'employee_id', 'territory', 'commission_rate', 'target_sales', 'notification_email', 'notification_sms', 'notification_whatsapp', 'address', 'city', 'state', 'pincode']
+        fields = ['phone', 'alternate_phone', 'company_name', 'bio', 'profile_image', 'employee_id', 'territory', 'experience_years', 'commission_rate', 'target_sales', 'notification_email', 'notification_sms', 'notification_whatsapp', 'address', 'city', 'state', 'pincode']
         widgets = {
             'phone': forms.TextInput(attrs={
                 'class': 'form-control',
@@ -866,6 +874,12 @@ class AgentProfileForm(forms.ModelForm):
             'territory': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Assigned Territory'
+            }),
+            'experience_years': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Years of Experience',
+                'min': '0',
+                'max': '60'
             }),
             'commission_rate': forms.NumberInput(attrs={
                 'class': 'form-control',

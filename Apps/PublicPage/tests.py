@@ -39,10 +39,10 @@ class AgentProfileContactButtonsTests(TestCase):
     def test_agent_profile_contact_buttons_require_login(self):
         url = reverse('public:agent_profile', args=[self.agent_profile.pk])
 
-        # Anonymous user sees disabled buttons without tel:/wa.me links
+        # Anonymous user sees login redirect links without tel:/wa.me links
         anon_resp = self.client.get(url)
         self.assertEqual(anon_resp.status_code, 200)
-        self.assertContains(anon_resp, 'disabled title="Please login to call agent"')
+        self.assertContains(anon_resp, 'title="Login to call agent"')
         self.assertNotContains(anon_resp, 'tel:9988776655')
         self.assertNotContains(anon_resp, 'wa.me/9988776655')
 
@@ -50,6 +50,6 @@ class AgentProfileContactButtonsTests(TestCase):
         self.client.login(username='viewer1', password='password123')
         auth_resp = self.client.get(url)
         self.assertEqual(auth_resp.status_code, 200)
-        self.assertNotContains(auth_resp, 'disabled title="Please login to call agent"')
+        self.assertNotContains(auth_resp, 'title="Login to call agent"')
         self.assertContains(auth_resp, 'tel:9988776655')
         self.assertContains(auth_resp, 'wa.me/9988776655')

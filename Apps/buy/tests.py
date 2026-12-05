@@ -104,10 +104,10 @@ class BuyAppTests(TestCase):
         self.approved_prop.seller = seller
         self.approved_prop.save()
 
-        # Anonymous user sees disabled buttons without tel:/wa.me links
+        # Anonymous user sees login redirect links without tel:/wa.me links
         anon_resp = self.client.get(reverse('buy:property_detail', args=[self.approved_prop.pk]))
         self.assertEqual(anon_resp.status_code, 200)
-        self.assertContains(anon_resp, 'disabled title="Please login to contact agent"')
+        self.assertContains(anon_resp, 'title="Login to contact agent"')
         self.assertNotContains(anon_resp, 'tel:9988776655')
         self.assertNotContains(anon_resp, 'wa.me/9988776655')
 
@@ -115,6 +115,27 @@ class BuyAppTests(TestCase):
         self.client.login(username='buyer1', password='password123')
         auth_resp = self.client.get(reverse('buy:property_detail', args=[self.approved_prop.pk]))
         self.assertEqual(auth_resp.status_code, 200)
-        self.assertNotContains(auth_resp, 'disabled title="Please login to contact agent"')
+        self.assertNotContains(auth_resp, 'title="Login to contact agent"')
         self.assertContains(auth_resp, 'tel:9988776655')
         self.assertContains(auth_resp, 'wa.me/9988776655')
+
+    def test_property_detail_map_uses_address_when_primary_location_is_blank(self):
+        seller = User.objects.create_user(username='map_seller', password='password123')
+        from Apps.Agent.models import AgentProfile
+        AgentProfile.objects.create(user=seller)
+        self.approved_prop.seller = seller
+        self.approved_prop.location = ''
+        self.approved_prop.city = 'Bengaluru'
+        self.approved_prop.state = 'Karnataka'
+        self.approved_prop.save()
+
+        response = self.client.get(
+            reverse('buy:property_detail', args=[self.approved_prop.pk])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Bengaluru, Karnataka')
+        self.assertContains(
+            response,
+            'https://maps.google.com/maps?q=Bengaluru%2C%20Karnataka&amp;output=embed',
+        )

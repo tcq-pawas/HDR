@@ -31,6 +31,7 @@ class AgentProfile(models.Model):
     is_verified = models.BooleanField(default=False)
     employee_id = models.CharField(max_length=50, blank=True)
     territory = models.CharField(max_length=200, blank=True, help_text="Assigned territory/region")
+    experience_years = models.PositiveIntegerField(default=0, help_text="Years of real estate experience")
     commission_rate = models.DecimalField(max_digits=5, decimal_places=2, default=2.5, help_text="Commission percentage")
     target_sales = models.DecimalField(max_digits=12, decimal_places=2, default=0, help_text="Monthly sales target")
     notification_email = models.BooleanField(default=True)

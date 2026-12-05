@@ -317,8 +317,12 @@ def agents(request):
     """
     Public agents listing page with search filters
     """
-    # Get all agents with profiles
-    agents_list = AgentProfile.objects.select_related('user').all().order_by('-created_at')
+    # Get all agents with profiles and real review aggregates
+    from django.db.models import Avg, Count
+    agents_list = AgentProfile.objects.select_related('user').annotate(
+        avg_rating=Avg('reviews__rating'),
+        review_count=Count('reviews', distinct=True),
+    ).order_by('-created_at')
     
     # Search filters
     search_query = request.GET.get('search', '')
@@ -333,11 +337,25 @@ def agents(request):
             Q(user__last_name__icontains=search_query) |
             Q(user__username__icontains=search_query) |
             Q(company_name__icontains=search_query) |
-            Q(territory__icontains=search_query)
+            Q(territory__icontains=search_query) |
+            Q(city__icontains=search_query) |
+            Q(state__icontains=search_query)
         )
     
     if location:
-        agents_list = agents_list.filter(territory__icontains=location)
+        loc_parts = [p.strip() for p in location.split(',') if p.strip() and p.strip().lower() not in ('in', 'india')]
+        if not loc_parts:
+            loc_parts = [location.strip()]
+        loc_q = Q()
+        for part in loc_parts:
+            loc_q |= (
+                Q(territory__icontains=part) |
+                Q(city__icontains=part) |
+                Q(state__icontains=part) |
+                Q(address__icontains=part) |
+                Q(bio__icontains=part)
+            )
+        agents_list = agents_list.filter(loc_q)
     
     if specialization:
         agents_list = agents_list.filter(bio__icontains=specialization)
@@ -463,7 +481,7 @@ def agent_profile(request, agent_id=None):
     # Calculate statistics
     active_listings = agent_properties.count()
     properties_sold = agent.user.bookings.count() if hasattr(agent.user, 'bookings') else 0
-    years_experience = 1  # Default, could be calculated from created_at
+    years_experience = agent.experience_years or 0
 
     # Get all reviews (no status filtering)
     reviews = agent.reviews.all().order_by('-created_at')

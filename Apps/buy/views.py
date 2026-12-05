@@ -151,6 +151,34 @@ def property_detail(request, pk):
         is_admin_list=False,
         category=property_obj.category
     ).exclude(pk=pk).prefetch_related('images')[:6]
+
+    location_parts = list(dict.fromkeys(
+        value.strip()
+        for value in (
+            property_obj.location,
+            property_obj.full_address,
+            property_obj.locality,
+            property_obj.village,
+            property_obj.city,
+            property_obj.district,
+            property_obj.state,
+            property_obj.pincode,
+        )
+        if value and value.strip()
+    ))
+    map_query = (
+        f'{property_obj.latitude},{property_obj.longitude}'
+        if property_obj.latitude is not None and property_obj.longitude is not None
+        else ', '.join(location_parts)
+    )
+    location_display = (
+        property_obj.location.strip()
+        if property_obj.location and property_obj.location.strip()
+        else property_obj.full_address.strip()
+        if property_obj.full_address and property_obj.full_address.strip()
+        else ', '.join(location_parts)
+    )
+    map_link = property_obj.google_map_location or property_obj.google_map_link
         
     return render(request, 'buy/property_detail.html', {
         'property': property_obj,
@@ -158,7 +186,10 @@ def property_detail(request, pk):
         'videos': property_obj.videos.all(),
         'form': form,
         'is_saved': is_saved,
-        'similar_properties': similar_properties
+        'similar_properties': similar_properties,
+        'map_query': map_query,
+        'map_link': map_link,
+        'location_display': location_display,
     })
 
 @login_required
@@ -282,5 +313,4 @@ def send_inquiry(request, pk):
         return redirect('buy:property_detail', pk=pk)
 
     return redirect('buy:property_detail', pk=pk)
-
 
