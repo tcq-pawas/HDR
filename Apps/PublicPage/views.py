@@ -320,13 +320,14 @@ def agents(request):
     agents_list = AgentProfile.objects.select_related('user').annotate(
         avg_rating=Avg('reviews__rating'),
         review_count=Count('reviews', distinct=True),
-    ).order_by('-created_at')
+    )
     
     # Search filters
     search_query = request.GET.get('search', '')
     location = request.GET.get('location', '')
     specialization = request.GET.get('specialization', '')
     languages = request.GET.get('languages', '')
+    sort_by = request.GET.get('sort_by', 'relevance')
     
     # Apply filters
     if search_query:
@@ -360,6 +361,16 @@ def agents(request):
     
     if languages:
         agents_list = agents_list.filter(bio__icontains=languages)
+
+    sort_options = {
+        'relevance': ('-created_at',),
+        'rating_high': ('-avg_rating', '-created_at'),
+        'rating_low': ('avg_rating', '-created_at'),
+        'experience_high': ('-experience_years', '-created_at'),
+    }
+    if sort_by not in sort_options:
+        sort_by = 'relevance'
+    agents_list = agents_list.order_by(*sort_options[sort_by])
     
     # Pagination
     paginator = Paginator(agents_list, 9)
@@ -378,6 +389,7 @@ def agents(request):
         'location': location,
         'specialization': specialization,
         'languages': languages,
+        'sort_by': sort_by,
         'popular_searches': popular_searches,
     })
 
@@ -896,7 +908,6 @@ def blog_detail_page(request, slug):
         'allow_comments': allow_comments,
         'cms_base_url': cms_base,
     })
-
 
 
 

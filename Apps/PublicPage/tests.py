@@ -53,3 +53,32 @@ class AgentProfileContactButtonsTests(TestCase):
         self.assertNotContains(auth_resp, 'title="Login to call agent"')
         self.assertContains(auth_resp, 'tel:9988776655')
         self.assertContains(auth_resp, 'wa.me/9988776655')
+
+
+class AgentDirectorySortTests(TestCase):
+    def setUp(self):
+        self.low_experience_user = User.objects.create_user(username='agent_low_exp')
+        self.high_experience_user = User.objects.create_user(username='agent_high_exp')
+        self.middle_experience_user = User.objects.create_user(username='agent_mid_exp')
+        self.low_experience = AgentProfile.objects.create(
+            user=self.low_experience_user, experience_years=2
+        )
+        self.high_experience = AgentProfile.objects.create(
+            user=self.high_experience_user, experience_years=15
+        )
+        self.middle_experience = AgentProfile.objects.create(
+            user=self.middle_experience_user, experience_years=8
+        )
+
+    def test_experience_sort_orders_agents_high_to_low(self):
+        response = self.client.get(
+            reverse('public:agents'), {'sort_by': 'experience_high'}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        agents = list(response.context['page_obj'].object_list)
+        self.assertEqual(
+            agents[:3],
+            [self.high_experience, self.middle_experience, self.low_experience],
+        )
+        self.assertContains(response, 'value="experience_high" selected')
