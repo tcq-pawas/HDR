@@ -4,9 +4,11 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import HttpResponse, JsonResponse
+from django.views.decorators.cache import never_cache
 from .models import Inquiry, Property, PropertyInquiry, PropertyImage, WebsiteEnquiry, ContactInquiry
 from Apps.Agent.models import AgentProfile, Lead
 import random
+import uuid
 
 # def home(request):
 #     featured_properties = Property.objects.filter(is_featured=True).order_by('-created_at')[:6]
@@ -313,6 +315,7 @@ def contact(request):
 def career(request):
     return render(request, 'public/career.html')
 
+@never_cache
 def agents(request):
     """
     Public agents listing page with search filters
@@ -322,25 +325,18 @@ def agents(request):
     agents_list = AgentProfile.objects.select_related('user').annotate(
         avg_rating=Avg('reviews__rating'),
         review_count=Count('reviews', distinct=True),
-    ).order_by('-created_at')
+    )
     
     # Search filters
     search_query = request.GET.get('search', '')
     location = request.GET.get('location', '')
     specialization = request.GET.get('specialization', '')
     languages = request.GET.get('languages', '')
+    sort_by = request.GET.get('sort_by', 'relevance')
     
     # Apply filters
     if search_query:
-        agents_list = agents_list.filter(
-            Q(user__first_name__icontains=search_query) |
-            Q(user__last_name__icontains=search_query) |
-            Q(user__username__icontains=search_query) |
-            Q(company_name__icontains=search_query) |
-            Q(territory__icontains=search_query) |
-            Q(city__icontains=search_query) |
-            Q(state__icontains=search_query)
-        )
+        agents_list = agents_list.filter(user__username__icontains=search_query)
     
     if location:
         loc_parts = [p.strip() for p in location.split(',') if p.strip() and p.strip().lower() not in ('in', 'india')]
@@ -362,6 +358,16 @@ def agents(request):
     
     if languages:
         agents_list = agents_list.filter(bio__icontains=languages)
+
+    sort_options = {
+        'relevance': ('-created_at',),
+        'rating_high': ('-avg_rating', '-created_at'),
+        'rating_low': ('avg_rating', '-created_at'),
+        'experience_high': ('-experience_years', '-created_at'),
+    }
+    if sort_by not in sort_options:
+        sort_by = 'relevance'
+    agents_list = agents_list.order_by(*sort_options[sort_by])
     
     # Pagination
     paginator = Paginator(agents_list, 9)
@@ -380,6 +386,7 @@ def agents(request):
         'location': location,
         'specialization': specialization,
         'languages': languages,
+        'sort_by': sort_by,
         'popular_searches': popular_searches,
     })
 
@@ -522,6 +529,7 @@ def agent_profile(request, agent_id=None):
         'reviews': reviews,
         'rating_distribution': rating_distribution,
         'rating_percentages': rating_percentages,
+        'review_submission_token': uuid.uuid4(),
     }
 
     return render(request, 'public/agent_profile.html', context)
@@ -538,11 +546,11 @@ def submit_agent_review(request, agent_id):
     agent = get_object_or_404(AgentProfile, id=agent_id)
 
     if request.method == 'POST':
-        reviewer_name = request.POST.get('reviewer_name')
-        reviewer_email = request.POST.get('reviewer_email', '')
-        reviewer_phone = request.POST.get('reviewer_phone', '')
+        reviewer_name = (request.POST.get('reviewer_name') or '').strip()
+        reviewer_email = (request.POST.get('reviewer_email') or '').strip()
+        reviewer_phone = (request.POST.get('reviewer_phone') or '').strip()
         rating = request.POST.get('rating')
-        review_text = request.POST.get('review_text')
+        review_text = (request.POST.get('review_text') or '').strip()
 
         # Validate required fields
         if not reviewer_name or not rating or not review_text:
@@ -558,17 +566,42 @@ def submit_agent_review(request, agent_id):
             messages.error(request, 'Invalid rating.')
             return redirect('public:agent_profile', agent_id=agent.id)
 
-        # Create review
-        AgentReview.objects.create(
-            agent=agent,
-            reviewer_name=reviewer_name,
-            reviewer_email=reviewer_email,
-            reviewer_phone=reviewer_phone,
-            rating=rating,
-            review_text=review_text
+        review_data = {
+            'agent': agent,
+            'reviewer_name': reviewer_name,
+            'reviewer_email': reviewer_email,
+            'reviewer_phone': reviewer_phone,
+            'rating': rating,
+            'review_text': review_text,
+        }
+        submission_token = request.POST.get('submission_token')
+        parsed_submission_token = None
+        if submission_token:
+            try:
+                parsed_submission_token = uuid.UUID(submission_token)
+            except ValueError:
+                messages.error(request, 'Invalid review submission. Please try again.')
+                return redirect('public:agent_profile', agent_id=agent.id)
+        review_fingerprint = AgentReview.make_review_fingerprint(
+            agent.pk,
+            reviewer_name,
+            reviewer_email,
+            reviewer_phone,
+            rating,
+            review_text,
+        )
+        _, created = AgentReview.objects.get_or_create(
+            review_fingerprint=review_fingerprint,
+            defaults={
+                **review_data,
+                'submission_token': parsed_submission_token,
+            },
         )
 
-        messages.success(request, 'Thank you for your review!')
+        if created:
+            messages.success(request, 'Thank you for your review!')
+        else:
+            messages.info(request, 'This review has already been submitted.')
         return redirect('public:agent_profile', agent_id=agent.id)
 
     return redirect('public:agent_profile', agent_id=agent.id)
@@ -716,9 +749,3 @@ def blog_detail_page(request, slug):
         'allow_comments': result['allow_comments'],
         'cms_base_url': cms_base,
     })
-
-
-
-
-
-

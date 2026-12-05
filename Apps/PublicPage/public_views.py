@@ -8,6 +8,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
 from Apps.Administration.auth_utils import get_user_role, role_required
 from .models import Property, PropertyImage
+from Apps.Customer.models import SavedProperty
 from django.db.models import Q
 from django.utils import timezone
 from .public_serializers import (
@@ -236,10 +237,19 @@ def public_home(request):
 
     # Verified: latest 5 approved properties
     verified_properties = approved_properties[:5]
+    saved_property_ids = set()
+    if request.user.is_authenticated:
+        saved_property_ids = set(
+            SavedProperty.objects.filter(
+                customer=request.user,
+                property__in=approved_properties,
+            ).values_list('property_id', flat=True)
+        )
 
     context = {
         'farmland_listings': farmland_listings,
         'verified_properties': verified_properties,
+        'saved_property_ids': saved_property_ids,
         'featured_properties': approved_properties,
         'recent_properties': approved_properties,
         'is_authenticated': request.user.is_authenticated,

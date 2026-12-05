@@ -1,9 +1,12 @@
+from decimal import Decimal
+
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Q
 from django.core.paginator import Paginator
 from django.http import JsonResponse
+from django.utils.http import url_has_allowed_host_and_scheme
 from Apps.PublicPage.models import Property, PropertyInquiry, LocationData
 from Apps.Customer.models import SavedProperty
 from .forms import InquiryForm
@@ -44,17 +47,19 @@ def property_search(request):
         properties = properties.filter(location__icontains=location)
     
     if price_range:
-        # Price range filtering
         price_filters = {
-            'under_10_lac': (0, 1000000),
-            '10_50_lac': (1000000, 5000000),
-            '50_lac_1cr': (5000000, 10000000),
-            '1cr_10cr': (10000000, 100000000),
-            'above_10cr': (100000000, float('inf'))
+            'under_10_lac': (None, Decimal('1000000')),
+            '10_50_lac': (Decimal('1000000'), Decimal('5000000')),
+            '50_lac_1cr': (Decimal('5000000'), Decimal('10000000')),
+            '1cr_10cr': (Decimal('10000000'), Decimal('100000000')),
+            'above_10cr': (Decimal('100000000'), None),
         }
         if price_range in price_filters:
             min_p, max_p = price_filters[price_range]
-            properties = properties.filter(price__gte=min_p, price__lte=max_p)
+            if min_p is not None:
+                properties = properties.filter(price__gte=min_p)
+            if max_p is not None:
+                properties = properties.filter(price__lt=max_p)
     
     if property_type:
         properties = properties.filter(category=property_type)
@@ -75,14 +80,26 @@ def property_search(request):
         properties = properties.order_by(sort_options[sort_by])
     
     # Pagination
-    paginator = Paginator(properties, 6)
+    paginator = Paginator(properties, 2)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
+    pagination_params = request.GET.copy()
+    pagination_params.pop('page', None)
+    saved_property_ids = set()
+    if request.user.is_authenticated:
+        saved_property_ids = set(
+            SavedProperty.objects.filter(
+                customer=request.user,
+                property_id__in=page_obj.object_list.values_list('pk', flat=True),
+            ).values_list('property_id', flat=True)
+        )
     
     context = {
         'page_obj': page_obj,
         'properties': page_obj.object_list,
+        'saved_property_ids': saved_property_ids,
         'total_results': paginator.count,
+        'pagination_query': pagination_params.urlencode(),
         'property_types': ['Agricultural', 'Residential', 'Commercial', 'Farm Land', 'Plot'],
         'price_ranges': [
             ('Under ₹10 Lac', 'under_10_lac'),
@@ -215,6 +232,9 @@ def save_property(request, pk):
     property_obj = get_object_or_404(Property, **kwargs)
     SavedProperty.objects.get_or_create(customer=request.user, property=property_obj)
     messages.success(request, f'"{property_obj.title}" has been saved to your list.')
+    next_url = request.POST.get('next')
+    if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+        return redirect(next_url)
     return redirect('buy:property_detail', pk=pk)
 
 @login_required
@@ -226,8 +246,8 @@ def remove_saved_property(request, pk):
     messages.success(request, f'"{property_obj.title}" was removed from your saved properties.')
     
     # Redirect back to referring page or saved properties dashboard
-    next_url = request.GET.get('next') or request.POST.get('next')
-    if next_url:
+    next_url = request.POST.get('next') or request.GET.get('next')
+    if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
         return redirect(next_url)
     return redirect('buy:saved_properties')
 
@@ -313,4 +333,3 @@ def send_inquiry(request, pk):
         return redirect('buy:property_detail', pk=pk)
 
     return redirect('buy:property_detail', pk=pk)
-

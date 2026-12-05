@@ -55,16 +55,179 @@ class BuyAppTests(TestCase):
         response = self.client.get(reverse('buy:property_search') + "?location=Texas")
         self.assertNotContains(response, "Approved Mansion")
 
+    def test_property_search_shows_two_per_page_and_view_more_opens_next_page(self):
+        second_property = Property.objects.create(
+            title="Second Approved Property",
+            price=900000,
+            location="Beverly Hills",
+            property_type="sale",
+            category="Agricultural Land",
+            status="approved",
+        )
+        Property.objects.create(
+            title="Third Approved Property",
+            price=800000,
+            location="Beverly Hills",
+            property_type="sale",
+            category="Agricultural Land",
+            status="approved",
+        )
+
+        first_page = self.client.get(reverse('buy:property_search'), {'location': 'Beverly'})
+        filtered_properties = Property.objects.filter(
+            location__icontains='Beverly',
+            status='approved',
+            is_active=True,
+            show_to_public=True,
+            is_admin_list=False,
+        ).order_by('-created_at')
+        expected_first_page = list(filtered_properties[:2])
+        expected_second_page = list(filtered_properties[2:4])
+        self.assertEqual(list(first_page.context['properties']), expected_first_page)
+        self.assertEqual(len(expected_first_page), 2)
+        self.assertContains(first_page, 'href="?location=Beverly&amp;page=2"')
+
+        second_page = self.client.get(
+            reverse('buy:property_search'), {'location': 'Beverly', 'page': 2}
+        )
+        self.assertEqual(list(second_page.context['properties']), expected_second_page)
+        self.assertEqual(len(expected_second_page), 1)
+
+    def test_price_filter_uses_non_overlapping_ranges_for_farmland(self):
+        under_ten_lac = Property.objects.create(
+            title="Affordable Farmland",
+            price=999999,
+            location="Farm District",
+            property_type="sale",
+            category="Managed Farmland",
+            public_description="Affordable farmland",
+            description="Farmland listing",
+            status="approved",
+        )
+        ten_lac = Property.objects.create(
+            title="Ten Lac Farmland",
+            price=1000000,
+            location="Farm District",
+            property_type="sale",
+            category="Agricultural Land",
+            public_description="Ten lac farmland",
+            description="Farmland listing",
+            status="approved",
+        )
+        over_ten_crore = Property.objects.create(
+            title="Premium Farmland",
+            price=100000001,
+            location="Farm District",
+            property_type="sale",
+            category="Investment Farmland",
+            public_description="Premium farmland",
+            description="Farmland listing",
+            status="approved",
+        )
+
+        under_response = self.client.get(
+            reverse('buy:property_search'), {'price_range': 'under_10_lac'}
+        )
+        ten_response = self.client.get(
+            reverse('buy:property_search'), {'price_range': '10_50_lac'}
+        )
+        above_response = self.client.get(
+            reverse('buy:property_search'), {'price_range': 'above_10cr'}
+        )
+
+        self.assertIn(under_ten_lac, under_response.context['properties'])
+        self.assertNotIn(ten_lac, under_response.context['properties'])
+        self.assertIn(ten_lac, ten_response.context['properties'])
+        self.assertNotIn(under_ten_lac, ten_response.context['properties'])
+        self.assertIn(over_ten_crore, above_response.context['properties'])
+
+    def test_property_card_displays_farmland_area_and_unit(self):
+        farmland = Property.objects.create(
+            title="Five Acre Farmland",
+            price=5000000,
+            location="Farm District",
+            property_type="sale",
+            category="Managed Farmland",
+            public_description="Five acre farmland",
+            description="Farmland listing",
+            total_area=5,
+            area_unit="acre",
+            status="approved",
+        )
+
+        response = self.client.get(reverse('buy:property_search'))
+
+        self.assertContains(response, "5 Acre")
+        self.assertNotContains(response, "None sqft")
+
+    def test_wishlist_button_reflects_saved_state_and_returns_to_search(self):
+        self.client.login(username='buyer1', password='password123')
+        search_url = reverse('buy:property_search') + '?location=Beverly'
+
+        response = self.client.get(search_url)
+        self.assertContains(response, reverse('buy:save_property', args=[self.approved_prop.pk]))
+        self.assertContains(response, 'Add to Wishlist')
+
+        saved_response = self.client.post(
+            reverse('buy:save_property', args=[self.approved_prop.pk]),
+            {'next': search_url},
+        )
+        self.assertRedirects(saved_response, search_url)
+        response = self.client.get(search_url)
+        self.assertContains(response, reverse('buy:remove_saved_property', args=[self.approved_prop.pk]))
+        self.assertContains(response, 'Remove from Wishlist')
+
+        removed_response = self.client.post(
+            reverse('buy:remove_saved_property', args=[self.approved_prop.pk]),
+            {'next': search_url},
+        )
+        self.assertRedirects(removed_response, search_url)
+        self.assertFalse(
+            SavedProperty.objects.filter(customer=self.user, property=self.approved_prop).exists()
+        )
+
+    def test_anonymous_wishlist_link_opens_login_page(self):
+        response = self.client.get(reverse('buy:property_search'))
+
+        self.assertContains(
+            response,
+            'grid-template-columns: repeat(2, minmax(0, 1fr));',
+            html=False,
+        )
+        self.assertContains(
+            response,
+            f'href="{reverse("auth:login")}?next=/buy/"',
+            html=False,
+        )
+        self.assertContains(
+            response,
+            'class="property-card-actions"',
+            html=False,
+        )
+        self.assertContains(response, 'flex: 0 0 34px;', html=False)
+        login_response = self.client.get(reverse('auth:login'))
+        self.assertEqual(login_response.status_code, 200)
+
+    def test_share_button_has_property_specific_url(self):
+        response = self.client.get(reverse('buy:property_search'))
+
+        self.assertContains(
+            response,
+            f'data-property-url="{reverse("buy:property_detail", args=[self.approved_prop.pk])}"',
+        )
+        self.assertContains(response, 'class="property-card-buttons"')
+        self.assertContains(response, 'class="share-btn"')
+
     def test_save_and_unsave_property(self):
         self.client.login(username='buyer1', password='password123')
         
         # Save property
-        response = self.client.get(reverse('buy:save_property', args=[self.approved_prop.pk]))
+        response = self.client.post(reverse('buy:save_property', args=[self.approved_prop.pk]))
         self.assertEqual(response.status_code, 302)
         self.assertTrue(SavedProperty.objects.filter(customer=self.user, property=self.approved_prop).exists())
         
         # Unsave property
-        response = self.client.get(reverse('buy:remove_saved_property', args=[self.approved_prop.pk]))
+        response = self.client.post(reverse('buy:remove_saved_property', args=[self.approved_prop.pk]))
         self.assertEqual(response.status_code, 302)
         self.assertFalse(SavedProperty.objects.filter(customer=self.user, property=self.approved_prop).exists())
 
