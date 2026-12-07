@@ -51,6 +51,8 @@ urlpatterns = [
     # Property Review System
     path('property-review/', PropertyReviewCenterView.as_view(), name='property-review'),
     path('property-review/<int:property_id>/', PropertyReviewDetailPageView.as_view(), name='property-review-detail'),
+    path('api/properties/<int:property_id>/approve/', views.approve_property, name='api-property-approve'),
+    path('api/properties/<int:property_id>/reject/', views.reject_property, name='api-property-reject'),
     # Admin-managed property list
     path('admin-properties/', AdminPropertyListView.as_view(), name='admin-property-list'),
     path('property/add/', property_type_select, name='property_type_select'),

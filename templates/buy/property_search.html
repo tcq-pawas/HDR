@@ -870,7 +870,7 @@
 
                             <!-- Property Info -->
                             <div style="padding: 12px; flex-grow: 1; display: flex; flex-direction: column;">
-                                <div style="font-size: 17px; font-weight: 700; color: #0F6A3C; margin-bottom: 6px;">₹{{ property.price }}</div>
+                                <div style="font-size: 17px; font-weight: 700; color: #0F6A3C; margin-bottom: 6px;">₹<span class="inr-price-value" data-amount="{{ property.price|floatformat:0 }}">{{ property.price }}</span></div>
                                 <h3 style="font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; color: #1a2e2a; margin: 0 0 5px; line-height: 1.4;">
                                     <a href="{% url 'buy:property_detail' property.id %}" style="color: inherit; text-decoration: none;">{{ property.title }}</a>
                                 </h3>
@@ -1093,6 +1093,28 @@
             });
         });
 
+    });
+</script>
+<script>
+    // Format INR amounts using Indian numbering (Lakh / Crore)
+    function formatInrPrice(amount) {
+        amount = Math.round(Number(amount) || 0);
+        function trimNum(n) {
+            return parseFloat(n.toFixed(2)).toString();
+        }
+        if (amount >= 10000000) {
+            return trimNum(amount / 10000000) + ' Cr';
+        }
+        if (amount >= 100000) {
+            return trimNum(amount / 100000) + ' L';
+        }
+        return amount.toLocaleString('en-IN');
+    }
+    document.querySelectorAll('.inr-price-value').forEach(function (el) {
+        var amount = el.getAttribute('data-amount');
+        if (amount !== null) {
+            el.textContent = formatInrPrice(amount);
+        }
     });
 </script>
 {% endblock %}

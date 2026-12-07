@@ -628,7 +628,7 @@ function submitApproval() {
         },
         body: JSON.stringify({})
     })
-    .then(response => response.json())
+    .then(parseApiResponse)
     .then(data => {
         const approveModal = bootstrap.Modal.getInstance(document.getElementById('approveConfirmModal'));
         if (approveModal) approveModal.hide();
@@ -684,7 +684,7 @@ function submitRejection() {
             review_notes: reviewNotes
         })
     })
-    .then(response => response.json())
+    .then(parseApiResponse)
     .then(data => {
         const rejectModal = bootstrap.Modal.getInstance(document.getElementById('rejectModal'));
         if (rejectModal) rejectModal.hide();
@@ -746,6 +746,16 @@ function showNotification(type, title, message, onCloseCallback) {
     });
     
     notifModal.show();
+}
+
+function parseApiResponse(response) {
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+        return response.text().then(() => {
+            throw new Error('Server returned HTTP ' + response.status + '. The approve/reject API may not be deployed or the server may need a restart.');
+        });
+    }
+    return response.json();
 }
 
 function getCookie(name) {
