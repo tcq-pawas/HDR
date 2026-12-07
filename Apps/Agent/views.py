@@ -14,7 +14,7 @@ from datetime import timedelta
 import csv
 
 from django.views.decorators.http import require_GET, require_POST
-from Apps.PublicPage.models import Property, PropertyInquiry, LocationData, PropertyImage
+from Apps.PublicPage.models import Property, PropertyInquiry, LocationData, PropertyImage, PropertyVideo
 from Apps.Administration.auth_utils import get_user_role
 from Apps.Subscriptions.models import UserSubscription
 from Apps.Subscriptions.utils import (
