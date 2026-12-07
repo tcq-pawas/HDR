@@ -64,9 +64,9 @@ dashboard.{% endblock %}
     <div class="col-xl-3 col-lg-6 col-md-6 mb-4">
         <div class="kpi-card">
             <div class="kpi-icon stat-icon-info d-flex align-items-center justify-content-center">
-                <i class="fas fa-dollar-sign"></i>
+                <i class="fas fa-indian-rupee-sign"></i>
             </div>
-            <div class="kpi-value">${{ business_metrics.total_investment_amount|default:0|intcomma }}</div>
+            <div class="kpi-value">₹{{ business_metrics.total_investment_amount|default:0|intcomma }}</div>
             <div class="kpi-label">Total Investments</div>
             <div class="kpi-trend positive d-flex align-items-center gap-1">
                 <i class="fas fa-arrow-up"></i>
@@ -272,7 +272,7 @@ dashboard.{% endblock %}
         data: {
             labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
             datasets: [{
-                label: 'Investments ($)',
+                label: 'Investments (₹)',
                 data: [50000, 75000, 60000, 90000, 85000, 120000],
                 backgroundColor: '#004526',
                 borderRadius: 8
