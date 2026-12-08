@@ -18,6 +18,25 @@ class CustomerProfile(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    def update_phone(self, new_phone):
+        """Update the profile phone and sync existing email-matched leads."""
+        new_phone = (new_phone or '').strip()
+        if new_phone and (not new_phone.isdigit() or len(new_phone) != 10):
+            raise ValueError('Phone number must be exactly 10 digits.')
+
+        old_phone = (self.phone or '').strip()
+        self.phone = new_phone or None
+        self.save(update_fields=['phone', 'updated_at'])
+
+        lead_filters = {'email': self.user.email}
+        if old_phone:
+            lead_filters['phone'] = old_phone
+        else:
+            lead_filters['phone__in'] = ['', None]
+
+        Lead.objects.filter(**lead_filters).update(phone=new_phone)
+        return old_phone
+
     def __str__(self):
         return f"{self.user.username}'s Customer Profile"
 
@@ -131,17 +150,27 @@ def create_lead_on_save(sender, instance, created, **kwargs):
         if hasattr(customer, 'customer_profile') and customer.customer_profile.phone:
             customer_phone = customer.customer_profile.phone
             
-        # Create Lead
-        Lead.objects.get_or_create(
-            agent=agent,
-            property=instance.property,
-            email=customer_email,
+        # Create a separate lead when the customer's mobile number changes.
+        lead_lookup = {'agent': agent, 'property': instance.property}
+        if customer_phone:
+            lead_lookup['phone'] = customer_phone
+        else:
+            lead_lookup['email'] = customer_email
+
+        lead, created = Lead.objects.get_or_create(
+            **lead_lookup,
             defaults={
                 'name': customer_name,
                 'phone': customer_phone,
+                'email': customer_email,
                 'status': 'new',
                 'source': 'website',
                 'notes': f"Lead auto-generated from customer {customer_name} saving property '{instance.property.title}' to their wishlist."
             }
         )
+        if not created:
+            lead.name = customer_name
+            lead.email = customer_email
+            lead.phone = customer_phone
+            lead.save(update_fields=['name', 'email', 'phone'])
 

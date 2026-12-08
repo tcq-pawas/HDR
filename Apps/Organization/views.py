@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
 
@@ -366,7 +366,7 @@ def add_agent(request, organization_id):
                     f"{email_msg} Copy the invitation link from the members list: {invite_url}",
                 )
             return redirect("organization:members", organization_id=organization.id)
-        except ValueError as exc:
+        except (ValueError, IntegrityError) as exc:
             form.add_error(None, str(exc))
 
     return render(

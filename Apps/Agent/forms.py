@@ -756,6 +756,8 @@ class PlotsSmallLandForm(forms.ModelForm):
             'plot_length', 'plot_breadth', 'plot_dimension_unit',
             'description',
             'featured_image',
+            'registry_copy', 'sale_deed', 'mutation', 'building_approval',
+            'noc', 'layout_plan', 'property_brochure',
         ]
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Property Title'}),
@@ -772,6 +774,13 @@ class PlotsSmallLandForm(forms.ModelForm):
             'plot_dimension_unit': forms.Select(attrs={'class': 'form-select'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 5, 'placeholder': 'Property Description'}),
             'featured_image': forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
+            'registry_copy': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf,.jpg,.jpeg,.png'}),
+            'sale_deed': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf,.jpg,.jpeg,.png'}),
+            'mutation': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf,.jpg,.jpeg,.png'}),
+            'building_approval': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf,.jpg,.jpeg,.png'}),
+            'noc': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf,.jpg,.jpeg,.png'}),
+            'layout_plan': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf,.jpg,.jpeg,.png'}),
+            'property_brochure': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf'}),
         }
 
     def clean_total_area(self):
@@ -803,6 +812,33 @@ class PlotsSmallLandForm(forms.ModelForm):
         if f:
             validate_image_file(f)
         return f
+
+    def clean_registry_copy(self):
+        return self._clean_optional_document('registry_copy')
+
+    def clean_sale_deed(self):
+        return self._clean_optional_document('sale_deed')
+
+    def clean_mutation(self):
+        return self._clean_optional_document('mutation')
+
+    def clean_building_approval(self):
+        return self._clean_optional_document('building_approval')
+
+    def clean_noc(self):
+        return self._clean_optional_document('noc')
+
+    def clean_layout_plan(self):
+        return self._clean_optional_document('layout_plan')
+
+    def clean_property_brochure(self):
+        return self._clean_optional_document('property_brochure')
+
+    def _clean_optional_document(self, field_name):
+        document = self.cleaned_data.get(field_name)
+        if document:
+            validate_document_file(document)
+        return document
 
     def clean(self):
         cleaned = super().clean()

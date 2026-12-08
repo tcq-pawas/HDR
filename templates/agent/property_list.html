@@ -62,7 +62,17 @@
                         <td class="property-cell">
                             <div class="property-title">{{ property.title }}</div>
                         </td>
-                        <td class="location-cell">{{ property.location }}</td>
+                        <td class="location-cell">
+                            {% if property.location %}
+                                {{ property.location }}
+                            {% elif property.full_address %}
+                                {{ property.full_address }}
+                            {% elif property.village or property.locality or property.district or property.city %}
+                                {% if property.village %}{{ property.village }}, {% elif property.locality %}{{ property.locality }}, {% endif %}{% if property.district %}{{ property.district }}, {% endif %}{% if property.city %}{{ property.city }}, {% endif %}{{ property.state|default:"" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
                         <td class="price-cell">₹{{ property.price|floatformat:0 }}</td>
                         <td class="category-cell">{{ property.category }}</td>
                         <td class="status-cell">

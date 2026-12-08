@@ -462,7 +462,10 @@ def update_profile(request):
                 request.user.last_name = name_parts[1] if len(name_parts) > 1 else ''
                 request.user.save()
             elif field == 'phone':
-                profile.phone = value
+                try:
+                    profile.update_phone(value)
+                except ValueError as exc:
+                    return JsonResponse({'success': False, 'error': str(exc)}, status=400)
             elif field == 'contact_method':
                 profile.preferred_contact_method = value
             profile.save()
@@ -485,7 +488,10 @@ def update_profile(request):
         preferred_contact_method = request.POST.get('preferred_contact_method')
 
         if phone:
-            profile.phone = phone
+            try:
+                profile.update_phone(phone)
+            except ValueError as exc:
+                return JsonResponse({'success': False, 'error': str(exc)}, status=400)
         if preferred_contact_method:
             profile.preferred_contact_method = preferred_contact_method
 
