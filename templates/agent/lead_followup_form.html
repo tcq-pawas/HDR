@@ -45,7 +45,7 @@
             </div>
 
             <div class="form-actions">
-                <button type="submit" class="btn btn-primary">
+                <button type="submit" class="btn btn-primary" id="followupSubmitBtn">
                     <i class="bi bi-check-lg"></i> Save Follow-up
                 </button>
                 <a href="{% url 'agent:lead_detail' lead.id %}" class="btn btn-secondary">
@@ -55,4 +55,15 @@
         </form>
     </div>
 </div>
+<script>
+const followupForm = document.querySelector('.card form');
+const followupSubmitBtn = document.getElementById('followupSubmitBtn');
+if (followupForm && followupSubmitBtn) {
+    followupForm.addEventListener('submit', function () {
+        if (followupSubmitBtn.disabled) return;
+        followupSubmitBtn.disabled = true;
+        followupSubmitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Saving...';
+    });
+}
+</script>
 {% endblock %}

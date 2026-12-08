@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.models import User
+from django.utils import timezone
 from Apps.PublicPage.models import Property, LocationData
 from .models import (
     AgentProfile, Lead, LeadFollowUp, SiteVisit, Booking,
@@ -1050,6 +1051,23 @@ class LeadForm(forms.ModelForm):
 
 class LeadFollowUpForm(forms.ModelForm):
     """Form for creating lead follow-ups"""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        now = timezone.localtime(timezone.now()).replace(second=0, microsecond=0)
+        self.fields['scheduled_date'].required = True
+        self.fields['scheduled_date'].initial = now
+        self.fields['scheduled_date'].widget.attrs.update({
+            'min': now.strftime('%Y-%m-%dT%H:%M'),
+        })
+
+    def clean_scheduled_date(self):
+        scheduled_date = self.cleaned_data.get('scheduled_date')
+        if scheduled_date:
+            scheduled_date = timezone.make_aware(scheduled_date) if timezone.is_naive(scheduled_date) else scheduled_date
+            if scheduled_date < timezone.now():
+                raise forms.ValidationError('Scheduled date cannot be in the past.')
+        return scheduled_date
     
     class Meta:
         model = LeadFollowUp
@@ -1089,6 +1107,20 @@ class SiteVisitForm(forms.ModelForm):
 
 class BookingForm(forms.ModelForm):
     """Form for creating bookings"""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['customer_phone'].required = True
+
+    def clean_customer_phone(self):
+        phone = (self.cleaned_data.get('customer_phone') or '').strip()
+        if not phone:
+            raise forms.ValidationError('Customer phone is required.')
+        if not phone.isdigit():
+            raise forms.ValidationError('Customer phone must contain digits only.')
+        if len(phone) != 10:
+            raise forms.ValidationError('Customer phone must be exactly 10 digits.')
+        return phone
     
     class Meta:
         model = Booking

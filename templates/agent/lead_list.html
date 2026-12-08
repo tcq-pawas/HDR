@@ -18,7 +18,7 @@
                 <p class="header-subtitle">Manage and track your customer leads effectively</p>
             </div>
             <div class="header-actions">
-                <a href="?export=csv{% if status_filter %}&status={{ status_filter }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" class="premium-btn secondary">
+                <a href="?export=csv{% if status_filter %}&status={{ status_filter }}{% endif %}{% if source_filter %}&source={{ source_filter }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if date_from %}&date_from={{ date_from|date:'Y-m-d' }}{% endif %}{% if date_to %}&date_to={{ date_to|date:'Y-m-d' }}{% endif %}" class="premium-btn secondary">
                     <i class="bi bi-download"></i>
                     <span>Export Leads</span>
                 </a>
@@ -120,16 +120,20 @@
                 </select>
             </div>
             <div class="filter-item">
-                <div class="filter-input-wrapper">
-                    <i class="bi bi-calendar3"></i>
-                    <input type="date" name="date_from" class="premium-input" value="{{ date_from|date:'Y-m-d' }}" placeholder="From Date">
-                </div>
+                <select name="date_from" class="premium-select" onchange="document.getElementById('leadFilterForm').submit()">
+                    <option value="">From Date</option>
+                    {% for available_date in available_dates %}
+                    <option value="{{ available_date|date:'Y-m-d' }}" {% if date_from == available_date %}selected{% endif %}>{{ available_date|date:'M d, Y' }}</option>
+                    {% endfor %}
+                </select>
             </div>
             <div class="filter-item">
-                <div class="filter-input-wrapper">
-                    <i class="bi bi-calendar3"></i>
-                    <input type="date" name="date_to" class="premium-input" value="{{ date_to|date:'Y-m-d' }}" placeholder="To Date">
-                </div>
+                <select name="date_to" class="premium-select" onchange="document.getElementById('leadFilterForm').submit()">
+                    <option value="">To Date</option>
+                    {% for available_date in available_dates %}
+                    <option value="{{ available_date|date:'Y-m-d' }}" {% if date_to == available_date %}selected{% endif %}>{{ available_date|date:'M d, Y' }}</option>
+                    {% endfor %}
+                </select>
             </div>
             <div class="filter-item">
                 <a href="{% url 'agent:lead_list' %}" class="premium-btn secondary">
@@ -285,11 +289,5 @@
         </div>
     </div>
 
-<script>
-// Auto-submit on date change
-document.querySelectorAll('input[type="date"]').forEach(el => {
-    el.addEventListener('change', () => document.getElementById('leadFilterForm').submit());
-});
-</script>
 
 {% endblock %}

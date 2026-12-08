@@ -109,7 +109,7 @@
             </div>
 
             <div class="form-actions">
-                <button type="submit" class="btn btn-primary">
+                <button type="submit" class="btn btn-primary" id="bookingSubmitBtn">
                     <i class="bi bi-check-lg"></i> Save Booking
                 </button>
                 <a href="{% if booking %}{% url 'agent:booking_detail' booking.id %}{% else %}{% url 'agent:booking_list' %}{% endif %}" class="btn btn-secondary">
@@ -119,4 +119,15 @@
         </form>
     </div>
 </div>
+<script>
+const bookingForm = document.querySelector('.card form');
+const bookingSubmitBtn = document.getElementById('bookingSubmitBtn');
+if (bookingForm && bookingSubmitBtn) {
+    bookingForm.addEventListener('submit', function () {
+        if (bookingSubmitBtn.disabled) return;
+        bookingSubmitBtn.disabled = true;
+        bookingSubmitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Saving...';
+    });
+}
+</script>
 {% endblock %}

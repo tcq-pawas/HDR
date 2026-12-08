@@ -875,6 +875,11 @@ def lead_list(request):
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
     
+    available_dates = list(
+        all_leads.exclude(created_at__isnull=True)
+        .dates('created_at', 'day', order='DESC')
+    )
+
     context = {
         'page_obj': page_obj,
         'leads': page_obj.object_list,
@@ -883,6 +888,7 @@ def lead_list(request):
         'source_filter': source_filter,
         'date_from': date_from,
         'date_to': date_to,
+        'available_dates': available_dates,
     }
     
     return render(request, 'agent/lead_list.html', context)
@@ -987,6 +993,20 @@ def lead_add_followup(request, pk):
             follow_up = form.save(commit=False)
             follow_up.lead = lead
             follow_up.agent = request.user
+
+            duplicate_window = timezone.now() - timedelta(seconds=30)
+            duplicate_exists = LeadFollowUp.objects.filter(
+                lead=lead,
+                agent=request.user,
+                follow_up_type=follow_up.follow_up_type,
+                notes=follow_up.notes,
+                scheduled_date=follow_up.scheduled_date,
+                created_at__gte=duplicate_window,
+            ).exists()
+            if duplicate_exists:
+                messages.warning(request, "This follow-up was already saved. Duplicate entries are not allowed.")
+                return redirect('agent:lead_detail', pk=lead.id)
+
             follow_up.save()
             messages.success(request, "Follow-up added successfully!")
             return redirect('agent:lead_detail', pk=lead.id)
