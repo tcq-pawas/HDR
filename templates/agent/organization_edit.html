@@ -129,36 +129,37 @@
             </div>
 
             <!-- SECTION 2: Address Information -->
-            <div class="form-section-title mt-4">
-                <i class="bi bi-geo-alt"></i> Address Information
+            <div class="form-section-title mt-4 mb-2">
+                <i class="bi bi-geo-alt"></i> 
+                Address Information
             </div>
 
             <div class="form-grid-2">
                 <!-- Street Address -->
                 <div class="custom-form-group">
-                    <label class="custom-form-label" for="id_address">Street Address</label>
+                    <label class="custom-form-label mb-2" for="id_address">Street Address</label>
                     <div class="custom-input-wrap">
-                        <i class="bi bi-signpost-2 custom-input-icon"></i>
+                        <!-- <i class="bi bi-signpost-2 custom-input-icon"></i> -->
                         <input type="text" id="id_address" name="address" class="form-control"
                                value="{{ organization.address|default:'' }}" placeholder="Street name, suite, floor, etc.">
                     </div>
                 </div>
 
                 <!-- Zip Code -->
-                <div class="custom-form-group">
-                    <label class="custom-form-label" for="id_zip_code">Zip / Postal Code</label>
+                <div class="custom-form-group pt-3">
+                    <label class="custom-form-label mb-2" for="id_zip_code">Zip / Postal Code</label>
                     <div class="custom-input-wrap">
-                        <i class="bi bi-pin-map custom-input-icon"></i>
+                        <!-- <i class="bi bi-pin-map custom-input-icon"></i> -->
                         <input type="text" id="id_zip_code" name="zip_code" class="form-control"
                                value="{{ organization.zip_code|default:'' }}" placeholder="Zip Code">
                     </div>
                 </div>
 
                 <!-- State -->
-                <div class="custom-form-group">
-                    <label class="custom-form-label" for="id_state">State</label>
+                <div class="custom-form-group pt-3">
+                    <label class="custom-form-label mb-2" for="id_state">State</label>
                     <div class="custom-input-wrap">
-                        <i class="bi bi-map custom-input-icon"></i>
+                        <!-- <i class="bi bi-map custom-input-icon"></i> -->
                         <select id="id_state" name="state" class="form-control">
                             <option value="">Select State</option>
                             {% for state in states %}
@@ -169,10 +170,10 @@
                 </div>
 
                 <!-- City -->
-                <div class="custom-form-group">
-                    <label class="custom-form-label" for="id_city">City</label>
+                <div class="custom-form-group pt-3">
+                    <label class="custom-form-label mb-2" for="id_city">City</label>
                     <div class="custom-input-wrap">
-                        <i class="bi bi-buildings custom-input-icon"></i>
+                        <!-- <i class="bi bi-buildings custom-input-icon"></i> -->
                         <select id="id_city" name="city" class="form-control">
                             <option value="">Select City</option>
                             {% if organization.city %}
@@ -184,7 +185,7 @@
             </div>
 
             <!-- SECTION 3: Organization Logo -->
-            <div class="form-section-title mt-4">
+            <div class="form-section-title mb-2 mt-4">
                 <i class="bi bi-image"></i> Organization Logo
             </div>
 
@@ -200,7 +201,7 @@
                     <div class="flex-grow-1">
                         <input type="file" name="logo" class="form-control" accept="image/*">
                         {% if organization.logo and organization.logo.name %}
-                            <div class="mt-1 small text-muted">
+                            <div class="mt-2 small text-muted">
                                 Current: <a href="{{ organization.logo.url }}" target="_blank" class="text-success fw-medium">View File</a>
                             </div>
                         {% endif %}

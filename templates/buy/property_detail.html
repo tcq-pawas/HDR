@@ -1351,7 +1351,7 @@
 
         .card {
             padding: 14px;
-            margin-bottom: 12px;
+            margin-bottom: 18px;
         }
 
         .main-image-container {
@@ -1440,7 +1440,7 @@
         }
 
         .action-row {
-            gap: 8px;
+            gap:12px;
         }
 
         .action-link {
@@ -1450,7 +1450,7 @@
         }
 
         .agent-buttons {
-            gap: 8px;
+            gap: 16px;
         }
 
         .agent-name-large {
@@ -1519,9 +1519,9 @@
 {% endblock %}
 
 {% block content %}
-<div class="property-detail-wrapper">
+<!-- <div class="property-detail-wrapper"> -->
     <!-- Breadcrumb - Full Width -->
-    <div class="breadcrumb-nav">
+    <!-- <div class="breadcrumb-nav">
         <div class="property-detail-container">
             <a href="{% url 'public:home' %}">Home</a>
             <span>&gt;</span>
@@ -1530,8 +1530,8 @@
             <a href="#">Agricultural Land</a>
             <span>&gt;</span>
             <span class="current">{{ property.title }}</span>
-        </div>
-    </div>
+        </div> -->
+    <!-- </div> -->
 
     <div class="property-detail-container">
         <!-- Main Content -->
@@ -1877,7 +1877,7 @@
                         </a>
                     </div>
                     {% if not user.is_authenticated %}
-                    <p style="font-size: 0.78rem; color: #64748b; text-align: center; margin-top: 8px; margin-bottom: 12px;">
+                    <p style="font-size: 0.78rem; color: #64748b; text-align: center; margin-top: 10px; margin-bottom: 12px;">
                         <i class="bi bi-lock-fill"></i> <a href="{% url 'auth:login' %}?next={{ request.path }}" style="color: #0F6A3C; font-weight: 600; text-decoration: none;">Login</a> to contact agent or message on WhatsApp.
                     </p>
                     {% endif %}
@@ -1967,8 +1967,10 @@
                             </div>
                             {% endif %}
                             <div class="similar-content">
-                                <div class="similar-price">₹{{ similar.price|floatformat:0 }}</div>
-                                <div class="similar-price-label">Total Price</div>
+                               <div class="d-flex align-items-center justify-content-between">
+                                   <div class="similar-price-label">Total Price</div>
+                                   <div class="similar-price">₹{{ similar.price|floatformat:0 }}</div>
+                               </div>
                                 <h4 class="similar-title">{{ similar.title }}</h4>
                                 <div class="similar-location">
                                     <i class="bi bi-geo-alt"></i> {{ similar.location }}
