@@ -37,6 +37,7 @@ class PropertyForm(forms.ModelForm):
         self.fields['location'].required = True
         self.fields['state'].required = True
         self.fields['city'].required = True
+        self.fields['district'].required = True
         self.fields['pincode'].required = True
         self.fields['full_address'].required = True
         
@@ -116,6 +117,30 @@ class PropertyForm(forms.ModelForm):
         )
         if self.instance and self.instance.pk and self.instance.city:
             self.fields['city'].initial = self.instance.city
+
+        district_choices = [('', 'Select District')]
+        try:
+            district_list = []
+            if self.instance and self.instance.pk and self.instance.state:
+                districts = LocationData.objects.filter(state=self.instance.state).values_list('city', flat=True).distinct().order_by('city')
+                district_list = [district for district in districts if district]
+            elif self.data and self.data.get('state'):
+                districts = LocationData.objects.filter(state=self.data.get('state')).values_list('city', flat=True).distinct().order_by('city')
+                district_list = [district for district in districts if district]
+
+            if self.instance and self.instance.pk and self.instance.district and self.instance.district not in district_list:
+                district_list.append(self.instance.district)
+
+            district_choices += [(district, district) for district in district_list]
+        except Exception:
+            pass
+
+        self.fields['district'] = forms.CharField(
+            required=True,
+            widget=forms.Select(choices=district_choices, attrs={'class': 'form-select', 'id': 'district_select'})
+        )
+        if self.instance and self.instance.pk and self.instance.district:
+            self.fields['district'].initial = self.instance.district
     
     class Meta:
         model = Property
@@ -145,7 +170,7 @@ class PropertyForm(forms.ModelForm):
             'registry_copy', 'sale_deed', 'mutation', 'building_approval',
             'completion_certificate', 'noc', 'layout_plan', 'property_brochure',
             # Location Management
-            'state', 'city', 'locality', 'landmark', 'full_address', 'pincode',
+            'state', 'city', 'district', 'locality', 'landmark', 'full_address', 'pincode',
             # Investment Details
             'investment_opportunity', 'expected_roi', 'minimum_investment',
             # Analytics & CRM
@@ -400,6 +425,15 @@ class AgriculturalLandForm(forms.ModelForm):
         )
         if self.instance and self.instance.pk and self.instance.district:
             self.fields['district'].initial = self.instance.district
+
+    def clean_owner_mobile(self):
+        owner_mobile = (self.cleaned_data.get('owner_mobile') or '').strip()
+        if owner_mobile:
+            if not owner_mobile.isdigit():
+                raise forms.ValidationError('Owner mobile must contain digits only.')
+            if len(owner_mobile) != 10:
+                raise forms.ValidationError('Owner mobile must be exactly 10 digits.')
+        return owner_mobile
     
     class Meta:
         model = Property
