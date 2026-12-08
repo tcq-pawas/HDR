@@ -1,5 +1,6 @@
 {% extends "customer/customer_base.html" %}
 {% load static %}
+{% load custom_tags %}
 
 {% block header %}{% endblock %}
 
@@ -14,7 +15,7 @@
     <div class="inquiry-detail-hero">
         <div>
             <h1 class="inquiry-title">Inquiry Details</h1>
-            <p class="inquiry-subtitle">Inquiry ID: #{{ inquiry.enquiry_id }} &bull; Submitted on {{ inquiry.created_at|date:"M d, Y H:i" }}</p>
+            <p class="inquiry-subtitle">Inquiry ID: {{ inquiry.enquiry_id|display_id }} &bull; Submitted on {{ inquiry.created_at|date:"M d, Y H:i" }}</p>
         </div>
         <div class="header-actions">
             <a href="{% url 'customer:inquiries-page' %}" class="btn-secondary-custom">Back to Inquiries</a>

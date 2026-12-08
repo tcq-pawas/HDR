@@ -155,8 +155,11 @@ def create_organization(request):
 
         if not data["phone"]:
             errors["phone"] = "Phone number is required."
-        elif not data["phone"].replace("+", "").isdigit():
-            errors["phone"] = "Phone number must contain only digits."
+        elif not data["phone"].isdigit() or len(data["phone"]) != 10:
+            errors["phone"] = "Phone number must be exactly 10 digits."
+
+        if data["zip_code"] and (not data["zip_code"].isdigit() or len(data["zip_code"]) != 6):
+            errors["zip_code"] = "Zip / Postal code must be exactly 6 digits."
 
         if not errors:
             with transaction.atomic():
@@ -225,8 +228,11 @@ def edit_organization(request, organization_id):
 
         if not phone:
             errors["phone"] = "Phone number is required."
-        elif phone and not phone.replace("+", "").isdigit():
-            errors["phone"] = "Phone number must contain only digits."
+        elif not phone.isdigit() or len(phone) != 10:
+            errors["phone"] = "Phone number must be exactly 10 digits."
+
+        if zip_code and (not zip_code.isdigit() or len(zip_code) != 6):
+            errors["zip_code"] = "Zip / Postal code must be exactly 6 digits."
 
         if not errors:
             organization.organization_name = org_name

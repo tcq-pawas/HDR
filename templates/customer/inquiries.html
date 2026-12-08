@@ -1,5 +1,6 @@
 {% extends "customer/customer_base.html" %}
 {% load static %}
+{% load custom_tags %}
 
 {% block title %}My Inquiries - HHectare{% endblock %}
 
@@ -144,7 +145,7 @@
                                 <tr class="row-card">
                                     <td>
                                         <span class="fw-bold" style="color: var(--primary);">
-                                            {{ inquiry.enquiry_id|default:inquiry.id }}
+                                            {{ inquiry.enquiry_id|default:inquiry.id|display_id }}
                                         </span>
                                     </td>
 

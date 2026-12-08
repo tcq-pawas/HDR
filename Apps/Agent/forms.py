@@ -235,7 +235,15 @@ class PropertyForm(forms.ModelForm):
             'locality': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Locality'}),
             'landmark': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Landmark'}),
             'full_address': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Full Address'}),
-            'pincode': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Pincode'}),
+            'pincode': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': '6-digit Pincode',
+                'maxlength': '6',
+                'minlength': '6',
+                'pattern': '[0-9]{6}',
+                'inputmode': 'numeric',
+                'oninput': "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);",
+            }),
             # Investment Details
             'investment_opportunity': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'expected_roi': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Expected ROI %', 'step': '0.01'}),
@@ -450,7 +458,15 @@ class AgriculturalLandForm(forms.ModelForm):
             'area_unit': forms.Select(attrs={'class': 'form-select', 'id': 'area_unit_select'}),
             # Land Ownership Information
             'owner_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Owner Name'}),
-            'owner_mobile': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Owner Mobile'}),
+            'owner_mobile': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': '10-digit Owner Mobile',
+                'maxlength': '10',
+                'minlength': '10',
+                'pattern': '[0-9]{10}',
+                'inputmode': 'numeric',
+                'oninput': "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);",
+            }),
             'owner_email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Owner Email'}),
             'ownership_type': forms.Select(attrs={'class': 'form-select'}),
             # Revenue & Legal Information
@@ -496,7 +512,15 @@ class AgriculturalLandForm(forms.ModelForm):
             'district': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'District'}),
             'tehsil': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Tehsil'}),
             'village': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Village'}),
-            'pincode': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Pincode'}),
+            'pincode': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': '6-digit Pincode',
+                'maxlength': '6',
+                'minlength': '6',
+                'pattern': '[0-9]{6}',
+                'inputmode': 'numeric',
+                'oninput': "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);",
+            }),
             'full_address': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Full Address'}),
             'google_map_location': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'Google Map Location URL'}),
             'latitude': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Latitude', 'step': '0.000001'}),
@@ -530,7 +554,7 @@ class AgriculturalLandForm(forms.ModelForm):
             'requires_authentication': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'allowed_roles': forms.Select(attrs={'class': 'form-select'}),
         }
-    
+
     def save(self, commit=True):
         instance = super().save(commit=False)
         # Auto-generate land code if not provided
@@ -810,15 +834,25 @@ class AgentProfileForm(forms.ModelForm):
     
     class Meta:
         model = AgentProfile
-        fields = ['phone', 'alternate_phone', 'company_name', 'bio', 'profile_image', 'employee_id', 'territory', 'commission_rate', 'target_sales', 'notification_email', 'notification_sms', 'notification_whatsapp', 'address', 'city', 'state', 'pincode']
+        fields = ['phone', 'alternate_phone', 'company_name', 'bio', 'profile_image', 'employee_id', 'territory', 'experience_years', 'commission_rate', 'target_sales', 'notification_email', 'notification_sms', 'notification_whatsapp', 'address', 'city', 'state', 'pincode']
         widgets = {
             'phone': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Phone Number'
+                'placeholder': '10-digit Phone Number',
+                'maxlength': '10',
+                'minlength': '10',
+                'pattern': '[0-9]{10}',
+                'inputmode': 'numeric',
+                'oninput': "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);",
             }),
             'alternate_phone': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Alternate Phone Number'
+                'placeholder': '10-digit Alternate Phone',
+                'maxlength': '10',
+                'minlength': '10',
+                'pattern': '[0-9]{10}',
+                'inputmode': 'numeric',
+                'oninput': "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);",
             }),
             'company_name': forms.TextInput(attrs={
                 'class': 'form-control',
@@ -840,6 +874,12 @@ class AgentProfileForm(forms.ModelForm):
             'territory': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Assigned Territory'
+            }),
+            'experience_years': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Years of Experience',
+                'min': '0',
+                'max': '60'
             }),
             'commission_rate': forms.NumberInput(attrs={
                 'class': 'form-control',
@@ -869,7 +909,12 @@ class AgentProfileForm(forms.ModelForm):
             }),
             'pincode': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Pincode'
+                'placeholder': '6-digit Pincode',
+                'maxlength': '6',
+                'minlength': '6',
+                'pattern': '[0-9]{6}',
+                'inputmode': 'numeric',
+                'oninput': "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);",
             }),
         }
 
@@ -913,7 +958,15 @@ class LeadForm(forms.ModelForm):
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Lead Name'}),
             'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Email'}),
-            'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Phone Number'}),
+            'phone': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': '10-digit Phone Number',
+                'maxlength': '10',
+                'minlength': '10',
+                'pattern': '[0-9]{10}',
+                'inputmode': 'numeric',
+                'oninput': "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);",
+            }),
             'property': forms.Select(attrs={'class': 'form-select'}),
             'status': forms.Select(attrs={'class': 'form-select'}),
             'source': forms.Select(attrs={'class': 'form-select'}),
@@ -948,7 +1001,15 @@ class SiteVisitForm(forms.ModelForm):
             'property': forms.Select(attrs={'class': 'form-select'}),
             'lead': forms.Select(attrs={'class': 'form-select'}),
             'customer_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Customer Name'}),
-            'customer_phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Customer Phone'}),
+            'customer_phone': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': '10-digit Customer Phone',
+                'maxlength': '10',
+                'minlength': '10',
+                'pattern': '[0-9]{10}',
+                'inputmode': 'numeric',
+                'oninput': "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);",
+            }),
             'customer_email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Customer Email'}),
             'scheduled_date': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}),
             'status': forms.Select(attrs={'class': 'form-select'}),
@@ -966,7 +1027,15 @@ class BookingForm(forms.ModelForm):
             'property': forms.Select(attrs={'class': 'form-select'}),
             'lead': forms.Select(attrs={'class': 'form-select'}),
             'customer_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Customer Name'}),
-            'customer_phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Customer Phone'}),
+            'customer_phone': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': '10-digit Customer Phone',
+                'maxlength': '10',
+                'minlength': '10',
+                'pattern': '[0-9]{10}',
+                'inputmode': 'numeric',
+                'oninput': "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);",
+            }),
             'customer_email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Customer Email'}),
             'status': forms.Select(attrs={'class': 'form-select'}),
             'total_amount': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Total Amount', 'step': '0.01'}),

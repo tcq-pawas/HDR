@@ -1,6 +1,7 @@
 {% extends 'administration/admin_base.html' %}
 {% load static %}
 {% load humanize %}
+{% load custom_tags %}
 
 {% block title %}Property Review Center - Admin Dashboard{% endblock %}
 
@@ -464,13 +465,9 @@
 
                             <th>Property</th>
                             <th>ID</th>
-                            <th>Type</th>
-                            <th>Category</th>
                             <th>Location</th>
                             <th>Price</th>
                             <th>Area</th>
-                            <th>Submitted By</th>
-                            <th>Date</th>
                             <th>Status</th>
                             <th>Actions</th>
 
@@ -510,7 +507,7 @@
                                     <div class="property-info">
 
                                         <div class="property-info-title">
-                                            {{ property.title }}
+                                            {{ property.title|truncatewords:2 }}
                                         </div>
 
                                         <small class="text-muted property-info-slug">
@@ -527,26 +524,13 @@
                             <!-- ID -->
                             <td>
                                 <span class="badge bg-light text-dark">
-                                    #{{ property.id }}
+                                    {{ property.id|display_id }}
                                 </span>
                             </td>
 
-
-                            <!-- Type -->
-                            <td>
-                                {{ property.get_property_type_display }}
-                            </td>
-
-
-                            <!-- Category -->
-                            <td>
-                                {{ property.get_category_display }}
-                            </td>
-
-
                             <!-- Location -->
                             <td>
-                                {{ property.location }}
+                                {{ property.location|truncatewords:2 }}
                             </td>
 
 
@@ -575,19 +559,6 @@
                                 {% endif %}
 
                             </td>
-
-
-                            <!-- Seller -->
-                            <td>
-                                {{ property.seller.username }}
-                            </td>
-
-
-                            <!-- Date -->
-                            <td>
-                                {{ property.created_at|date:"M d, Y" }}
-                            </td>
-
 
                             <!-- Status -->
                             <td>
@@ -657,7 +628,7 @@
                         <tr>
 
                             <td
-                                colspan="11"
+                                colspan="7"
                                 class="text-center py-5"
                             >
 
@@ -714,7 +685,7 @@
                     <div class="mobile-property-main">
 
                         <div class="mobile-property-title">
-                            {{ property.title }}
+                            {{ property.title|truncatewords:2 }}
                         </div>
 
                         <div class="mobile-property-slug">
@@ -724,7 +695,7 @@
                         <div class="mobile-property-id">
 
                             <span class="badge bg-light text-dark border">
-                                #{{ property.id }}
+                                {{ property.id|display_id }}
                             </span>
 
                         </div>
@@ -736,33 +707,6 @@
 
                 <!-- Details -->
                 <div class="mobile-property-details">
-
-                    <div class="mobile-property-detail">
-
-                        <span class="mobile-property-label">
-                            Type
-                        </span>
-
-                        <span class="mobile-property-value">
-                            {{ property.get_property_type_display }}
-                        </span>
-
-                    </div>
-
-
-                    <div class="mobile-property-detail">
-
-                        <span class="mobile-property-label">
-                            Category
-                        </span>
-
-                        <span class="mobile-property-value">
-                            {{ property.get_category_display }}
-                        </span>
-
-                    </div>
-
-
                     <div class="mobile-property-detail">
 
                         <span class="mobile-property-label">
@@ -770,7 +714,7 @@
                         </span>
 
                         <span class="mobile-property-value">
-                            {{ property.location }}
+                            {{ property.location|truncatewords:2 }}
                         </span>
 
                     </div>
@@ -812,32 +756,6 @@
 
                             {% endif %}
 
-                        </span>
-
-                    </div>
-
-
-                    <div class="mobile-property-detail">
-
-                        <span class="mobile-property-label">
-                            Submitted By
-                        </span>
-
-                        <span class="mobile-property-value">
-                            {{ property.seller.username }}
-                        </span>
-
-                    </div>
-
-
-                    <div class="mobile-property-detail">
-
-                        <span class="mobile-property-label">
-                            Date
-                        </span>
-
-                        <span class="mobile-property-value">
-                            {{ property.created_at|date:"M d, Y" }}
                         </span>
 
                     </div>

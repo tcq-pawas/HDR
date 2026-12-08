@@ -4,6 +4,34 @@ from django.contrib.auth.models import Group
 register = template.Library()
 
 
+@register.filter
+def display_id(value):
+    """Display database IDs as a fixed 5-character public code."""
+    if value in (None, ''):
+        return '-'
+
+    text = str(value).strip().upper()
+    alphanumeric = ''.join(character for character in text if character.isalnum())
+
+    if len(alphanumeric) == 5 and alphanumeric.startswith('AH'):
+        return alphanumeric
+
+    try:
+        number = int(alphanumeric)
+    except (TypeError, ValueError):
+        if len(alphanumeric) >= 5:
+            alphanumeric = alphanumeric[-5:]
+        return ('AH' + alphanumeric[-3:].rjust(3, '0'))[-5:]
+
+    alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    encoded = ''
+    while number > 0:
+        number, remainder = divmod(number, 36)
+        encoded = alphabet[remainder] + encoded
+
+    return 'AH' + (encoded or '0').zfill(3)[-3:]
+
+
 @register.simple_tag
 def get_profile_image(user):
     """Get profile image URL based on user's group"""

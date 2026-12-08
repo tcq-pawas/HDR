@@ -55,9 +55,9 @@
                 <h5 class="card-title mb-0">Investment Progress</h5>
             </div>
             <div class="card-body">
-                <p><strong>Total Invested:</strong> ${{ investment.amount|intcomma }}</p>
+                <p><strong>Total Invested:</strong> ₹{{ investment.amount|intcomma }}</p>
                 {% if roi_data %}
-                <p><strong>Total Returns:</strong> ${{ roi_data.total_returns|intcomma }}</p>
+                <p><strong>Total Returns:</strong> ₹{{ roi_data.total_returns|intcomma }}</p>
                 <p><strong>Investment Period:</strong> {{ roi_data.investment_period_months }} months</p>
                 <p><strong>Remaining Term:</strong> {{ investment.listing.investment_term_months|add:roi_data.investment_period_months }} months</p>
                 {% else %}
@@ -90,8 +90,8 @@
                     {% for record in roi_history %}
                     <tr>
                         <td>{{ record.record_date|date:'M Y' }}</td>
-                        <td>${{ record.monthly_returns|intcomma }}</td>
-                        <td>${{ record.cumulative_returns|intcomma }}</td>
+                        <td>₹{{ record.monthly_returns|intcomma }}</td>
+                        <td>₹{{ record.cumulative_returns|intcomma }}</td>
                         <td class="{% if record.roi_percentage > 0 %}roi-positive{% else %}roi-negative{% endif %}">{{ record.roi_percentage|floatformat:2 }}%</td>
                     </tr>
                     {% endfor %}
@@ -112,9 +112,9 @@
         <h5 class="card-title mb-0">ROI Analysis</h5>
     </div>
     <div class="card-body">
-        <p><strong>Total Invested:</strong> ${{ investment.amount|intcomma }}</p>
+        <p><strong>Total Invested:</strong> ₹{{ investment.amount|intcomma }}</p>
         {% if roi_data %}
-        <p><strong>Total Returns:</strong> ${{ roi_data.total_returns|intcomma }}</p>
+        <p><strong>Total Returns:</strong> ₹{{ roi_data.total_returns|intcomma }}</p>
         <p><strong>Current ROI:</strong> {{ roi_data.actual_roi_percentage|floatformat:2 }}%</p>
         <p><strong>Annualized ROI:</strong> {{ roi_data.annualized_roi_percentage|floatformat:2 }}%</p>
         <p><strong>Investment Period:</strong> {{ roi_data.investment_period_months }} months</p>

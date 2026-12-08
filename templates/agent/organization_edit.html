@@ -119,8 +119,11 @@
                     </label>
                     <div class="custom-input-wrap">
                         <i class="bi bi-telephone custom-input-icon"></i>
-                        <input type="text" id="id_phone" name="phone" class="form-control"
-                               value="{{ organization.phone|default:'' }}" placeholder="10-digit phone number" required>
+                        <input type="tel" id="id_phone" name="phone" class="form-control"
+                               value="{{ organization.phone|default:'' }}" placeholder="10-digit phone number"
+                               maxlength="10" minlength="10" pattern="[0-9]{10}" inputmode="numeric"
+                               title="Please enter a valid 10-digit phone number"
+                               oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" required>
                     </div>
                     {% if errors.phone %}
                         <div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ errors.phone }}</div>
@@ -151,7 +154,10 @@
                     <div class="custom-input-wrap">
                         <!-- <i class="bi bi-pin-map custom-input-icon"></i> -->
                         <input type="text" id="id_zip_code" name="zip_code" class="form-control"
-                               value="{{ organization.zip_code|default:'' }}" placeholder="Zip Code">
+                               value="{{ organization.zip_code|default:'' }}" placeholder="6-digit Zip Code"
+                               maxlength="6" minlength="6" pattern="[0-9]{6}" inputmode="numeric"
+                               title="Please enter a valid 6-digit postal code"
+                               oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);">
                     </div>
                 </div>
 

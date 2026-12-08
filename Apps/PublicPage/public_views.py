@@ -8,6 +8,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
 from Apps.Administration.auth_utils import get_user_role, role_required
 from .models import Property, PropertyImage
+from Apps.Customer.models import SavedProperty
 from django.db.models import Q
 from django.utils import timezone
 from .public_serializers import (
@@ -18,6 +19,7 @@ from .public_serializers import (
 
 class PublicPropertyViewSet(viewsets.ReadOnlyModelViewSet):
     """ViewSet for public property access with role-based data filtering"""
+    permission_classes = [AllowAny]
     queryset = Property.objects.filter(is_active=True, is_admin_list=False)
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_fields = ['property_type', 'category', 'bedrooms', 'bathrooms']
@@ -123,24 +125,33 @@ class PublicPropertyViewSet(viewsets.ReadOnlyModelViewSet):
 class PropertyImageViewSet(viewsets.ReadOnlyModelViewSet):
     """ViewSet for property images with access control"""
     serializer_class = PropertyImageSerializer
-    permission_classes = [IsAuthenticated]
-    
+    permission_classes = [AllowAny]
+
     def get_queryset(self):
-        """Filter images based on property access"""
-        property_id = self.kwargs.get('property_pk')
-        if property_id:
-            property_obj = get_object_or_404(Property, id=property_id)
-            
-            # Check if user has access to the property
-            if not self.request.user.is_authenticated and not property_obj.can_view_public():
-                return PropertyImage.objects.none()
-            
-            if self.request.user.is_authenticated and not property_obj.can_access_by_role(self.request.user):
-                return PropertyImage.objects.none()
-            
-            return PropertyImage.objects.filter(property=property_obj)
-        
-        return PropertyImage.objects.none()
+        """Filter images based on property access.
+
+        Accepts either a nested ``property_pk`` URL kwarg or a
+        ``?property=<id>`` query parameter.
+        """
+        property_id = (
+            self.kwargs.get('property_pk')
+            or self.request.query_params.get('property')
+        )
+        if not property_id:
+            return PropertyImage.objects.none()
+
+        property_obj = get_object_or_404(
+            Property.objects.filter(is_active=True, is_admin_list=False),
+            pk=property_id,
+        )
+
+        if not property_obj.can_view_public():
+            return PropertyImage.objects.none()
+
+        if self.request.user.is_authenticated and not property_obj.can_access_by_role(self.request.user):
+            return PropertyImage.objects.none()
+
+        return PropertyImage.objects.filter(property=property_obj)
 
 
 def public_property_list(request):
@@ -226,10 +237,19 @@ def public_home(request):
 
     # Verified: latest 5 approved properties
     verified_properties = approved_properties[:5]
+    saved_property_ids = set()
+    if request.user.is_authenticated:
+        saved_property_ids = set(
+            SavedProperty.objects.filter(
+                customer=request.user,
+                property__in=approved_properties,
+            ).values_list('property_id', flat=True)
+        )
 
     context = {
         'farmland_listings': farmland_listings,
         'verified_properties': verified_properties,
+        'saved_property_ids': saved_property_ids,
         'featured_properties': approved_properties,
         'recent_properties': approved_properties,
         'is_authenticated': request.user.is_authenticated,

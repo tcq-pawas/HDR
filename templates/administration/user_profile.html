@@ -1,5 +1,6 @@
 {% extends "administration/admin_base.html" %}
 {% load static %}
+{% load custom_tags %}
 {% load humanize %}
 
 {% block title %}User Profile - {% endblock %}
@@ -159,9 +160,9 @@
                 <div class="col-6 col-md-3 mb-3">
                     <div class="kpi-card">
                         <div class="kpi-icon d-flex align-items-center justify-content-center" style="background: #D1FAE5; color: #059669;">
-                            <i class="fas fa-dollar-sign"></i>
+                            <i class="fas fa-indian-rupee-sign"></i>
                         </div>
-                        <div class="kpi-value">${{ investor_data.total_investments|default:0|intcomma }}</div>
+                        <div class="kpi-value">₹{{ investor_data.total_investments|default:0|intcomma }}</div>
                         <div class="kpi-label">Total Investments</div>
                     </div>
                 </div>
@@ -232,9 +233,9 @@
                 <div class="col-6 col-md-3 mb-3">
                     <div class="kpi-card kpi-card-padding">
                         <div class="kpi-icon d-flex align-items-center justify-content-center" style="background: #FEE2E2; color: #DC2626;">
-                            <i class="fas fa-dollar-sign"></i>
+                            <i class="fas fa-indian-rupee-sign"></i>
                         </div>
-                        <div class="kpi-value">${{ agent_data.commission|default:0|intcomma }}</div>
+                        <div class="kpi-value">₹{{ agent_data.commission|default:0|intcomma }}</div>
                         <div class="kpi-label">Commission</div>
                     </div>
             </div>
@@ -356,7 +357,7 @@
             <h5 class="d-flex align-items-center gap-2"><i class="fas fa-cog"></i> Account Information</h5>
             <div class="info-row d-flex justify-content-between">
                 <div class="info-label">User ID</div>
-                <div class="info-value">#{{ viewed_user.id }}</div>
+                <div class="info-value">{{ viewed_user.id|display_id }}</div>
             </div>
             <div class="info-row d-flex justify-content-between">
                 <div class="info-label">Created Date</div>
@@ -369,7 +370,7 @@
             <div class="info-row d-flex justify-content-between">
                 <div class="info-label">Email Verified</div>
                 <div class="info-value">
-                    {% if viewed_user.email_verified %}
+                    {% if viewed_user.verification.is_email_verified or viewed_user.email_verified %}
                         <span class="status-badge active d-inline-flex align-items-center gap-1">Verified</span>
                     {% else %}
                         <span class="status-badge inactive d-inline-flex align-items-center gap-1">Not Verified</span>

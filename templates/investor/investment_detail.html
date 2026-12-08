@@ -1,6 +1,7 @@
 {% extends "investor/investor_base.html" %}
 {% load static %}
 {% load humanize %}
+{% load custom_tags %}
 
 {% block title %}Investment Details - {{ investment.listing.title }} - HHectare{% endblock %}
 
@@ -20,10 +21,10 @@
                 <h5 class="card-title mb-0">Investment Information</h5>
             </div>
             <div class="card-body">
-                <p><strong>Investment ID:</strong> INV-{{ investment.id|stringformat:"04d" }}</p>
+                <p><strong>Investment ID:</strong> {{ investment.id|display_id }}</p>
                 <p><strong>Listing:</strong> {{ investment.listing.title }}</p>
                 <p><strong>Property:</strong> {{ investment.listing.property_obj.title }}</p>
-                <p><strong>Amount:</strong> ${{ investment.amount|intcomma }}</p>
+                <p><strong>Amount:</strong> ₹{{ investment.amount|intcomma }}</p>
                 <p><strong>Date:</strong> {{ investment.investment_date|date:'M d, Y' }}</p>
                 <p><strong>Status:</strong> <span class="badge status-badge bg-{% if investment.status == 'confirmed' %}success{% elif investment.status == 'pending' %}warning{% elif investment.status == 'cancelled' %}danger{% else %}secondary{% endif %}">{{ investment.status|title }}</span></p>
                 <p><strong>Type:</strong> {{ investment.listing.investment_type|title }}</p>
@@ -62,9 +63,9 @@
                 <p><strong>Title:</strong> {{ investment.listing.property_obj.title }}</p>
                 <p><strong>Location:</strong> {{ investment.listing.property_obj.location }}</p>
                 <p><strong>Property Type:</strong> {{ investment.listing.property_obj.property_type|title }}</p>
-                <p><strong>Total Value:</strong> ${{ investment.listing.property_obj.price|intcomma }}</p>
-                <p><strong>Total Investment Needed:</strong> ${{ investment.listing.total_investment_needed|intcomma }}</p>
-                <p><strong>Total Invested So Far:</strong> ${{ investment.listing.total_invested_amount|intcomma }}</p>
+                <p><strong>Total Value:</strong> ₹{{ investment.listing.property_obj.price|intcomma }}</p>
+                <p><strong>Total Investment Needed:</strong> ₹{{ investment.listing.total_investment_needed|intcomma }}</p>
+                <p><strong>Total Invested So Far:</strong> ₹{{ investment.listing.total_invested_amount|intcomma }}</p>
                 <p><strong>Your Investment Share:</strong> {% widthratio investment.amount investment.listing.total_investment_needed 100 %}%</p>
             </div>
         </div>

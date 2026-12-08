@@ -64,6 +64,10 @@
                         {{ form.territory }}
                     </div>
                     <div class="settings-field">
+                        <label for="{{ form.experience_years.id_for_label }}" class="form-label">Experience (Years)</label>
+                        {{ form.experience_years }}
+                    </div>
+                    <div class="settings-field">
                         <label for="{{ form.commission_rate.id_for_label }}" class="form-label">Commission Rate (%)</label>
                         {{ form.commission_rate }}
                     </div>
@@ -138,8 +142,10 @@
                     <div id="otp-step-phone">
                         <label class="form-label" style="font-size:.82rem;">Mobile Number</label>
                         <input id="otp-phone-input" type="tel" class="form-control"
-                               placeholder="e.g. 9876543210"
+                               placeholder="Enter 10-digit mobile number"
                                value="{{ phone_for_otp }}"
+                               maxlength="10" minlength="10" pattern="[0-9]{10}" inputmode="numeric"
+                               oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);"
                                style="margin-bottom:.65rem;font-size:.9rem;">
                         <button id="otp-send-btn" type="button"
                                 onclick="sendMobileOTP()"

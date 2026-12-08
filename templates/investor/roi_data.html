@@ -19,9 +19,9 @@
         <div class="col-12 col-sm-6 col-xl-3 kpi-summary-card">
             <div class="bg-success text-white kpi-card">
                 <h5>Total Returns</h5>
-                <h2 class="fw-bold fs-2">${{ roi_analysis.total_returns|intcomma }}</h2>
+                <h2 class="fw-bold fs-2">₹{{ roi_analysis.total_returns|intcomma }}</h2>
                 <div class="kpi-icon">
-                    <i class="fas fa-dollar-sign"></i>
+                    <i class="fas fa-indian-rupee-sign"></i>
                 </div>
             </div>
         </div>
@@ -104,9 +104,9 @@
                         {% for month, data in roi_analysis.monthly_returns.items %}
                         <tr>
                             <td>{{ month }}</td>
-                            <td class="roi-positive">${{ data.returns|intcomma }}</td>
+                            <td class="roi-positive">₹{{ data.returns|intcomma }}</td>
                             <td>{{ data.count }}</td>
-                            <td class="roi-positive">${{ data.average|floatformat:2 }}</td>
+                            <td class="roi-positive">₹{{ data.average|floatformat:2 }}</td>
                             <td>
                                 {% if data.trend == 'up' %}
                                     <i class="fas fa-arrow-up text-success"></i> Up
@@ -154,7 +154,7 @@
                         </div>
                         <div class="text-end">
                             <div class="roi-positive">{{ investment.actual_roi_percentage|floatformat:2 }}%</div>
-                            <small class="text-muted">${{ investment.total_returns|intcomma }}</small>
+                            <small class="text-muted">₹{{ investment.total_returns|intcomma }}</small>
                         </div>
                     </div>
                     {% empty %}
@@ -235,7 +235,7 @@
                                 beginAtZero: true,
                                 ticks: {
                                     callback: function(value) {
-                                        return '$' + value.toLocaleString();
+                                        return '₹' + value.toLocaleString();
                                     }
                                 }
                             }
@@ -316,7 +316,7 @@
                         <div class="col-md-6">
                             <div class="bg-light p-3 rounded mb-3">
                                 <h6>Summary</h6>
-                                <p><strong>Total Returns:</strong> <span class="roi-positive">$2,100</span></p>
+                                <p><strong>Total Returns:</strong> <span class="roi-positive">₹2,100</span></p>
                                 <p><strong>Investment Count:</strong> 5</p>
                                 <p><strong>Average ROI:</strong> <span class="roi-positive">12.3%</span></p>
                                 <p><strong>vs Previous Month:</strong> <span class="roi-positive">+5.2%</span></p>
@@ -347,32 +347,32 @@
                             <tbody>
                                 <tr>
                                     <td>Downtown Apartment</td>
-                                    <td>$50,000</td>
-                                    <td class="roi-positive">$635</td>
+                                    <td>₹50,000</td>
+                                    <td class="roi-positive">₹635</td>
                                     <td class="roi-positive">15.2%</td>
                                 </tr>
                                 <tr>
                                     <td>Suburban House</td>
-                                    <td>$25,000</td>
-                                    <td class="roi-positive">$169</td>
+                                    <td>₹25,000</td>
+                                    <td class="roi-positive">₹169</td>
                                     <td class="roi-positive">8.1%</td>
                                 </tr>
                                 <tr>
                                     <td>Luxury Condo</td>
-                                    <td>$75,000</td>
-                                    <td class="roi-positive">$825</td>
+                                    <td>₹75,000</td>
+                                    <td class="roi-positive">₹825</td>
                                     <td class="roi-positive">13.2%</td>
                                 </tr>
                                 <tr>
                                     <td>Commercial Property</td>
-                                    <td>$100,000</td>
-                                    <td class="roi-positive">$420</td>
+                                    <td>₹100,000</td>
+                                    <td class="roi-positive">₹420</td>
                                     <td class="roi-positive">5.0%</td>
                                 </tr>
                                 <tr>
                                     <td>Mixed Use Building</td>
-                                    <td>$30,000</td>
-                                    <td class="roi-positive">$51</td>
+                                    <td>₹30,000</td>
+                                    <td class="roi-positive">₹51</td>
                                     <td class="roi-positive">2.0%</td>
                                 </tr>
                             </tbody>
