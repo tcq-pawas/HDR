@@ -112,6 +112,9 @@ class PublicPropertyListSerializer(serializers.ModelSerializer):
     url = serializers.SerializerMethodField()
     website_url = serializers.SerializerMethodField()
     investment_details = serializers.SerializerMethodField()
+    amenities = serializers.SlugRelatedField(many=True, read_only=True, slug_field='name')
+    amenity_details = serializers.SerializerMethodField()
+    suitable_for_display = serializers.SerializerMethodField()
 
     class Meta:
         model = Property
@@ -164,6 +167,15 @@ class PublicPropertyListSerializer(serializers.ModelSerializer):
                 }
         return None
 
+    def get_amenity_details(self, obj):
+        return [
+            {'name': a.name, 'label': a.get_name_display(), 'icon': a.icon}
+            for a in obj.amenities.all()
+        ]
+
+    def get_suitable_for_display(self, obj):
+        return obj.get_suitable_for_display()
+
 
 class PublicPropertyDetailSerializer(PublicPropertyListSerializer):
     """Detail payload = list payload + similar properties."""
@@ -177,7 +189,7 @@ class PublicPropertyDetailSerializer(PublicPropertyListSerializer):
                 is_admin_list=False, category=obj.category,
             )
             .exclude(pk=obj.pk)
-            .prefetch_related('images', 'videos')[:6]
+            .prefetch_related('images', 'videos', 'amenities')[:6]
         )
         return PublicPropertyListSerializer(
             similar, many=True, context=self.context

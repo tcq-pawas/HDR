@@ -81,7 +81,7 @@ class PublicPropertyViewSet(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         qs = public_property_queryset().select_related(
             'seller', 'assigned_agent'
-        ).prefetch_related('images', 'videos')
+        ).prefetch_related('images', 'videos', 'amenities')
 
         params = self.request.query_params
 

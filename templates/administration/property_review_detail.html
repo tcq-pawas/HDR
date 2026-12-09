@@ -365,6 +365,143 @@
                     </div>
                 </div>
 
+                <!-- Land & Plot Details -->
+                {% if property.land_shape or property.land_level or property.soil_type or property.ownership_type or property.possession_status or property.road_width or property.road_sides or property.water_source or property.fertility_status or property.suitable_for or property.legal_status or property.amenities.all or property.other_amenities %}
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-0 py-3">
+                        <h5 class="mb-0">Land &amp; Amenities</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% if property.total_area %}
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Total Area</label>
+                                <p class="mb-0 fw-semibold">{{ property.total_area|intcomma }} {{ property.get_area_unit_display|default:"" }}</p>
+                            </div>
+                            {% endif %}
+                            {% if property.land_shape %}
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Land Shape</label>
+                                <p class="mb-0 fw-semibold">{{ property.get_land_shape_display }}</p>
+                            </div>
+                            {% endif %}
+                            {% if property.land_level %}
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Land Level</label>
+                                <p class="mb-0 fw-semibold">{{ property.get_land_level_display }}</p>
+                            </div>
+                            {% endif %}
+                            {% if property.soil_type %}
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Soil Type</label>
+                                <p class="mb-0 fw-semibold">{{ property.get_soil_type_display|default:property.soil_type }}</p>
+                            </div>
+                            {% endif %}
+                            {% if property.fertility_status %}
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Fertility Status</label>
+                                <p class="mb-0 fw-semibold">{{ property.get_fertility_status_display }}</p>
+                            </div>
+                            {% endif %}
+                            {% if property.ownership_type %}
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Ownership Type</label>
+                                <p class="mb-0 fw-semibold">{{ property.get_ownership_type_display }}</p>
+                            </div>
+                            {% endif %}
+                            {% if property.legal_status %}
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Legal Status</label>
+                                <p class="mb-0 fw-semibold">{{ property.get_legal_status_display }}</p>
+                            </div>
+                            {% endif %}
+                            {% if property.possession_status %}
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Possession Status</label>
+                                <p class="mb-0 fw-semibold">{{ property.get_possession_status_display }}</p>
+                            </div>
+                            {% endif %}
+                            {% if property.road_width %}
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Road Width</label>
+                                <p class="mb-0 fw-semibold">{{ property.road_width|floatformat:0 }} ft</p>
+                            </div>
+                            {% endif %}
+                            {% if property.road_sides %}
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Road Sides</label>
+                                <p class="mb-0 fw-semibold">{{ property.road_sides }}</p>
+                            </div>
+                            {% endif %}
+                            {% if property.road_access %}
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Road Access</label>
+                                <p class="mb-0 fw-semibold">{{ property.road_access }}</p>
+                            </div>
+                            {% endif %}
+                            {% if property.road_connectivity %}
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Road Connectivity</label>
+                                <p class="mb-0 fw-semibold">{{ property.road_connectivity }}</p>
+                            </div>
+                            {% endif %}
+                            {% if property.water_source %}
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Water Source</label>
+                                <p class="mb-0 fw-semibold">{{ property.water_source }}</p>
+                            </div>
+                            {% endif %}
+                            {% if property.suitable_for %}
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Suitable For</label>
+                                <p class="mb-0 fw-semibold">{{ property.get_suitable_for_display }}</p>
+                            </div>
+                            {% endif %}
+                            {% if property.plot_number or property.khasra_number or property.khata_number or property.registry_number %}
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Property IDs</label>
+                                <p class="mb-0 fw-semibold">
+                                    {% if property.plot_number %}Plot: {{ property.plot_number }}{% endif %}{% if property.plot_number and property.khasra_number %}, {% endif %}{% if property.khasra_number %}Khasra: {{ property.khasra_number }}{% endif %}{% if property.khata_number %}{% if property.plot_number or property.khasra_number %}, {% endif %}Khata: {{ property.khata_number }}{% endif %}{% if property.registry_number %}{% if property.plot_number or property.khasra_number or property.khata_number %}, {% endif %}Registry: {{ property.registry_number }}{% endif %}
+                                </p>
+                            </div>
+                            {% endif %}
+                            {% if property.electricity_availability or property.water_availability or property.boundary_available or property.fencing_available or property.irrigation_facility %}
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Facilities</label>
+                                <p class="mb-0 fw-semibold">
+                                    {% if property.electricity_availability %}Electricity{% endif %}{% if property.electricity_availability and property.water_availability %}, {% endif %}{% if property.water_availability %}Water{% endif %}{% if property.boundary_available %}{% if property.electricity_availability or property.water_availability %}, {% endif %}Boundary{% endif %}{% if property.fencing_available %}{% if property.electricity_availability or property.water_availability or property.boundary_available %}, {% endif %}Fencing{% endif %}{% if property.irrigation_facility %}{% if property.electricity_availability or property.water_availability or property.boundary_available or property.fencing_available %}, {% endif %}Irrigation{% endif %}
+                                </p>
+                            </div>
+                            {% endif %}
+                            {% if property.amenities.all %}
+                            <div class="col-12 mb-3">
+                                <label class="text-muted small">Amenities</label>
+                                <div class="d-flex flex-wrap gap-2 mt-1">
+                                    {% for amenity in property.amenities.all %}
+                                    <span class="badge bg-light text-dark border">
+                                        <i class="bi {{ amenity.icon }} me-1"></i>{{ amenity.get_name_display }}
+                                    </span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if property.other_amenities %}
+                            <div class="col-12 mb-3">
+                                <label class="text-muted small">Other Amenities</label>
+                                <p class="mb-0 fw-semibold">{{ property.other_amenities }}</p>
+                            </div>
+                            {% endif %}
+                            {% if property.nearby_facilities %}
+                            <div class="col-12 mb-3">
+                                <label class="text-muted small">Nearby Facilities</label>
+                                <p class="mb-0 fw-semibold">{{ property.nearby_facilities }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
                 <!-- Media Gallery -->
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white border-0 py-3">

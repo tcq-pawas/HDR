@@ -29,7 +29,8 @@
     <div class="premium-filter">
         <div class="filter-grid">
             <div class="filter-item">
-                <select name="status" class="premium-select" onchange="document.getElementById('visitFilterForm').submit()">
+                <label for="visitStatusFilter" class="premium-filter-label">STATUS</label>
+                <select id="visitStatusFilter" name="status" class="premium-select" onchange="document.getElementById('visitFilterForm').submit()">
                     <option value="">All Status</option>
                     <option value="scheduled" {% if status_filter == 'scheduled' %}selected{% endif %}>Scheduled</option>
                     <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmed</option>
@@ -40,15 +41,17 @@
                 </select>
             </div>
             <div class="filter-item">
+                <label for="visitDateFrom" class="premium-filter-label">FROM DATE</label>
                 <div class="filter-input-wrapper">
                     <i class="bi bi-calendar3"></i>
-                    <input type="date" name="date_from" value="{{ date_from|date:'Y-m-d' }}" class="premium-input" placeholder="From Date" onchange="document.getElementById('visitFilterForm').submit()">
+                    <input type="date" id="visitDateFrom" name="date_from" value="{{ date_from|date:'Y-m-d' }}" class="premium-input" placeholder="From Date" onchange="document.getElementById('visitFilterForm').submit()">
                 </div>
             </div>
             <div class="filter-item">
+                <label for="visitDateTo" class="premium-filter-label">TO DATE</label>
                 <div class="filter-input-wrapper">
                     <i class="bi bi-calendar3"></i>
-                    <input type="date" name="date_to" value="{{ date_to|date:'Y-m-d' }}" class="premium-input" placeholder="To Date" onchange="document.getElementById('visitFilterForm').submit()">
+                    <input type="date" id="visitDateTo" name="date_to" value="{{ date_to|date:'Y-m-d' }}" class="premium-input" placeholder="To Date" onchange="document.getElementById('visitFilterForm').submit()">
                 </div>
             </div>
         </div>

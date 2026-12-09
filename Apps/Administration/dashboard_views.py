@@ -766,7 +766,7 @@ class PropertyReviewDetailPageView(AdminDashboardMixin, TemplateView):
         property_obj = get_object_or_404(
             Property.objects.select_related(
                 'seller', 'assigned_agent', 'created_by', 'last_updated_by'
-            ),
+            ).prefetch_related('amenities'),
             id=property_id
         )
         

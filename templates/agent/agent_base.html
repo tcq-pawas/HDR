@@ -517,6 +517,14 @@
             transition: left 0.3s ease, width 0.3s ease, margin-left 0.3s ease !important;
         }
 
+        .filter-item .premium-filter-label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #6b7a7a;
+        }
+
         /* Desktop Mini-Sidebar (Collapsed State) */
         @media (min-width: 993px) {
             body.sidebar-collapsed .agent-sidebar {
@@ -965,7 +973,7 @@
             aria-labelledby="agentSidebarOffcanvasLabel">
 
             <div class="offcanvas-header pb-0">
-                <a class="sidebar-brand-box w-100" href="{% url 'agent:dashboard' %}"
+                <a class="sidebar-brand-box w-100" href="{% url 'public:home' %}"
                     onclick="closeOffcanvasAndNavigate(event, this.href)">
                     <img src="{% static 'img/logo.png' %}" alt="HHectare Logo" title="HHectare">
                 </a>
@@ -1218,7 +1226,7 @@
         <aside class="agent-sidebar d-none d-lg-flex" id="agentSidebar">
             <div class="sidebar-content">
                 <!-- HHectare Logo in dedicated bordered container -->
-                <a class="sidebar-brand-box" href="{% url 'agent:dashboard' %}">
+                <a class="sidebar-brand-box" href="{% url 'public:home' %}">
                     <img class="sidebar-logo-full" src="{% static 'img/logo.png' %}" alt="HHectare Logo" title="HHectare">
                     <img class="sidebar-logo-icon" src="{% static 'img/logo-icon.png' %}" alt="HHectare" title="HHectare">
                 </a>
@@ -1443,7 +1451,7 @@
                 {% block header_title %}{% endblock %}
 
                 {% if messages %}
-                    <div class="mb-4" style="position: relative; z-index: 1000;">
+                    <div class="mb-4" style="position: relative; z-index: 100;">
                         
                         {% for message in messages %}
                         

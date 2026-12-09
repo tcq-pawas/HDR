@@ -1,3 +1,5 @@
+import re
+
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -5,7 +7,10 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.authtoken.models import Token
 from django.contrib.auth import authenticate
+from django.contrib.auth.models import User
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.utils import timezone
 
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
@@ -13,9 +18,10 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from rest_framework_simplejwt.exceptions import AuthenticationFailed
 from drf_spectacular.utils import extend_schema
 
-from .backends import AUTH_BACKEND_PATH, get_user_by_login_identifier
+from .backends import AUTH_BACKEND_PATH, get_user_by_login_identifier, phone_number_exists
 from .auth_utils import get_user_role
 from .models import ActivityLog, SystemSettings
+from .serializers import ExistenceCheckInputSerializer
 
 
 class IdentifierTokenObtainPairSerializer(TokenObtainPairSerializer):
@@ -94,6 +100,60 @@ class JWTRefreshView(TokenRefreshView):
     @extend_schema(tags=['Cred'])
     def post(self, request, *args, **kwargs):
         return super().post(request, *args, **kwargs)
+
+
+class CredCheckExistenceView(APIView):
+    """
+    POST /api/cred/check-existence/
+    Check whether an email or mobile number is already registered.
+
+    Body (JSON):
+        {"input": "test@example.com"}   -> email check
+        {"input": "9876543210"}         -> mobile number check
+
+    Response:
+        {"message": "Email already exists", "exists": true}
+        {"message": "Email is available",  "exists": false}
+    """
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    @extend_schema(request=ExistenceCheckInputSerializer, tags=['Cred'])
+    def post(self, request, *args, **kwargs):
+        data = request.data if request.data else request.query_params
+        serializer = ExistenceCheckInputSerializer(data=data)
+        if not serializer.is_valid():
+            return Response(
+                {'message': 'Email or mobile number is required', 'exists': False},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        value = serializer.validated_data['input'].strip()
+
+        if '@' in value:
+            try:
+                validate_email(value)
+            except ValidationError:
+                return Response(
+                    {'message': 'Please provide a valid email or mobile number', 'exists': False},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            exists = User.objects.filter(email__iexact=value).exists()
+            label = 'Email'
+        else:
+            digits = re.sub(r'\D', '', value)
+            if not (10 <= len(digits) <= 15):
+                return Response(
+                    {'message': 'Please provide a valid email or mobile number', 'exists': False},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            exists = phone_number_exists(value)
+            label = 'Mobile number'
+
+        return Response({
+            'message': f'{label} already exists' if exists else f'{label} is available',
+            'exists': exists,
+        })
 
 
 class APIAuthLoginView(APIView):
