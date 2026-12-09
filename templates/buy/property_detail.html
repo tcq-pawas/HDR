@@ -1130,6 +1130,47 @@
         background: #0a502d;
     }
 
+    /* thumb row */
+    .thumb-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 12px;
+        border-radius: 0 0 18px 18px;
+    }
+        
+    .thumb-row .thumbnail-gallery {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+        
+    .thumb-row .thumbnail-gallery::-webkit-scrollbar { display: none; }
+    .thumb-row .thumbnail-gallery .thumbnail { flex-shrink: 0; }
+
+    .thumb-arrow {
+        flex: 0 0 36px;
+        height: 34px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        background: #fff;
+        cursor: pointer;
+        font-size: 15px;
+    }
+
+    .thumb-arrow:disabled { opacity: .3; cursor: default; }
+
+    #thumbPrev{
+        margin-right:3px;
+    }
+
+    #thumbNext{
+        margin-left:3px;
+    }
+
     /* Responsive */
     @media (max-width: 1200px) {
         .property-detail-container {
@@ -1139,8 +1180,12 @@
 
     @media (max-width: 1024px) {
         .main-content {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
         }
+
+        /* .main-content {
+            grid-template-columns: 1fr;
+        } */
 
         .features-strip {
             gap: 12px;
@@ -1482,6 +1527,11 @@
             font-size: 0.9rem;
             padding: 12px 14px;
         }
+
+        .thumb-row {
+           gap: 0;
+           padding: 0 3px;
+        }
     }
 
     /* Touch-friendly tap targets */
@@ -1592,34 +1642,40 @@
 
                     <!-- Thumbnail Gallery -->
                     {% if property.images.all or videos %}
-                    <div class="thumbnail-gallery">
-                        {% if property.featured_image %}
-                        <img src="{{ property.featured_image.url }}" alt="Cover Thumbnail"
-                            class="thumbnail active"
-                            data-index="0" onclick="changeImage(this.src, 0)">
-                        {% endif %}
+                    <div class="thumb-row">
+                        <button type="button" class="thumb-arrow" id="thumbPrev" onclick="stepThumb(-1)" aria-label="Previous image">&lt;</button>
+
+                        <div class="thumbnail-gallery">
+                            {% if property.featured_image %}
+                            <img src="{{ property.featured_image.url }}" alt="Cover Thumbnail" class="thumbnail active"  data-index="0" onclick="changeImage(this.src, 0)">
+                            {% endif %}
                         
-                        {% for image in property.images.all %}
-                        <img src="{{ image.image.url }}" alt="Thumbnail"
+                            {% for image in property.images.all %}
+                            <img src="{{ image.image.url }}" alt="Thumbnail"
                             class="thumbnail {% if not property.featured_image and forloop.first %}active{% endif %}"
                             data-index="{% if property.featured_image %}{{ forloop.counter }}{% else %}{{ forloop.counter0 }}{% endif %}" 
                             onclick="changeImage(this.src, {% if property.featured_image %}{{ forloop.counter }}{% else %}{{ forloop.counter0 }}{% endif %})">
-                        {% endfor %}
+                            {% endfor %}
                         
-                        {% if property.images.count > 5 %}
-                        <div class="thumbnail thumbnail-more"
+                            {% if property.images.count > 5 %}
+                            <div class="thumbnail thumbnail-more"
                             style="background-image: url('{{ property.images.5.image.url }}');">
                             +{{ property.images.count|add:"-5" }}
-                        </div>
-                        {% endif %}
+                            </div>
+                            {% endif %}
 
-                        {% for vid in videos %}
-                        <div class="thumbnail video-thumbnail" data-video-url="{{ vid.video.url }}"
+                            {% for vid in videos %}
+                            <div class="thumbnail video-thumbnail" data-video-url="{{ vid.video.url }}"
                             onclick="changeVideo(this)" title="Property video">
-                            <span class="video-thumb-icon"><i class="bi bi-play-circle-fill"></i></span>
+                               <span class="video-thumb-icon"><i class="bi bi-play-circle-fill"></i></span>
                         </div>
                         {% endfor %}
+
                     </div>
+                    
+                    <button type="button" class="thumb-arrow" id="thumbNext" onclick="stepThumb(1)" aria-label="Next image">&gt;</button>
+                    </div>
+
                     {% endif %}
                 </div>
 
@@ -2242,6 +2298,59 @@
     function getThumbnails() {
         return document.querySelectorAll('img.thumbnail');
     }
+
+(function () {
+    var gallery = document.querySelector('.thumbnail-gallery');
+    if (!gallery) return;
+    var prevBtn = document.getElementById('thumbPrev');
+    var nextBtn = document.getElementById('thumbNext');
+
+    function getThumbs() {
+        return Array.prototype.slice.call(gallery.querySelectorAll('img.thumbnail'));
+    }
+
+    // active photo index; if a video is active, count it as "after the last photo"
+    function activeIndex() {
+        var thumbs = getThumbs();
+        for (var i = 0; i < thumbs.length; i++) {
+            if (thumbs[i].classList.contains('active')) return i;
+        }
+        return thumbs.length;
+    }
+
+    function updateButtons() {
+        var total = getThumbs().length;
+        var i = activeIndex();
+        if (prevBtn) prevBtn.disabled = i <= 0;
+        if (nextBtn) nextBtn.disabled = i >= total - 1;
+    }
+
+    function scrollToThumb(t) {
+        var gr = gallery.getBoundingClientRect();
+        var tr = t.getBoundingClientRect();
+        gallery.scrollBy({
+            left: tr.left - gr.left - (gallery.clientWidth - tr.width) / 2,
+            behavior: 'smooth'
+        });
+    }
+
+    window.stepThumb = function (dir) {
+        var thumbs = getThumbs();
+        var n = activeIndex() + dir;
+        if (n < 0 || n >= thumbs.length) return;
+        thumbs[n].click();   // runs your existing changeImage(...)
+    };
+
+    // runs whenever changeImage()/changeVideo() changes the active thumbnail
+    new MutationObserver(function () {
+        updateButtons();
+        var thumbs = getThumbs();
+        var i = activeIndex();
+        if (i < thumbs.length) scrollToThumb(thumbs[i]);
+    }).observe(gallery, { attributes: true, attributeFilter: ['class'], subtree: true });
+
+    updateButtons();
+})();
 
     function hideMainVideo() {
         const mainVideo = document.getElementById('mainVideo');
