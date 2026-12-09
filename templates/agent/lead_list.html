@@ -91,13 +91,15 @@
     <div class="premium-filter">
         <div class="filter-grid">
             <div class="filter-item">
+                <label for="leadSearch" class="premium-filter-label">SEARCH</label>
                 <div class="filter-input-wrapper">
                     <i class="bi bi-search"></i>
-                    <input type="text" name="search" class="premium-input" placeholder="Search by customer name, phone or property..." value="{{ request.GET.search }}">
+                    <input type="text" id="leadSearch" name="search" class="premium-input" placeholder="Search by customer name, phone or property..." value="{{ request.GET.search }}">
                 </div>
             </div>
             <div class="filter-item">
-                <select name="status" class="premium-select" onchange="document.getElementById('leadFilterForm').submit()">
+                <label for="leadStatusFilter" class="premium-filter-label">STATUS</label>
+                <select id="leadStatusFilter" name="status" class="premium-select" onchange="document.getElementById('leadFilterForm').submit()">
                     <option value="">All Status</option>
                     <option value="new"         {% if status_filter == 'new' %}selected{% endif %}>New</option>
                     <option value="contacted"   {% if status_filter == 'contacted' %}selected{% endif %}>Contacted</option>
@@ -109,7 +111,8 @@
                 </select>
             </div>
             <div class="filter-item">
-                <select name="source" class="premium-select" onchange="document.getElementById('leadFilterForm').submit()">
+                <label for="leadSourceFilter" class="premium-filter-label">SOURCE</label>
+                <select id="leadSourceFilter" name="source" class="premium-select" onchange="document.getElementById('leadFilterForm').submit()">
                     <option value="">All Sources</option>
                     <option value="website"     {% if source_filter == 'website' %}selected{% endif %}>Website</option>
                     <option value="referral"    {% if source_filter == 'referral' %}selected{% endif %}>Referral</option>
@@ -120,15 +123,17 @@
                 </select>
             </div>
             <div class="filter-item">
+                <label for="leadDateFrom" class="premium-filter-label">FROM DATE</label>
                 <div class="filter-input-wrapper">
                     <i class="bi bi-calendar3"></i>
-                    <input type="date" name="date_from" class="premium-input" value="{{ date_from|date:'Y-m-d' }}" placeholder="From Date">
+                    <input type="date" id="leadDateFrom" name="date_from" class="premium-input" value="{{ date_from|date:'Y-m-d' }}" placeholder="From Date">
                 </div>
             </div>
             <div class="filter-item">
+                <label for="leadDateTo" class="premium-filter-label">TO DATE</label>
                 <div class="filter-input-wrapper">
                     <i class="bi bi-calendar3"></i>
-                    <input type="date" name="date_to" class="premium-input" value="{{ date_to|date:'Y-m-d' }}" placeholder="To Date">
+                    <input type="date" id="leadDateTo" name="date_to" class="premium-input" value="{{ date_to|date:'Y-m-d' }}" placeholder="To Date">
                 </div>
             </div>
             <div class="filter-item">
