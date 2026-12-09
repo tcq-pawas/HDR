@@ -123,11 +123,21 @@
                 <div class="modal-body p-4">
                     <div class="mb-3">
                         <label class="form-label fw-semibold text-dark">From Date</label>
-                        <input type="date" id="modalDateFrom" class="form-control" value="{{ date_from|default:'' }}">
+                        <select id="modalDateFrom" class="form-select">
+                            <option value="">Select From Date</option>
+                            {% for available_date in available_dates %}
+                            <option value="{{ available_date|date:'Y-m-d' }}" {% if date_from == available_date|date:'Y-m-d' %}selected{% endif %}>{{ available_date|date:'M d, Y' }}</option>
+                            {% endfor %}
+                        </select>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold text-dark">To Date</label>
-                        <input type="date" id="modalDateTo" class="form-control" value="{{ date_to|default:'' }}">
+                        <select id="modalDateTo" class="form-select">
+                            <option value="">Select To Date</option>
+                            {% for available_date in available_dates %}
+                            <option value="{{ available_date|date:'Y-m-d' }}" {% if date_to == available_date|date:'Y-m-d' %}selected{% endif %}>{{ available_date|date:'M d, Y' }}</option>
+                            {% endfor %}
+                        </select>
                     </div>
                 </div>
                 <div class="modal-footer border-0 bg-light p-3 d-flex justify-content-end gap-2">
@@ -157,12 +167,12 @@
             <tbody>
                 {% for communication in communications %}
                 <tr class="comm-row" data-comm-id="{{ communication.id }}"
-                    data-customer-name="{{ communication.recipient_name|default:communication.recipient }}"
+                    data-customer-name="{{ communication.display_customer_name|default:'N/A' }}"
                     data-customer-email="{{ communication.recipient }}"
                     data-customer-url="{% if communication.lead_id %}{% url 'agent:lead_detail' communication.lead_id %}{% endif %}"
-                    data-property-title="{{ communication.property.title|default:'' }}"
+                    data-property-title="{{ communication.display_property|default:'' }}"
                     data-property-category="{{ communication.property.category|default:'' }}"
-                    data-property-location="{{ communication.property.location|default:'' }}"
+                    data-property-location="{{ communication.display_location|default:'' }}"
                     data-property-image="{% if communication.property.featured_image %}{{ communication.property.featured_image.url }}{% endif %}"
                     data-subject="{{ communication.subject|default:'N/A' }}"
                     data-sent-on="{{ communication.sent_at|date:'d M Y, h:i A' }}"
@@ -174,15 +184,15 @@
                     data-attachment-url="{% if communication.attachment %}{{ communication.attachment.url }}{% endif %}">
                     <td>
                         <div class="comm-customer-cell">
-                            <div class="comm-avatar">{{ communication.recipient_name|default:communication.recipient|slice:":1"|upper }}</div>
-                            <span>{{ communication.recipient_name|default:communication.recipient }}</span>
+                            <div class="comm-avatar">{{ communication.display_customer_name|default:'N/A'|slice:":1"|upper }}</div>
+                            <span>{{ communication.display_customer_name|default:'N/A' }}</span>
                         </div>
                     </td>
                     <td>{{ communication.recipient }}</td>
                     <td>
                         <div class="comm-property-cell">
-                            <strong>{{ communication.property.title|default:"N/A" }}</strong>
-                            <span>{{ communication.property.category|default:"" }}</span>
+                            <strong>{{ communication.display_property|default:"N/A" }}</strong>
+                            <span>{{ communication.display_location|default:"N/A" }}</span>
                         </div>
                     </td>
                     <td>{{ communication.subject|truncatewords:5|default:"N/A" }}</td>
@@ -195,9 +205,6 @@
                             </button>
                             <a class="comm-action-btn" href="mailto:{{ communication.recipient }}?subject=Re: {{ communication.subject|urlencode }}" title="Reply" aria-label="Reply">
                                 <i class="bi bi-reply" aria-hidden="true"></i>
-                            </a>
-                            <a class="comm-action-btn" href="{% url 'agent:communication_send' %}" title="Compose New" aria-label="Compose new email">
-                                <i class="bi bi-send" aria-hidden="true"></i>
                             </a>
                         </div>
                     </td>

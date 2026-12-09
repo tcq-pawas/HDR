@@ -40,16 +40,20 @@
                 </select>
             </div>
             <div class="filter-item">
-                <div class="filter-input-wrapper">
-                    <i class="bi bi-calendar3"></i>
-                    <input type="date" name="date_from" value="{{ date_from|date:'Y-m-d' }}" class="premium-input" placeholder="From Date" onchange="document.getElementById('visitFilterForm').submit()">
-                </div>
+                <select name="date_from" class="premium-select" onchange="document.getElementById('visitFilterForm').submit()">
+                    <option value="">From Date</option>
+                    {% for available_date in available_dates %}
+                    <option value="{{ available_date|date:'Y-m-d' }}" {% if date_from == available_date %}selected{% endif %}>{{ available_date|date:'M d, Y' }}</option>
+                    {% endfor %}
+                </select>
             </div>
             <div class="filter-item">
-                <div class="filter-input-wrapper">
-                    <i class="bi bi-calendar3"></i>
-                    <input type="date" name="date_to" value="{{ date_to|date:'Y-m-d' }}" class="premium-input" placeholder="To Date" onchange="document.getElementById('visitFilterForm').submit()">
-                </div>
+                <select name="date_to" class="premium-select" onchange="document.getElementById('visitFilterForm').submit()">
+                    <option value="">To Date</option>
+                    {% for available_date in available_dates %}
+                    <option value="{{ available_date|date:'Y-m-d' }}" {% if date_to == available_date %}selected{% endif %}>{{ available_date|date:'M d, Y' }}</option>
+                    {% endfor %}
+                </select>
             </div>
         </div>
     </div>

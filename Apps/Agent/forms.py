@@ -1332,9 +1332,10 @@ class CommunicationForm(forms.ModelForm):
     
     class Meta:
         model = Communication
-        fields = ['communication_type', 'recipient', 'subject', 'message']
+        fields = ['communication_type', 'recipient_name', 'recipient', 'subject', 'message']
         widgets = {
             'communication_type': forms.Select(attrs={'class': 'form-select'}),
+            'recipient_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Customer Name'}),
             'recipient': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Recipient Email Address'}),
             'subject': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Subject'}),
             'message': forms.Textarea(attrs={'class': 'form-control', 'rows': 5, 'placeholder': 'Message'}),

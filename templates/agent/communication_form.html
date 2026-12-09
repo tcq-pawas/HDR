@@ -329,6 +329,20 @@
                     {% endif %}
                 </div>
 
+                <!-- Full Width: Customer Name -->
+                <div class="custom-form-group comm-grid-full">
+                    <label class="custom-form-label" for="{{ form.recipient_name.id_for_label }}">
+                        Customer Name
+                    </label>
+                    <div class="custom-input-wrap">
+                        <i class="bi bi-person custom-input-icon"></i>
+                        {{ form.recipient_name }}
+                    </div>
+                    {% if form.recipient_name.errors %}
+                        <div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ form.recipient_name.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
                 <!-- Full Width: Subject -->
                 <div class="custom-form-group comm-grid-full">
                     <label class="custom-form-label" for="{{ form.subject.id_for_label }}">
@@ -359,7 +373,7 @@
 
             <!-- Action Buttons -->
             <div class="actions-row">
-                <button type="submit" class="btn-send-msg">
+                <button type="submit" class="btn-send-msg" id="communicationSubmitBtn">
                     <i class="bi bi-send-fill"></i> Send Message
                 </button>
                 <a href="{% url 'agent:communication_list' %}" class="btn-cancel">
@@ -377,5 +391,16 @@
         </div>
     </div>
 </div>
+<script>
+const communicationForm = document.querySelector('.comm-card form');
+const communicationSubmitBtn = document.getElementById('communicationSubmitBtn');
+if (communicationForm && communicationSubmitBtn) {
+    communicationForm.addEventListener('submit', function () {
+        if (communicationSubmitBtn.disabled) return;
+        communicationSubmitBtn.disabled = true;
+        communicationSubmitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Sending...';
+    });
+}
+</script>
 {% endblock %}
 

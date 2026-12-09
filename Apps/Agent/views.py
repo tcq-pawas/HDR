@@ -1043,6 +1043,12 @@ def site_visit_list(request):
     if date_to:
         visits = visits.filter(scheduled_date__date__lte=date_to)
     
+    available_dates = list(
+        SiteVisit.objects.filter(agent=request.user)
+        .exclude(scheduled_date__isnull=True)
+        .dates('scheduled_date', 'day', order='DESC')
+    )
+
     # Pagination
     paginator = Paginator(visits, 20)
     page_number = request.GET.get('page', 1)
@@ -1054,6 +1060,7 @@ def site_visit_list(request):
         'status_filter': status_filter,
         'date_from': date_from,
         'date_to': date_to,
+        'available_dates': available_dates,
     }
     
     return render(request, 'agent/site_visit_list.html', context)
@@ -1722,6 +1729,12 @@ def communication_list(request):
     if date_to:
         communications = communications.filter(sent_at__date__lte=date_to)
         
+    available_dates = list(
+        Communication.objects.filter(agent=request.user)
+        .exclude(sent_at__isnull=True)
+        .dates('sent_at', 'day', order='DESC')
+    )
+
     date_range_display = "Select Date Range"
     if date_from and date_to:
         date_range_display = f"{date_from} to {date_to}"
@@ -1738,6 +1751,42 @@ def communication_list(request):
     paginator = Paginator(communications, 20)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
+
+    for communication in page_obj.object_list:
+        matched_lead = communication.lead
+        matched_booking = communication.booking
+
+        if not matched_lead and communication.recipient:
+            matched_lead = Lead.objects.filter(
+                agent=request.user,
+                email__iexact=communication.recipient,
+            ).select_related('property').order_by('-created_at').first()
+        if not matched_booking and communication.recipient:
+            matched_booking = Booking.objects.filter(
+                agent=request.user,
+                customer_email__iexact=communication.recipient,
+            ).select_related('property').order_by('-created_at').first()
+
+        communication.display_customer_name = (
+            getattr(communication, 'recipient_name', '')
+            or getattr(matched_lead, 'name', '')
+            or getattr(matched_booking, 'customer_name', '')
+            or 'N/A'
+        )
+
+        matched_property = getattr(matched_booking, 'property', None) or getattr(matched_lead, 'property', None)
+        communication.display_property = getattr(matched_property, 'title', '') if matched_property else ''
+        communication.display_location = ''
+        if matched_property:
+            communication.display_location = (
+                getattr(matched_property, 'location', '')
+                or getattr(matched_property, 'full_address', '')
+                or getattr(matched_property, 'locality', '')
+                or getattr(matched_property, 'district', '')
+                or getattr(matched_property, 'city', '')
+                or getattr(matched_property, 'state', '')
+                or 'N/A'
+            )
     
     context = {
         'page_obj': page_obj,
@@ -1749,6 +1798,7 @@ def communication_list(request):
         'date_range': date_range_display,
         'date_from': date_from,
         'date_to': date_to,
+        'available_dates': available_dates,
         'search_query': q,
     }
     
@@ -1770,6 +1820,37 @@ def communication_send(request):
         if form.is_valid():
             communication = form.save(commit=False)
             communication.agent = request.user
+
+            if not communication.recipient_name:
+                communication.recipient_name = ''
+
+            matching_lead = Lead.objects.filter(
+                agent=request.user,
+                email__iexact=communication.recipient,
+            ).select_related('property').order_by('-created_at').first()
+            if matching_lead:
+                communication.lead = matching_lead
+                communication.recipient_name = communication.recipient_name or matching_lead.name
+
+            matching_booking = Booking.objects.filter(
+                agent=request.user,
+                customer_email__iexact=communication.recipient,
+            ).select_related('property').order_by('-created_at').first()
+            if matching_booking:
+                communication.booking = matching_booking
+                communication.recipient_name = communication.recipient_name or matching_booking.customer_name
+
+            duplicate_window = timezone.now() - timedelta(seconds=30)
+            duplicate = Communication.objects.filter(
+                agent=request.user,
+                recipient=communication.recipient,
+                subject=communication.subject,
+                message=communication.message,
+                sent_at__gte=duplicate_window,
+            ).exists()
+            if duplicate:
+                messages.warning(request, "This email was already sent. Duplicate submission was blocked.")
+                return redirect('agent:communication_list')
             
             # Send Email
             try:
