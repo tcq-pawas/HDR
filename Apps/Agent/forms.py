@@ -638,6 +638,12 @@ class PlotsSmallLandForm(forms.ModelForm):
         widget=forms.Select(attrs={'class': 'form-select', 'id': 'concession_available'}),
         label='Discount / Concession Available',
     )
+    suitable_for = forms.MultipleChoiceField(
+        choices=Property.SUITABLE_FOR_CHOICES,
+        required=False,
+        widget=forms.CheckboxSelectMultiple(),
+        label='Suitable For',
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -658,6 +664,23 @@ class PlotsSmallLandForm(forms.ModelForm):
         self.fields['description'].required = True
         self.fields['discount_type'].required = False
         self.fields['discount_value'].required = False
+
+        # All land-specific / amenity fields are optional
+        for optional_field in (
+            'land_shape', 'land_level', 'road_width', 'road_sides',
+            'soil_type', 'fertility_status', 'road_access', 'road_connectivity',
+            'water_source', 'ownership_type', 'legal_status', 'possession_status',
+            'plot_number', 'khasra_number', 'khata_number', 'registry_number',
+            'corner_plot', 'land_category', 'electricity_availability',
+            'water_availability', 'boundary_available', 'fencing_available',
+            'irrigation_facility', 'nearby_facilities', 'other_amenities',
+            'amenities', 'suitable_for',
+        ):
+            if optional_field in self.fields:
+                self.fields[optional_field].required = False
+
+        if self.instance and self.instance.pk:
+            self.fields['suitable_for'].initial = self.instance.suitable_for or []
 
         if not (self.instance and self.instance.pk and self.instance.featured_image):
             self.fields['featured_image'].required = True
@@ -720,6 +743,16 @@ class PlotsSmallLandForm(forms.ModelForm):
             'concession_available', 'discount_type', 'discount_value',
             'facing_direction',
             'plot_length', 'plot_breadth', 'plot_dimension_unit',
+            # Land details
+            'land_shape', 'land_level', 'road_width', 'road_sides',
+            'soil_type', 'fertility_status', 'suitable_for',
+            'road_access', 'road_connectivity', 'water_source',
+            'ownership_type', 'legal_status', 'possession_status',
+            'plot_number', 'khasra_number', 'khata_number', 'registry_number',
+            'corner_plot', 'land_category',
+            'electricity_availability', 'water_availability',
+            'boundary_available', 'fencing_available', 'irrigation_facility',
+            'nearby_facilities', 'other_amenities', 'amenities',
             'description',
             'featured_image',
         ]
@@ -736,6 +769,33 @@ class PlotsSmallLandForm(forms.ModelForm):
             'plot_length': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Plot Length', 'step': '0.01', 'min': '0.01'}),
             'plot_breadth': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Plot Breadth', 'step': '0.01', 'min': '0.01'}),
             'plot_dimension_unit': forms.Select(attrs={'class': 'form-select'}),
+            'land_shape': forms.Select(attrs={'class': 'form-select'}),
+            'land_level': forms.Select(attrs={'class': 'form-select'}),
+            'road_width': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Road Width (ft)', 'step': '0.01', 'min': '0'}),
+            'road_sides': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Number of Road Sides', 'min': '0', 'max': '4'}),
+            'soil_type': forms.Select(attrs={'class': 'form-select'}),
+            'fertility_status': forms.Select(attrs={'class': 'form-select'}),
+            'suitable_for': forms.CheckboxSelectMultiple(),
+            'road_access': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Main Road, Interior Road'}),
+            'road_connectivity': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Connected to Highway / City Centre'}),
+            'water_source': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Borewell, Municipal Supply, Well'}),
+            'ownership_type': forms.Select(attrs={'class': 'form-select'}),
+            'legal_status': forms.Select(attrs={'class': 'form-select'}),
+            'possession_status': forms.Select(attrs={'class': 'form-select'}),
+            'plot_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Plot Number'}),
+            'khasra_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Khasra Number'}),
+            'khata_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Khata Number'}),
+            'registry_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Registry Number'}),
+            'corner_plot': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'land_category': forms.Select(attrs={'class': 'form-select'}),
+            'electricity_availability': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'water_availability': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'boundary_available': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'fencing_available': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'irrigation_facility': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'nearby_facilities': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'Nearby facilities and distances'}),
+            'other_amenities': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'Any other amenities not listed above'}),
+            'amenities': forms.CheckboxSelectMultiple(),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 5, 'placeholder': 'Property Description'}),
             'featured_image': forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
         }
@@ -801,8 +861,10 @@ class PlotsSmallLandForm(forms.ModelForm):
         if not instance.concession_available:
             instance.discount_type = None
             instance.discount_value = None
+        instance.suitable_for = self.cleaned_data.get('suitable_for') or []
         if commit:
             instance.save()
+            self.save_m2m()
         return instance
 
 

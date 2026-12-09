@@ -24,7 +24,7 @@ from django.http import JsonResponse, HttpResponse
 import os
 from Apps.PublicPage.sitemaps import PropertySitemap, StaticViewSitemap, AgentProfileSitemap
 from Apps.Organization.views import create_account as create_account_from_invitation
-from Apps.Administration.api_auth_views import JWTLoginView, JWTRefreshView
+from Apps.Administration.api_auth_views import JWTLoginView, JWTRefreshView, CredCheckExistenceView
 
 # Django Admin branding
 admin.site.site_header = "HHectare Administration"
@@ -86,6 +86,7 @@ urlpatterns = [
     # Credentials API — JWT access/refresh tokens (tagged "Cred" in Swagger)
     path('api/cred/token/', JWTLoginView.as_view(), name='cred-token'),
     path('api/cred/token/refresh/', JWTRefreshView.as_view(), name='cred-token-refresh'),
+    path('api/cred/check-existence/', CredCheckExistenceView.as_view(), name='cred-check-existence'),
     
     # Public-facing pages (view-only)
     path('', include(('Apps.PublicPage.urls', 'public'), namespace='public')),

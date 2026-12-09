@@ -1624,47 +1624,59 @@
                     <div class="feature-item">
                         <i class="bi bi-rulers feature-icon"></i>
                         <div class="feature-title">Area</div>
-                        <div class="feature-value">{% if property.total_area %}{{ property.total_area|floatformat:0 }} {{ property.get_area_unit_display|default:property.area_unit }}{% elif property.plot_area %}{{ property.plot_area|floatformat:0 }} Sq.Ft{% elif property.area_sqft %}{{ property.area_sqft }} Sq.Ft{% elif property.project_size_acre %}{{ property.project_size_acre }}{% else %}N/A{% endif %}</div>
+                        <div class="feature-value">{% if property.total_area %}{{ property.total_area|floatformat:0 }} {{ property.get_area_unit_display|default:property.area_unit }}{% elif property.plot_area %}{{ property.plot_area|floatformat:0 }} Sq.Ft{% elif property.area_sqft %}{{ property.area_sqft }} Sq.Ft{% elif property.project_size_acre %}{{ property.project_size_acre }}{% else %}-{% endif %}</div>
                     </div>
                     <div class="feature-item">
                         <i class="bi bi-house feature-icon"></i>
                         <div class="feature-title">Type</div>
-                        <div class="feature-value">{{ property.get_category_display|default:property.category|default:"N/A" }}</div>
+                        <div class="feature-value">{{ property.get_category_display|default:property.category|default:"-" }}</div>
                     </div>
+                    {% if property.road_width or property.road_access or property.road_connectivity %}
                     <div class="feature-item">
                         <i class="bi bi-signpost feature-icon"></i>
                         <div class="feature-title">Road</div>
-                        <div class="feature-value">{% if property.road_width %}{{ property.road_width|floatformat:0 }} ft{% elif property.road_access %}{{ property.road_access }}{% elif property.road_connectivity %}{{ property.road_connectivity }}{% else %}N/A{% endif %}</div>
+                        <div class="feature-value">{% if property.road_width %}{{ property.road_width|floatformat:0 }} ft{% elif property.road_access %}{{ property.road_access }}{% else %}{{ property.road_connectivity }}{% endif %}</div>
                     </div>
+                    {% endif %}
+                    {% if property.land_shape %}
                     <div class="feature-item">
                         <i class="bi bi-grid feature-icon"></i>
                         <div class="feature-title">Shape</div>
-                        <div class="feature-value">{{ property.get_land_shape_display|default:property.land_shape|default:"N/A" }}</div>
+                        <div class="feature-value">{{ property.get_land_shape_display|default:property.land_shape }}</div>
                     </div>
+                    {% endif %}
+                    {% if property.ownership_type %}
                     <div class="feature-item">
                         <i class="bi bi-person-badge feature-icon"></i>
                         <div class="feature-title">Ownership</div>
-                        <div class="feature-value">{{ property.get_ownership_type_display|default:property.ownership_type|default:"N/A" }}</div>
+                        <div class="feature-value">{{ property.get_ownership_type_display|default:property.ownership_type }}</div>
                     </div>
+                    {% endif %}
+                    {% if property.possession_status %}
                     <div class="feature-item">
                         <i class="bi bi-key feature-icon"></i>
                         <div class="feature-title">Possession</div>
-                        <div class="feature-value">Ready</div>
+                        <div class="feature-value">{{ property.get_possession_status_display }}</div>
                     </div>
+                    {% endif %}
                 </div>
 
                 <!-- About Property -->
                 <div class="card">
                     <h2 class="section-heading">About This Property</h2>
                     <p class="about-description">{{ property.public_description|default:property.description }}</p>
+                    {% if selected_amenities or property.electricity_availability or property.water_availability or property.boundary_available or property.fencing_available or property.irrigation_facility %}
                     <div class="checklist">
-                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> Clear Title Property</div>
-                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> Road Connectivity</div>
-                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> Water Availability</div>
-                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> Fertile Soil</div>
-                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> Electricity Available</div>
-                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> Peaceful Location</div>
+                        {% if 'clear_title' in selected_amenities or property.legal_status == 'clear_title' %}<div class="checklist-item"><i class="bi bi-check-circle-fill"></i> Clear Title Property</div>{% endif %}
+                        {% if 'road_connectivity' in selected_amenities or property.road_access or property.road_connectivity %}<div class="checklist-item"><i class="bi bi-check-circle-fill"></i> Road Connectivity</div>{% endif %}
+                        {% if 'water_availability' in selected_amenities or property.water_availability or property.water_source %}<div class="checklist-item"><i class="bi bi-check-circle-fill"></i> Water Availability</div>{% endif %}
+                        {% if 'fertile_soil' in selected_amenities or property.fertility_status == 'fertile' %}<div class="checklist-item"><i class="bi bi-check-circle-fill"></i> Fertile Soil</div>{% endif %}
+                        {% if 'electricity_available' in selected_amenities or property.electricity_availability %}<div class="checklist-item"><i class="bi bi-check-circle-fill"></i> Electricity Available</div>{% endif %}
+                        {% if 'peaceful_location' in selected_amenities %}<div class="checklist-item"><i class="bi bi-check-circle-fill"></i> Peaceful Location</div>{% endif %}
+                        {% if 'irrigation_facility' in selected_amenities or property.irrigation_facility %}<div class="checklist-item"><i class="bi bi-check-circle-fill"></i> Irrigation Facility</div>{% endif %}
+                        {% if 'boundary_wall_fencing' in selected_amenities or property.boundary_available or property.fencing_available %}<div class="checklist-item"><i class="bi bi-check-circle-fill"></i> Boundary Wall / Fencing</div>{% endif %}
                     </div>
+                    {% endif %}
                 </div>
 
                 <!-- Property Details Table -->
@@ -1677,11 +1689,11 @@
                         </tr>
                         <tr>
                             <td class="table-label">Type</td>
-                            <td class="table-value">{{ property.get_category_display|default:property.category|default:"N/A" }}</td>
+                            <td class="table-value">{{ property.get_category_display|default:property.category|default:"-" }}</td>
                         </tr>
                         <tr>
                             <td class="table-label">Area</td>
-                            <td class="table-value">{% if property.total_area %}{{ property.total_area|floatformat:0 }} {{ property.get_area_unit_display|default:property.area_unit }}{% elif property.plot_area %}{{ property.plot_area|floatformat:0 }} Sq.Ft{% elif property.area_sqft %}{{ property.area_sqft }} Sq.Ft{% elif property.project_size_acre %}{{ property.project_size_acre }}{% else %}N/A{% endif %}</td>
+                            <td class="table-value">{% if property.total_area %}{{ property.total_area|floatformat:0 }} {{ property.get_area_unit_display|default:property.area_unit }}{% elif property.plot_area %}{{ property.plot_area|floatformat:0 }} Sq.Ft{% elif property.area_sqft %}{{ property.area_sqft }} Sq.Ft{% elif property.project_size_acre %}{{ property.project_size_acre }}{% else %}-{% endif %}</td>
                         </tr>
                         <tr>
                             <td class="table-label">Price</td>
@@ -1691,71 +1703,109 @@
                             <td class="table-label">Location</td>
                             <td class="table-value">{{ property.location }}</td>
                         </tr>
+                        {% if property.ownership_type %}
                         <tr>
                             <td class="table-label">Ownership</td>
-                            <td class="table-value">{{ property.get_ownership_type_display|default:property.ownership_type|default:"N/A" }}</td>
+                            <td class="table-value">{{ property.get_ownership_type_display|default:property.ownership_type }}</td>
                         </tr>
+                        {% endif %}
+                        {% if property.possession_status %}
                         <tr>
                             <td class="table-label">Possession</td>
-                            <td class="table-value">Ready to Move</td>
+                            <td class="table-value">{{ property.get_possession_status_display }}</td>
                         </tr>
+                        {% endif %}
+                        {% if property.road_width or property.road_access or property.road_connectivity %}
                         <tr>
                             <td class="table-label">Road Access</td>
-                            <td class="table-value">{% if property.road_width %}{{ property.road_width|floatformat:0 }} ft{% elif property.road_access %}{{ property.road_access }}{% elif property.road_connectivity %}{{ property.road_connectivity }}{% else %}N/A{% endif %}</td>
+                            <td class="table-value">{% if property.road_width %}{{ property.road_width|floatformat:0 }} ft{% elif property.road_access %}{{ property.road_access }}{% else %}{{ property.road_connectivity }}{% endif %}</td>
                         </tr>
+                        {% endif %}
+                        {% if property.road_width %}
+                        <tr>
+                            <td class="table-label">Road Width</td>
+                            <td class="table-value">{{ property.road_width|floatformat:0 }} ft</td>
+                        </tr>
+                        {% endif %}
+                        {% if property.road_sides %}
+                        <tr>
+                            <td class="table-label">Road Sides</td>
+                            <td class="table-value">{{ property.road_sides }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if property.water_source %}
                         <tr>
                             <td class="table-label">Water Source</td>
-                            <td class="table-value">{{ property.water_source|default:"N/A" }}</td>
+                            <td class="table-value">{{ property.water_source }}</td>
                         </tr>
+                        {% endif %}
+                        {% if property.soil_type %}
                         <tr>
                             <td class="table-label">Soil Type</td>
-                            <td class="table-value">{{ property.soil_type|default:"N/A" }}</td>
+                            <td class="table-value">{{ property.get_soil_type_display|default:property.soil_type }}</td>
                         </tr>
+                        {% endif %}
+                        {% if property.land_shape %}
+                        <tr>
+                            <td class="table-label">Land Shape</td>
+                            <td class="table-value">{{ property.get_land_shape_display|default:property.land_shape }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if property.land_level %}
+                        <tr>
+                            <td class="table-label">Land Level</td>
+                            <td class="table-value">{{ property.get_land_level_display|default:property.land_level }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if property.fertility_status %}
+                        <tr>
+                            <td class="table-label">Fertility Status</td>
+                            <td class="table-value">{{ property.get_fertility_status_display|default:property.fertility_status }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if property.suitable_for %}
                         <tr>
                             <td class="table-label">Best For</td>
-                            <td class="table-value">Agriculture, Investment</td>
+                            <td class="table-value">{{ property.get_suitable_for_display }}</td>
                         </tr>
+                        {% endif %}
+                        {% if property.legal_status %}
+                        <tr>
+                            <td class="table-label">Legal Status</td>
+                            <td class="table-value">{{ property.get_legal_status_display|default:property.legal_status }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if property.electricity_availability or property.water_availability or property.boundary_available or property.fencing_available or property.irrigation_facility %}
+                        <tr>
+                            <td class="table-label">Facilities</td>
+                            <td class="table-value">
+                                {% if property.electricity_availability %}Electricity{% endif %}{% if property.electricity_availability and property.water_availability %}, {% endif %}{% if property.water_availability %}Water{% endif %}{% if property.boundary_available or property.fencing_available %}{% if property.electricity_availability or property.water_availability %}, {% endif %}{% if property.boundary_available %}Boundary{% endif %}{% if property.boundary_available and property.fencing_available %} & {% endif %}{% if property.fencing_available %}Fencing{% endif %}{% endif %}{% if property.irrigation_facility %}{% if property.electricity_availability or property.water_availability or property.boundary_available or property.fencing_available %}, {% endif %}Irrigation{% endif %}
+                            </td>
+                        </tr>
+                        {% endif %}
                     </table>
                 </div>
 
                 <!-- Amenities -->
+                {% if property.amenities.all or property.other_amenities %}
                 <div class="card">
                     <h2 class="section-heading">Amenities & Highlights</h2>
                     <div class="amenities-grid">
+                        {% for amenity in property.amenities.all %}
                         <div class="amenity-item">
-                            <i class="bi bi-signpost-2 amenity-icon"></i>
-                            <span class="amenity-name">Road Connectivity</span>
+                            <i class="bi {{ amenity.icon }} amenity-icon"></i>
+                            <span class="amenity-name">{{ amenity.get_name_display }}</span>
                         </div>
+                        {% endfor %}
+                        {% if property.other_amenities %}
                         <div class="amenity-item">
-                            <i class="bi bi-droplet-fill amenity-icon"></i>
-                            <span class="amenity-name">Water</span>
+                            <i class="bi bi-plus-circle amenity-icon"></i>
+                            <span class="amenity-name">{{ property.other_amenities }}</span>
                         </div>
-                        <div class="amenity-item">
-                            <i class="bi bi-lightning-charge amenity-icon"></i>
-                            <span class="amenity-name">Electricity</span>
-                        </div>
-                        <div class="amenity-item">
-                            <i class="bi bi-file-earmark-text amenity-icon"></i>
-                            <span class="amenity-name">Legal Documents</span>
-                        </div>
-                        <div class="amenity-item">
-                            <i class="bi bi-graph-up-arrow amenity-icon"></i>
-                            <span class="amenity-name">High Appreciation</span>
-                        </div>
-                        <div class="amenity-item">
-                            <i class="bi bi-tree amenity-icon"></i>
-                            <span class="amenity-name">Peaceful Location</span>
-                        </div>
-                        <div class="amenity-item">
-                            <i class="bi bi-flower1 amenity-icon"></i>
-                            <span class="amenity-name">Fertile Soil</span>
-                        </div>
-                        <div class="amenity-item">
-                            <i class="bi bi-basket amenity-icon"></i>
-                            <span class="amenity-name">Suitable for Crops</span>
-                        </div>
+                        {% endif %}
                     </div>
                 </div>
+                {% endif %}
 
                 <!-- Location -->
                 <div class="card">
@@ -1803,18 +1853,19 @@
                         <div style="background: #f8fafc; padding: 12px; border-radius: 12px;">
                             <div style="font-size: 0.75rem; color: #6b7a7a; margin-bottom: 4px;">Property Type</div>
                             <div style="font-size: 0.9rem; font-weight: 600; color: #1a2e2a;">
-                                {{ property.get_category_display|default:property.category|default:"N/A" }}</div>
+                                {{ property.get_category_display|default:property.category|default:"-" }}</div>
                         </div>
                         <div style="background: #f8fafc; padding: 12px; border-radius: 12px;">
                             <div style="font-size: 0.75rem; color: #6b7a7a; margin-bottom: 4px;">Area</div>
                             <div style="font-size: 0.9rem; font-weight: 600; color: #1a2e2a;">
-                               {% if property.total_area %}{{ property.total_area|floatformat:0 }} {{ property.get_area_unit_display|default:property.area_unit }}{% elif property.plot_area %}{{ property.plot_area|floatformat:0 }} Sq.Ft{% elif property.area_sqft %}{{ property.area_sqft }} Sq.Ft{% elif property.project_size_acre %}{{ property.project_size_acre }}{% else %}N/A{% endif %}</div>
-                            <div style="font-size: 0.9rem; font-weight: 600; color: #1a2e2a;">{{ property.category|default:"N/A" }}</div>
+                               {% if property.total_area %}{{ property.total_area|floatformat:0 }} {{ property.get_area_unit_display|default:property.area_unit }}{% elif property.plot_area %}{{ property.plot_area|floatformat:0 }} Sq.Ft{% elif property.area_sqft %}{{ property.area_sqft }} Sq.Ft{% elif property.project_size_acre %}{{ property.project_size_acre }}{% else %}-{% endif %}</div>
                         </div>
+                        {% if property.project_size_acre %}
                         <div style="background: #f8fafc; padding: 12px; border-radius: 12px;">
-                            <div style="font-size: 0.75rem; color: #6b7a7a; margin-bottom: 4px;">Area</div>
-                            <div style="font-size: 0.9rem; font-weight: 600; color: #1a2e2a;">{{ property.project_size_acre|default:"N/A" }}</div>
+                            <div style="font-size: 0.75rem; color: #6b7a7a; margin-bottom: 4px;">Project Size</div>
+                            <div style="font-size: 0.9rem; font-weight: 600; color: #1a2e2a;">{{ property.project_size_acre }}</div>
                         </div>
+                        {% endif %}
                     </div>
                     <div class="price-large">₹<span class="inr-price-value" data-amount="{{ property.price|floatformat:0 }}">{{ property.price|floatformat:0 }}</span></div>
                 </div>

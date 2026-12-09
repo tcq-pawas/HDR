@@ -66,14 +66,22 @@
             </div>
             <div class="step-indicator" data-step="4">
                 <div class="step-number">4</div>
-                <span>Pricing</span>
+                <span>Land Details</span>
             </div>
             <div class="step-indicator" data-step="5">
                 <div class="step-number">5</div>
-                <span>Description</span>
+                <span>Ownership & Amenities</span>
             </div>
             <div class="step-indicator" data-step="6">
                 <div class="step-number">6</div>
+                <span>Pricing</span>
+            </div>
+            <div class="step-indicator" data-step="7">
+                <div class="step-number">7</div>
+                <span>Description</span>
+            </div>
+            <div class="step-indicator" data-step="8">
+                <div class="step-number">8</div>
                 <span>Images</span>
             </div>
         </div>
@@ -171,8 +179,187 @@
             </div>
         </div>
 
-        <!-- Step 4: Pricing Details -->
+        <!-- Step 4: Land Details -->
         <div class="wizard-step" data-step="4">
+            <div class="form-section">
+                <h3><i class="bi bi-signpost-2"></i> Land Details</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.land_shape.id_for_label }}">Land Shape</label>
+                        {{ form.land_shape }}
+                        {% if form.land_shape.errors %}<div class="error-message">{{ form.land_shape.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.land_level.id_for_label }}">Land Level</label>
+                        {{ form.land_level }}
+                        {% if form.land_level.errors %}<div class="error-message">{{ form.land_level.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.soil_type.id_for_label }}">Soil Type</label>
+                        {{ form.soil_type }}
+                        {% if form.soil_type.errors %}<div class="error-message">{{ form.soil_type.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.fertility_status.id_for_label }}">Fertility Status</label>
+                        {{ form.fertility_status }}
+                        {% if form.fertility_status.errors %}<div class="error-message">{{ form.fertility_status.errors }}</div>{% endif %}
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.road_width.id_for_label }}">Road Width (ft)</label>
+                        {{ form.road_width }}
+                        {% if form.road_width.errors %}<div class="error-message">{{ form.road_width.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.road_sides.id_for_label }}">Number of Road Sides</label>
+                        {{ form.road_sides }}
+                        {% if form.road_sides.errors %}<div class="error-message">{{ form.road_sides.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.road_access.id_for_label }}">Road Access</label>
+                        {{ form.road_access }}
+                        {% if form.road_access.errors %}<div class="error-message">{{ form.road_access.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.road_connectivity.id_for_label }}">Road Connectivity</label>
+                        {{ form.road_connectivity }}
+                        {% if form.road_connectivity.errors %}<div class="error-message">{{ form.road_connectivity.errors }}</div>{% endif %}
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.water_source.id_for_label }}">Water Source</label>
+                        {{ form.water_source }}
+                        {% if form.water_source.errors %}<div class="error-message">{{ form.water_source.errors }}</div>{% endif %}
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.plot_number.id_for_label }}">Plot Number</label>
+                        {{ form.plot_number }}
+                        {% if form.plot_number.errors %}<div class="error-message">{{ form.plot_number.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.khasra_number.id_for_label }}">Khasra Number</label>
+                        {{ form.khasra_number }}
+                        {% if form.khasra_number.errors %}<div class="error-message">{{ form.khasra_number.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.khata_number.id_for_label }}">Khata Number</label>
+                        {{ form.khata_number }}
+                        {% if form.khata_number.errors %}<div class="error-message">{{ form.khata_number.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.registry_number.id_for_label }}">Registry Number</label>
+                        {{ form.registry_number }}
+                        {% if form.registry_number.errors %}<div class="error-message">{{ form.registry_number.errors }}</div>{% endif %}
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.land_category.id_for_label }}">Land Category</label>
+                        {{ form.land_category }}
+                        {% if form.land_category.errors %}<div class="error-message">{{ form.land_category.errors }}</div>{% endif %}
+                    </div>
+                    <div class="checkbox-group" style="align-self: end;">
+                        {{ form.corner_plot }}
+                        <label for="{{ form.corner_plot.id_for_label }}">Corner Plot</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 5: Ownership & Amenities -->
+        <div class="wizard-step" data-step="5">
+            <div class="form-section">
+                <h3><i class="bi bi-person-badge"></i> Ownership & Possession</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.ownership_type.id_for_label }}">Ownership Type</label>
+                        {{ form.ownership_type }}
+                        {% if form.ownership_type.errors %}<div class="error-message">{{ form.ownership_type.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.legal_status.id_for_label }}">Legal Status</label>
+                        {{ form.legal_status }}
+                        {% if form.legal_status.errors %}<div class="error-message">{{ form.legal_status.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.possession_status.id_for_label }}">Possession Status</label>
+                        {{ form.possession_status }}
+                        {% if form.possession_status.errors %}<div class="error-message">{{ form.possession_status.errors }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3><i class="bi bi-building"></i> Facilities Available</h3>
+                <div class="checkbox-grid">
+                    <div class="checkbox-group">
+                        {{ form.electricity_availability }}
+                        <label for="{{ form.electricity_availability.id_for_label }}">Electricity Available</label>
+                    </div>
+                    <div class="checkbox-group">
+                        {{ form.water_availability }}
+                        <label for="{{ form.water_availability.id_for_label }}">Water Available</label>
+                    </div>
+                    <div class="checkbox-group">
+                        {{ form.boundary_available }}
+                        <label for="{{ form.boundary_available.id_for_label }}">Boundary Available</label>
+                    </div>
+                    <div class="checkbox-group">
+                        {{ form.fencing_available }}
+                        <label for="{{ form.fencing_available.id_for_label }}">Fencing Available</label>
+                    </div>
+                    <div class="checkbox-group">
+                        {{ form.irrigation_facility }}
+                        <label for="{{ form.irrigation_facility.id_for_label }}">Irrigation Facility</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3><i class="bi bi-check2-square"></i> Suitable For</h3>
+                <div class="checkbox-grid">
+                    {% for option in form.suitable_for %}
+                    <div class="checkbox-group">
+                        {{ option.tag }}
+                        <label for="{{ option.id_for_label }}">{{ option.choice_label }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if form.suitable_for.errors %}<div class="error-message">{{ form.suitable_for.errors }}</div>{% endif %}
+            </div>
+
+            <div class="form-section">
+                <h3><i class="bi bi-stars"></i> Amenities & Highlights</h3>
+                <div class="checkbox-grid">
+                    {% for option in form.amenities %}
+                    <div class="checkbox-group">
+                        {{ option.tag }}
+                        <label for="{{ option.id_for_label }}">{{ option.choice_label }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if form.amenities.errors %}<div class="error-message">{{ form.amenities.errors }}</div>{% endif %}
+                <div class="form-row" style="margin-top: 15px;">
+                    <div class="form-group">
+                        <label for="{{ form.other_amenities.id_for_label }}">Other Amenities</label>
+                        {{ form.other_amenities }}
+                        {% if form.other_amenities.errors %}<div class="error-message">{{ form.other_amenities.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.nearby_facilities.id_for_label }}">Nearby Facilities & Distances</label>
+                        {{ form.nearby_facilities }}
+                        {% if form.nearby_facilities.errors %}<div class="error-message">{{ form.nearby_facilities.errors }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 6: Pricing Details -->
+        <div class="wizard-step" data-step="6">
             <div class="form-section">
                 <h3><i class="bi bi-currency-rupee"></i> Pricing Details</h3>
                 <div class="form-row">
@@ -211,8 +398,8 @@
             </div>
         </div>
 
-        <!-- Step 5: Description -->
-        <div class="wizard-step" data-step="5">
+        <!-- Step 7: Description -->
+        <div class="wizard-step" data-step="7">
             <div class="form-section">
                 <h3><i class="bi bi-card-text"></i> Description</h3>
                 <div class="form-group">
@@ -223,8 +410,8 @@
             </div>
         </div>
 
-        <!-- Step 6: Property Images -->
-        <div class="wizard-step" data-step="6">
+        <!-- Step 8: Property Images -->
+        <div class="wizard-step" data-step="8">
             <div class="form-section">
                 <h3><i class="bi bi-images"></i> Property Images</h3>
                 <div style="background: #f8fafc; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #e2e8f0;">

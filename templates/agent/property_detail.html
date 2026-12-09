@@ -384,6 +384,127 @@
                 </div>
             </div>
             {% endif %}
+
+            <!-- Land & Plot Details (Plots & Small Land) -->
+            {% if property.category == 'Plots & Small Land' %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0">Land &amp; Plot Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="property-info-grid">
+                        {% if property.total_area %}
+                        <div class="info-item">
+                            <label class="text-muted small">Total Area</label>
+                            <p class="mb-0 fw-semibold">{{ property.total_area|floatformat:0 }} {{ property.get_area_unit_display|default:"" }}</p>
+                        </div>
+                        {% endif %}
+                        {% if property.land_shape %}
+                        <div class="info-item">
+                            <label class="text-muted small">Land Shape</label>
+                            <p class="mb-0 fw-semibold">{{ property.get_land_shape_display }}</p>
+                        </div>
+                        {% endif %}
+                        {% if property.land_level %}
+                        <div class="info-item">
+                            <label class="text-muted small">Land Level</label>
+                            <p class="mb-0 fw-semibold">{{ property.get_land_level_display }}</p>
+                        </div>
+                        {% endif %}
+                        {% if property.soil_type %}
+                        <div class="info-item">
+                            <label class="text-muted small">Soil Type</label>
+                            <p class="mb-0 fw-semibold">{{ property.get_soil_type_display|default:property.soil_type }}</p>
+                        </div>
+                        {% endif %}
+                        {% if property.fertility_status %}
+                        <div class="info-item">
+                            <label class="text-muted small">Fertility Status</label>
+                            <p class="mb-0 fw-semibold">{{ property.get_fertility_status_display }}</p>
+                        </div>
+                        {% endif %}
+                        {% if property.ownership_type %}
+                        <div class="info-item">
+                            <label class="text-muted small">Ownership Type</label>
+                            <p class="mb-0 fw-semibold">{{ property.get_ownership_type_display }}</p>
+                        </div>
+                        {% endif %}
+                        {% if property.legal_status %}
+                        <div class="info-item">
+                            <label class="text-muted small">Legal Status</label>
+                            <p class="mb-0 fw-semibold">{{ property.get_legal_status_display }}</p>
+                        </div>
+                        {% endif %}
+                        {% if property.possession_status %}
+                        <div class="info-item">
+                            <label class="text-muted small">Possession Status</label>
+                            <p class="mb-0 fw-semibold">{{ property.get_possession_status_display }}</p>
+                        </div>
+                        {% endif %}
+                        {% if property.road_width %}
+                        <div class="info-item">
+                            <label class="text-muted small">Road Width</label>
+                            <p class="mb-0 fw-semibold">{{ property.road_width|floatformat:0 }} ft</p>
+                        </div>
+                        {% endif %}
+                        {% if property.road_sides %}
+                        <div class="info-item">
+                            <label class="text-muted small">Road Sides</label>
+                            <p class="mb-0 fw-semibold">{{ property.road_sides }}</p>
+                        </div>
+                        {% endif %}
+                        {% if property.road_access %}
+                        <div class="info-item">
+                            <label class="text-muted small">Road Access</label>
+                            <p class="mb-0 fw-semibold">{{ property.road_access }}</p>
+                        </div>
+                        {% endif %}
+                        {% if property.road_connectivity %}
+                        <div class="info-item">
+                            <label class="text-muted small">Road Connectivity</label>
+                            <p class="mb-0 fw-semibold">{{ property.road_connectivity }}</p>
+                        </div>
+                        {% endif %}
+                        {% if property.water_source %}
+                        <div class="info-item">
+                            <label class="text-muted small">Water Source</label>
+                            <p class="mb-0 fw-semibold">{{ property.water_source }}</p>
+                        </div>
+                        {% endif %}
+                        {% if property.suitable_for %}
+                        <div class="info-item">
+                            <label class="text-muted small">Suitable For</label>
+                            <p class="mb-0 fw-semibold">{{ property.get_suitable_for_display }}</p>
+                        </div>
+                        {% endif %}
+                        {% if property.plot_number or property.khasra_number or property.khata_number or property.registry_number %}
+                        <div class="info-item">
+                            <label class="text-muted small">Property IDs</label>
+                            <p class="mb-0 fw-semibold">
+                                {% if property.plot_number %}Plot: {{ property.plot_number }}{% endif %}{% if property.plot_number and property.khasra_number %}, {% endif %}{% if property.khasra_number %}Khasra: {{ property.khasra_number }}{% endif %}{% if property.khata_number %}{% if property.plot_number or property.khasra_number %}, {% endif %}Khata: {{ property.khata_number }}{% endif %}{% if property.registry_number %}{% if property.plot_number or property.khasra_number or property.khata_number %}, {% endif %}Registry: {{ property.registry_number }}{% endif %}
+                            </p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if property.amenities.all or property.other_amenities %}
+                    <hr>
+                    <label class="text-muted small d-block mb-2">Amenities</label>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for amenity in property.amenities.all %}
+                        <span class="badge bg-light text-dark border">
+                            <i class="bi {{ amenity.icon }} me-1"></i>{{ amenity.get_name_display }}
+                        </span>
+                        {% endfor %}
+                        {% if property.other_amenities %}
+                        <span class="badge bg-light text-dark border">
+                            <i class="bi bi-plus-circle me-1"></i>{{ property.other_amenities }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
         </div>
     </div>
 </div>

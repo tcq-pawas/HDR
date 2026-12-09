@@ -550,6 +550,10 @@ def _save_new_property(form, request, property_type, is_admin=False):
     # Slug is generated/deduplicated in Property.save()
     property_obj.save()
 
+    # Persist many-to-many relations (e.g. amenities) populated by the form
+    if hasattr(form, 'save_m2m'):
+        form.save_m2m()
+
     for image in request.FILES.getlist('gallery_images'):
         try:
             validate_image_file(image)
@@ -634,6 +638,8 @@ def property_edit(request, pk):
             property_obj = form.save(commit=False)
             property_obj.last_updated_by = request.user
             property_obj.save()
+            if hasattr(form, 'save_m2m'):
+                form.save_m2m()
             
             # Save multiple images to the PropertyImage gallery table
             gallery_images = request.FILES.getlist('gallery_images')
