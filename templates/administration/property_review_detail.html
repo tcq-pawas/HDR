@@ -351,16 +351,48 @@
                                 <label class="text-muted small">Pincode</label>
                                 <p class="mb-0 fw-semibold">{{ property.pincode|default:"-" }}</p>
                             </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Latitude</label>
+                                <p class="mb-0 fw-semibold">{{ property.latitude|default:"N/A" }}</p>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Longitude</label>
+                                <p class="mb-0 fw-semibold">{{ property.longitude|default:"N/A" }}</p>
+                            </div>
                             {% if property.google_map_location %}
                             <div class="col-12 mb-3">
                                 <label class="text-muted small">Google Map Location</label>
                                 <p class="mb-0">
-                                    <a href="{{ property.google_map_location }}" target="_blank" class="text-primary">
+                                    <a href="{{ property.google_map_location }}" target="_blank" rel="noopener" class="text-primary">
                                         <i class="fas fa-map-marker-alt me-1"></i>View on Map
                                     </a>
                                 </p>
                             </div>
                             {% endif %}
+                            <div class="col-12 mb-3">
+                                <label class="text-muted small d-block mb-2">Map Preview</label>
+                                {% if property.latitude and property.longitude %}
+                                <div class="ratio ratio-16x9 border rounded overflow-hidden">
+                                    <iframe
+                                        src="https://www.openstreetmap.org/export/embed.html?bbox={{ property.longitude|add:'-0.01' }}%2C{{ property.latitude|add:'-0.01' }}%2C{{ property.longitude|add:'0.01' }}%2C{{ property.latitude|add:'0.01' }}&amp;layer=mapnik&amp;marker={{ property.latitude }}%2C{{ property.longitude }}"
+                                        title="Property location map"
+                                        loading="lazy"
+                                        referrerpolicy="no-referrer-when-downgrade">
+                                    </iframe>
+                                </div>
+                                {% elif property.google_map_location %}
+                                <div class="border rounded p-3 bg-light d-flex align-items-center justify-content-between">
+                                    <span class="text-muted small">Coordinates unavailable. Open saved Google Maps location.</span>
+                                    <a href="{{ property.google_map_location }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-map-marked-alt me-1"></i>Open Map
+                                    </a>
+                                </div>
+                                {% else %}
+                                <div class="border rounded p-3 bg-light text-muted small">
+                                    <i class="fas fa-map-marker-alt me-1"></i>Map unavailable: latitude and longitude are not provided.
+                                </div>
+                                {% endif %}
+                            </div>
                         </div>
                     </div>
                 </div>

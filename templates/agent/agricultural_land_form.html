@@ -436,7 +436,7 @@
                     </div>
                 </div>
                 <div class="map-preview" id="mapPreview">
-                    <div>Map will be displayed here</div>
+                    <div id="mapPreviewPlaceholder">Map will be displayed here</div>
                 </div>
             </div>
         </div>
@@ -634,6 +634,20 @@
                         <label for="{{ form.sale_deed.id_for_label }}">Sale Deed (PDF)</label>
                         {{ form.sale_deed }}
                         {% if form.sale_deed.errors %}<div class="error-message">{{ form.sale_deed.errors }}</div>{% endif %}
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.building_approval.id_for_label }}">Building Approval</label>
+                        {{ form.building_approval }}
+                        {% if form.building_approval.errors %}<div class="error-message">{{ form.building_approval.errors }}</div>{% endif %}
+                        {% if form.instance.building_approval %}<small class="text-muted d-block mt-1"><a href="{{ form.instance.building_approval.url }}" target="_blank">View uploaded Building Approval</a></small>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.noc.id_for_label }}">NOC Document</label>
+                        {{ form.noc }}
+                        {% if form.noc.errors %}<div class="error-message">{{ form.noc.errors }}</div>{% endif %}
+                        {% if form.instance.noc %}<small class="text-muted d-block mt-1"><a href="{{ form.instance.noc.url }}" target="_blank">View uploaded NOC</a></small>{% endif %}
                     </div>
                 </div>
                 <div class="form-row">
@@ -860,6 +874,43 @@ document.addEventListener('DOMContentLoaded', function() {
         calculatePricePerAcre();
     }, 100);
 
+    // Live property map preview
+    const mapPreview = document.getElementById('mapPreview');
+    const latitudeInput = document.querySelector('input[name="latitude"]');
+    const longitudeInput = document.querySelector('input[name="longitude"]');
+
+    function updatePropertyMap() {
+        if (!mapPreview || !latitudeInput || !longitudeInput) return;
+        const latitude = parseFloat(latitudeInput.value);
+        const longitude = parseFloat(longitudeInput.value);
+
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+            mapPreview.innerHTML = '<div id="mapPreviewPlaceholder">Map will be displayed here</div>';
+            return;
+        }
+
+        const latitudeOffset = 0.01;
+        const longitudeOffset = 0.01;
+        const west = longitude - longitudeOffset;
+        const south = latitude - latitudeOffset;
+        const east = longitude + longitudeOffset;
+        const north = latitude + latitudeOffset;
+        const mapUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${west}%2C${south}%2C${east}%2C${north}&layer=mapnik&marker=${latitude}%2C${longitude}`;
+
+        mapPreview.innerHTML = `<iframe src="${mapUrl}" title="Property location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%;height:100%;border:0;"></iframe>`;
+    }
+
+    let manualCoordinatesEntered = false;
+    if (latitudeInput) latitudeInput.addEventListener('input', function () {
+        manualCoordinatesEntered = true;
+        updatePropertyMap();
+    });
+    if (longitudeInput) longitudeInput.addEventListener('input', function () {
+        manualCoordinatesEntered = true;
+        updatePropertyMap();
+    });
+    updatePropertyMap();
+
     // Get current location using Geolocation API
     function getCurrentLocation() {
         const latitudeInput = document.querySelector('input[name="latitude"]');
@@ -882,6 +933,14 @@ document.addEventListener('DOMContentLoaded', function() {
             function(position) {
                 const lat = position.coords.latitude;
                 const lng = position.coords.longitude;
+
+                if (manualCoordinatesEntered) {
+                    if (getCurrentLocationBtn) {
+                        getCurrentLocationBtn.innerHTML = '<i class="bi bi-geo-alt"></i>';
+                        getCurrentLocationBtn.disabled = false;
+                    }
+                    return;
+                }
                 
                 if (latitudeInput) {
                     latitudeInput.value = lat.toFixed(6);
@@ -889,6 +948,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (longitudeInput) {
                     longitudeInput.value = lng.toFixed(6);
                 }
+                updatePropertyMap();
                 
                 // Generate Google Maps URL from coordinates
                 const googleMapInput = document.querySelector('input[name="google_map_location"]');

@@ -471,7 +471,7 @@ class AgriculturalLandForm(forms.ModelForm):
             # Media
             'featured_image', 'property_video', 'drone_video', 'virtual_tour_360',
             # Documents
-            'registry_copy', 'sale_deed', 'layout_plan', 'property_brochure',
+            'registry_copy', 'sale_deed', 'building_approval', 'noc', 'layout_plan', 'property_brochure',
             # SEO & Marketing
             'seo_title', 'seo_description', 'keywords', 'property_highlights',
             # Visibility
@@ -576,6 +576,8 @@ class AgriculturalLandForm(forms.ModelForm):
             # Documents
             'registry_copy': forms.FileInput(attrs={'class': 'form-control', 'accept': 'application/pdf'}),
             'sale_deed': forms.FileInput(attrs={'class': 'form-control', 'accept': 'application/pdf'}),
+            'building_approval': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf,.jpg,.jpeg,.png'}),
+            'noc': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf,.jpg,.jpeg,.png'}),
             'layout_plan': forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/*,application/pdf'}),
             'property_brochure': forms.FileInput(attrs={'class': 'form-control', 'accept': 'application/pdf'}),
             # SEO & Marketing
@@ -635,6 +637,18 @@ class AgriculturalLandForm(forms.ModelForm):
 
     def clean_sale_deed(self):
         f = self.cleaned_data.get('sale_deed')
+        if f:
+            validate_document_file(f)
+        return f
+
+    def clean_building_approval(self):
+        f = self.cleaned_data.get('building_approval')
+        if f:
+            validate_document_file(f)
+        return f
+
+    def clean_noc(self):
+        f = self.cleaned_data.get('noc')
         if f:
             validate_document_file(f)
         return f

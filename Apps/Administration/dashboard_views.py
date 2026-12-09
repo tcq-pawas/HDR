@@ -1,7 +1,8 @@
 from django.shortcuts import render, get_object_or_404
 from django.views.generic import TemplateView
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Count, Sum, Avg, Q
+from django.db.models import Count, Sum, Avg, Q, Value
+from django.db.models.functions import Concat
 from django.contrib.auth.models import User, Group
 from django.utils import timezone
 from datetime import timedelta, date
@@ -700,12 +701,16 @@ class CustomerListView(AdminDashboardMixin, TemplateView):
         # Search
         search = self.request.GET.get('search', '').strip()
         if search:
-            customers = customers.filter(
+            customers = customers.annotate(
+                full_name=Concat('first_name', Value(' '), 'last_name')
+            ).filter(
+                Q(full_name__icontains=search) |
                 Q(username__icontains=search) |
                 Q(email__icontains=search) |
                 Q(first_name__icontains=search) |
-                Q(last_name__icontains=search)
-            )
+                Q(last_name__icontains=search) |
+                Q(customer_profile__phone__icontains=search)
+            ).distinct()
 
         # Status filter
         status = self.request.GET.get('status', '')
@@ -733,12 +738,16 @@ class AgentListView(AdminDashboardMixin, TemplateView):
         # Search
         search = self.request.GET.get('search', '').strip()
         if search:
-            agents = agents.filter(
+            agents = agents.annotate(
+                full_name=Concat('first_name', Value(' '), 'last_name')
+            ).filter(
+                Q(full_name__icontains=search) |
                 Q(username__icontains=search) |
                 Q(email__icontains=search) |
                 Q(first_name__icontains=search) |
-                Q(last_name__icontains=search)
-            )
+                Q(last_name__icontains=search) |
+                Q(agent_profile__phone__icontains=search)
+            ).distinct()
 
         # Status filter
         status = self.request.GET.get('status', '')
