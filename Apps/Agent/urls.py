@@ -13,6 +13,7 @@ urlpatterns = [
     path('delete-account/', views.delete_account, name='delete_account'),
     path('document-verification/', views.document_verification, name='document_verification'),
     path('reviews/', views.agent_reviews, name='reviews'),
+    path('reviews/<int:pk>/', views.agent_review_detail, name='review_detail'),
     
     # Property Management
     path('properties/', views.property_list, name='property_list'),

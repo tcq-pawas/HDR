@@ -12,6 +12,7 @@ from django.core.exceptions import PermissionDenied
 from django.utils import timezone
 from datetime import timedelta
 import csv
+import uuid
 
 from django.views.decorators.http import require_GET, require_POST
 from Apps.PublicPage.models import Property, PropertyInquiry, LocationData, PropertyImage
@@ -256,6 +257,22 @@ def agent_reviews(request):
     }
 
     return render(request, 'agent/reviews.html', context)
+
+
+@login_required
+def agent_review_detail(request, pk):
+    """Display one review in a dedicated detail page."""
+    user_role = get_user_role(request.user)
+    if user_role not in ['agent', 'owner']:
+        raise PermissionDenied("Access denied. This page is only accessible to agents or owners.")
+
+    agent_profile = get_object_or_404(AgentProfile, user=request.user)
+    review = get_object_or_404(AgentReview, pk=pk, agent=agent_profile)
+
+    return render(request, 'agent/review_detail.html', {
+        'review': review,
+        'title': f'Review by {review.reviewer_name}',
+    })
 
 
 @login_required
@@ -987,6 +1004,8 @@ def lead_add_followup(request, pk):
     
     lead = get_object_or_404(Lead.objects.select_related('agent'), pk=pk, agent=request.user)
     
+    submit_token = request.POST.get('submit_token') if request.method == 'POST' else uuid.uuid4().hex
+
     if request.method == 'POST':
         form = LeadFollowUpForm(request.POST)
         if form.is_valid():
@@ -994,7 +1013,12 @@ def lead_add_followup(request, pk):
             follow_up.lead = lead
             follow_up.agent = request.user
 
-            duplicate_window = timezone.now() - timedelta(seconds=30)
+            used_followup_tokens = request.session.get('used_followup_tokens', [])
+            if submit_token and submit_token in used_followup_tokens:
+                messages.warning(request, "This follow-up was already saved. Duplicate entries are not allowed.")
+                return redirect('agent:lead_detail', pk=lead.id)
+
+            duplicate_window = timezone.now() - timedelta(minutes=5)
             duplicate_exists = LeadFollowUp.objects.filter(
                 lead=lead,
                 agent=request.user,
@@ -1008,6 +1032,9 @@ def lead_add_followup(request, pk):
                 return redirect('agent:lead_detail', pk=lead.id)
 
             follow_up.save()
+            if submit_token:
+                used_followup_tokens = (used_followup_tokens + [submit_token])[-1000:]
+                request.session['used_followup_tokens'] = used_followup_tokens
             messages.success(request, "Follow-up added successfully!")
             return redirect('agent:lead_detail', pk=lead.id)
     else:
@@ -1016,6 +1043,7 @@ def lead_add_followup(request, pk):
     context = {
         'form': form,
         'lead': lead,
+        'submit_token': submit_token,
         'title': f'Add Follow-up for {lead.name}'
     }
     
@@ -1776,6 +1804,13 @@ def communication_list(request):
 
         matched_property = getattr(matched_booking, 'property', None) or getattr(matched_lead, 'property', None)
         communication.display_property = getattr(matched_property, 'title', '') if matched_property else ''
+        communication.display_property_category = getattr(matched_property, 'category', '') if matched_property else ''
+        communication.display_property_image = ''
+        if matched_property and getattr(matched_property, 'featured_image', None):
+            try:
+                communication.display_property_image = matched_property.featured_image.url
+            except ValueError:
+                communication.display_property_image = ''
         communication.display_location = ''
         if matched_property:
             communication.display_location = (

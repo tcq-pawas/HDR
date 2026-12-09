@@ -60,7 +60,16 @@
                     {% for property in properties %}
                     <tr class="property-row">
                         <td class="property-cell">
-                            <div class="property-title">{{ property.title }}</div>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                {% if property.featured_image %}
+                                    <img src="{{ property.featured_image.url }}" alt="{{ property.title }}" style="width:48px; height:48px; border-radius:6px; object-fit:cover; flex-shrink:0;">
+                                {% elif property.images.first %}
+                                    <img src="{{ property.images.first.image.url }}" alt="{{ property.title }}" style="width:48px; height:48px; border-radius:6px; object-fit:cover; flex-shrink:0;">
+                                {% else %}
+                                    <div style="width:48px; height:48px; border-radius:6px; background:#eef2f4; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><i class="bi bi-house" style="color:#64748b;"></i></div>
+                                {% endif %}
+                                <div class="property-title">{{ property.title }}</div>
+                            </div>
                         </td>
                         <td class="location-cell">
                             {% if property.location %}
@@ -70,7 +79,7 @@
                             {% elif property.village or property.locality or property.district or property.city %}
                                 {% if property.village %}{{ property.village }}, {% elif property.locality %}{{ property.locality }}, {% endif %}{% if property.district %}{{ property.district }}, {% endif %}{% if property.city %}{{ property.city }}, {% endif %}{{ property.state|default:"" }}
                             {% else %}
-                                -
+                                N/A
                             {% endif %}
                         </td>
                         <td class="price-cell">₹{{ property.price|floatformat:0 }}</td>

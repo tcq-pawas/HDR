@@ -19,6 +19,7 @@
     <div class="card">
         <form method="post">
             {% csrf_token %}
+            <input type="hidden" name="submit_token" value="{{ submit_token }}">
             
             <div class="form-group">
                 <label for="{{ form.follow_up_type.id_for_label }}">Follow-up Type <span class="text-danger">*</span></label>
