@@ -81,7 +81,7 @@
             </div>
 
             <div class="form-actions">
-                <button type="submit" class="btn btn-primary">
+                <button type="submit" class="btn btn-primary" id="installmentSubmitBtn">
                     <i class="bi bi-check-lg"></i> Save Installment
                 </button>
                 <a href="{% url 'agent:booking_detail' booking.id %}" class="btn btn-secondary">
@@ -91,4 +91,15 @@
         </form>
     </div>
 </div>
+<script>
+const installmentForm = document.querySelector('.installment-form-container form');
+const installmentSubmitBtn = document.getElementById('installmentSubmitBtn');
+if (installmentForm && installmentSubmitBtn) {
+    installmentForm.addEventListener('submit', function () {
+        if (installmentSubmitBtn.disabled) return;
+        installmentSubmitBtn.disabled = true;
+        installmentSubmitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Saving...';
+    });
+}
+</script>
 {% endblock %}

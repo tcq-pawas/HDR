@@ -1071,8 +1071,17 @@ def site_visit_add(request):
         if form.is_valid():
             visit = form.save(commit=False)
             visit.agent = request.user
-            visit.save()
-            messages.success(request, "Site visit scheduled successfully!")
+            recent_cutoff = timezone.now() - timedelta(seconds=10)
+            duplicate = SiteVisit.objects.filter(
+                agent=request.user,
+                property=visit.property,
+                customer_phone=visit.customer_phone,
+                scheduled_date=visit.scheduled_date,
+                created_at__gte=recent_cutoff,
+            ).exists()
+            if not duplicate:
+                visit.save()
+                messages.success(request, "Site visit scheduled successfully!")
             return redirect('agent:site_visit_list')
     else:
         form = SiteVisitForm()
@@ -1298,7 +1307,8 @@ def installment_edit(request, pk):
     context = {
         'form': form,
         'installment': installment,
-        'title': f'Edit Installment'
+        'booking': installment.booking,
+        'title': 'Edit Installment'
     }
     
     return render(request, 'agent/installment_form.html', context)

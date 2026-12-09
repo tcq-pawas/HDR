@@ -1081,6 +1081,31 @@ class LeadFollowUpForm(forms.ModelForm):
 
 class SiteVisitForm(forms.ModelForm):
     """Form for scheduling site visits"""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        now = timezone.localtime(timezone.now()).replace(second=0, microsecond=0)
+        self.fields['scheduled_date'].widget.attrs.update({
+            'min': now.strftime('%Y-%m-%dT%H:%M'),
+        })
+
+    def clean_scheduled_date(self):
+        scheduled_date = self.cleaned_data.get('scheduled_date')
+        if scheduled_date:
+            scheduled_date = timezone.make_aware(scheduled_date) if timezone.is_naive(scheduled_date) else scheduled_date
+            if scheduled_date < timezone.now():
+                raise forms.ValidationError('Scheduled date & time cannot be in the past.')
+        return scheduled_date
+
+    def clean_customer_phone(self):
+        phone = (self.cleaned_data.get('customer_phone') or '').strip()
+        if not phone:
+            raise forms.ValidationError('Customer phone is required.')
+        if not phone.isdigit():
+            raise forms.ValidationError('Customer phone must contain digits only.')
+        if len(phone) != 10:
+            raise forms.ValidationError('Customer phone must be exactly 10 digits.')
+        return phone
     
     class Meta:
         model = SiteVisit
@@ -1148,15 +1173,28 @@ class BookingForm(forms.ModelForm):
 
 
 class InstallmentForm(forms.ModelForm):
-    """Form for creating installments"""
+    """Form for creating and editing installments"""
+
+    def clean_installment_number(self):
+        installment_number = self.cleaned_data.get('installment_number')
+        if installment_number is None or installment_number <= 0:
+            raise forms.ValidationError('Installment number must be greater than 0.')
+        return installment_number
+
+    def clean_amount(self):
+        amount = self.cleaned_data.get('amount')
+        if amount is None or amount <= 0:
+            raise forms.ValidationError('Installment amount must be greater than 0.')
+        return amount
     
     class Meta:
         model = Installment
-        fields = ['installment_number', 'amount', 'due_date', 'status', 'payment_method', 'receipt_number', 'notes']
+        fields = ['installment_number', 'amount', 'due_date', 'paid_date', 'status', 'payment_method', 'receipt_number', 'notes']
         widgets = {
             'installment_number': forms.NumberInput(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Amount', 'step': '0.01'}),
             'due_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'paid_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'status': forms.Select(attrs={'class': 'form-select'}),
             'payment_method': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Payment Method'}),
             'receipt_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Receipt Number'}),

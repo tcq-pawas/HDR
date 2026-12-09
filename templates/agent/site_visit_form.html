@@ -113,4 +113,18 @@
         </form>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('.visit-form-container form');
+    const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+    if (form && submitBtn) {
+        form.addEventListener('submit', function() {
+            if (submitBtn.disabled) return false;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Saving...';
+        });
+    }
+});
+</script>
 {% endblock %}
