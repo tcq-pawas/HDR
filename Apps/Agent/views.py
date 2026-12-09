@@ -1598,6 +1598,8 @@ def document_add(request):
     if user_role not in ['agent', 'owner']:
         raise PermissionDenied("Access denied. This page is only accessible to agents or owners.")
     
+    return_to_booking_id = request.POST.get('return_to_booking') or request.GET.get('booking_id')
+
     if request.method == 'POST':
         form = DocumentForm(request.POST, request.FILES)
         if form.is_valid():
@@ -1606,9 +1608,24 @@ def document_add(request):
             document.file_size = request.FILES['file'].size
             document.save()
             messages.success(request, "Document uploaded successfully!")
+            if return_to_booking_id:
+                booking = Booking.objects.filter(id=return_to_booking_id, agent=request.user).first()
+                if booking:
+                    return redirect('agent:booking_detail', pk=booking.id)
             return redirect('agent:document_list')
     else:
-        form = DocumentForm()
+        initial = {}
+        booking_id = request.GET.get('booking_id')
+        if booking_id:
+            booking = Booking.objects.filter(id=booking_id, agent=request.user).select_related('property').first()
+            if booking:
+                initial['booking'] = booking
+                if booking.property_id:
+                    initial['property'] = booking.property
+                initial['document_type'] = 'agreement'
+                initial['category'] = 'other'
+                initial['title'] = f'Agreement - {booking.property.title if booking.property else booking.customer_name}'
+        form = DocumentForm(initial=initial)
     
     form.fields['property'].queryset = Property.objects.filter(seller=request.user)
     form.fields['booking'].queryset = Booking.objects.filter(agent=request.user)

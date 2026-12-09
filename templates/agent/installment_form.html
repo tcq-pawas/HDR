@@ -84,7 +84,11 @@
                 <button type="submit" class="btn btn-primary" id="installmentSubmitBtn">
                     <i class="bi bi-check-lg"></i> Save Installment
                 </button>
+                {% if booking and booking.id %}
                 <a href="{% url 'agent:booking_detail' booking.id %}" class="btn btn-secondary">
+{% else %}
+                <a href="{% url 'agent:booking_list' %}" class="btn btn-secondary">
+{% endif %}
                     <i class="bi bi-x-lg"></i> Cancel
                 </a>
             </div>
