@@ -232,41 +232,61 @@
                     <h5 class="mb-0">Property Features</h5>
                 </div>
                 <div class="card-body">
-                    {% if property.bedrooms %}
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">Bedrooms</span>
-                            <span class="fw-semibold">{{ property.bedrooms }}</span>
-                        </div>
-                    {% endif %}
-                    {% if property.bathrooms %}
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">Bathrooms</span>
-                            <span class="fw-semibold">{{ property.bathrooms }}</span>
-                        </div>
-                    {% endif %}
-                    {% if property.bhk_configuration %}
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">BHK Configuration</span>
-                            <span class="fw-semibold">{{ property.bhk_configuration }}</span>
-                        </div>
-                    {% endif %}
-                    {% if property.possession_status %}
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">Possession Status</span>
-                            <span class="fw-semibold">{{ property.get_possession_status_display }}</span>
-                        </div>
-                    {% endif %}
-                    {% if property.furnishing_status %}
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">Furnishing</span>
-                            <span class="fw-semibold">{{ property.get_furnishing_status_display }}</span>
-                        </div>
-                    {% endif %}
-                    {% if property.property_age %}
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">Property Age</span>
-                            <span class="fw-semibold">{{ property.property_age }} years</span>
-                        </div>
+                    {% if property.agri_land_category or property.land_code or property.category == 'Plots' or property.category == 'Agricultural Land' or property.category == 'Farm Plots' or property.category == 'Managed Farmland' or property.category == 'Weekend Farm' or property.category == 'Investment Farmland' or property.category == 'Plots & Small Land' %}
+                        {% if property.agri_land_category %}
+                            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Land Category</span><span class="fw-semibold">{{ property.get_agri_land_category_display }}</span></div>
+                        {% endif %}
+                        {% if property.total_area %}
+                            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Land Area</span><span class="fw-semibold">{{ property.total_area|intcomma }} {{ property.get_area_unit_display }}</span></div>
+                        {% endif %}
+                        {% if property.soil_type %}
+                            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Soil Type</span><span class="fw-semibold">{{ property.get_soil_type_display }}</span></div>
+                        {% endif %}
+                        {% if property.land_shape %}
+                            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Land Shape</span><span class="fw-semibold">{{ property.get_land_shape_display }}</span></div>
+                        {% endif %}
+                        {% if property.land_level %}
+                            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Land Level</span><span class="fw-semibold">{{ property.get_land_level_display }}</span></div>
+                        {% endif %}
+                        {% if property.crop_suitability %}
+                            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Crop Suitability</span><span class="fw-semibold">{{ property.get_crop_suitability_display }}</span></div>
+                        {% endif %}
+                        {% if property.current_usage %}
+                            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Current Usage</span><span class="fw-semibold">{{ property.get_current_usage_display }}</span></div>
+                        {% endif %}
+                        {% if property.road_connectivity %}
+                            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Road Connectivity</span><span class="fw-semibold">{{ property.road_connectivity }}</span></div>
+                        {% endif %}
+                        {% if property.road_width %}
+                            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Road Width</span><span class="fw-semibold">{{ property.road_width }} ft</span></div>
+                        {% endif %}
+                        {% if property.highway_distance %}
+                            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Highway Distance</span><span class="fw-semibold">{{ property.highway_distance }} km</span></div>
+                        {% endif %}
+                        {% if property.nearest_village_distance %}
+                            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Nearest Village</span><span class="fw-semibold">{{ property.nearest_village_distance }} km</span></div>
+                        {% endif %}
+                        <hr>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">Boundary Available</span><span class="fw-semibold">{% if property.boundary_available %}Yes{% else %}No{% endif %}</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">Fencing Available</span><span class="fw-semibold">{% if property.fencing_available %}Yes{% else %}No{% endif %}</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">Irrigation Available</span><span class="fw-semibold">{% if property.irrigation_facility %}Yes{% else %}No{% endif %}</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">Borewell Available</span><span class="fw-semibold">{% if property.borewell_available %}Yes{% else %}No{% endif %}</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">Canal Water</span><span class="fw-semibold">{% if property.canal_water %}Yes{% else %}No{% endif %}</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">Tube Well</span><span class="fw-semibold">{% if property.tube_well %}Yes{% else %}No{% endif %}</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">Rainwater Harvesting</span><span class="fw-semibold">{% if property.rainwater_harvesting %}Yes{% else %}No{% endif %}</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">Electricity Available</span><span class="fw-semibold">{% if property.electricity_availability %}Yes{% else %}No{% endif %}</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">Water Connection</span><span class="fw-semibold">{% if property.water_availability %}Yes{% else %}No{% endif %}</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">Solar Facility</span><span class="fw-semibold">{% if property.solar_facility %}Yes{% else %}No{% endif %}</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">Farmhouse Available</span><span class="fw-semibold">{% if property.farm_house_available %}Yes{% else %}No{% endif %}</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">Storage Facility</span><span class="fw-semibold">{% if property.storage_facility %}Yes{% else %}No{% endif %}</span></div>
+                    {% else %}
+                        {% if property.bedrooms %}<div class="d-flex justify-content-between mb-2"><span class="text-muted">Bedrooms</span><span class="fw-semibold">{{ property.bedrooms }}</span></div>{% endif %}
+                        {% if property.bathrooms %}<div class="d-flex justify-content-between mb-2"><span class="text-muted">Bathrooms</span><span class="fw-semibold">{{ property.bathrooms }}</span></div>{% endif %}
+                        {% if property.bhk_configuration %}<div class="d-flex justify-content-between mb-2"><span class="text-muted">BHK Configuration</span><span class="fw-semibold">{{ property.bhk_configuration }}</span></div>{% endif %}
+                        {% if property.possession_status %}<div class="d-flex justify-content-between mb-2"><span class="text-muted">Possession Status</span><span class="fw-semibold">{{ property.get_possession_status_display }}</span></div>{% endif %}
+                        {% if property.furnishing_status %}<div class="d-flex justify-content-between mb-2"><span class="text-muted">Furnishing</span><span class="fw-semibold">{{ property.get_furnishing_status_display }}</span></div>{% endif %}
+                        {% if property.property_age %}<div class="d-flex justify-content-between mb-2"><span class="text-muted">Property Age</span><span class="fw-semibold">{{ property.property_age }} years</span></div>{% endif %}
+                        {% if not property.bedrooms and not property.bathrooms and not property.bhk_configuration and not property.possession_status and not property.furnishing_status and not property.property_age %}<p class="text-muted mb-0">No property features available.</p>{% endif %}
                     {% endif %}
                 </div>
             </div>

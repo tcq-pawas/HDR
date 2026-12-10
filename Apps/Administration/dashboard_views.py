@@ -326,7 +326,7 @@ class InquiryManagementView(AdminDashboardMixin, TemplateView):
         # Budget filter
         budget = self.request.GET.get('budget', '')
         if budget:
-            enquiries = enquiries.filter(investment_budget=budget)
+            enquiries = enquiries.filter(budget=budget)
 
         # Date filter
         date_filter = self.request.GET.get('date_filter', '')
@@ -343,7 +343,7 @@ class InquiryManagementView(AdminDashboardMixin, TemplateView):
         allowed_sort_fields = [
             'enquiry_id', '-enquiry_id',
             'full_name', '-full_name',
-            'investment_budget', '-investment_budget',
+            'budget', '-budget',
             'status', '-status',
             'created_at', '-created_at',
         ]
@@ -400,7 +400,7 @@ class InvestmentManagementView(AdminDashboardMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         
-        from .forms import InvestmentForm
+        from .forms import InvestmentForm, InvestmentListingForm
         
         context['investments'] = Investment.objects.select_related(
             'investor', 'listing', 'listing__property_obj'
@@ -411,6 +411,7 @@ class InvestmentManagementView(AdminDashboardMixin, TemplateView):
         ).order_by('-created_at')
         
         context['form'] = InvestmentForm()
+        context['listing_form'] = InvestmentListingForm()
         
         # Calculate statistics
         all_investments = Investment.objects.all()
@@ -422,8 +423,19 @@ class InvestmentManagementView(AdminDashboardMixin, TemplateView):
         return context
     
     def post(self, request, *args, **kwargs):
-        from .forms import InvestmentForm
+        from .forms import InvestmentForm, InvestmentListingForm
         from django.contrib import messages
+
+        if request.POST.get('action') == 'create_listing':
+            listing_form = InvestmentListingForm(request.POST)
+            if listing_form.is_valid():
+                listing = listing_form.save(commit=False)
+                listing.status = 'active'
+                listing.save()
+                messages.success(request, f'Active investment listing created for {listing.property_obj.title}. The property is now available in Create Investment.')
+            else:
+                messages.error(request, f'Could not create investment listing: {listing_form.errors.as_text()}')
+            return redirect('admin_dash:investment-management-page')
         
         form = InvestmentForm(request.POST)
         
@@ -434,7 +446,12 @@ class InvestmentManagementView(AdminDashboardMixin, TemplateView):
                 f"Investment created successfully! {investment.investor.username} invested ${investment.amount} in {investment.listing.property_obj.title}"
             )
         else:
-            messages.error(request, f"Error creating investment: {form.errors}")
+            error_text = '; '.join(
+                str(error)
+                for field_errors in form.errors.values()
+                for error in field_errors
+            )
+            messages.error(request, f"Error creating investment: {error_text}")
         
         return redirect('admin_dash:investment-management-page')
 
@@ -677,7 +694,11 @@ class AdminPropertyListView(AdminDashboardMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        properties = Property.objects.filter(is_admin_list=True).order_by('-created_at')
+        sort_order = self.request.GET.get('sort', 'newest')
+        if sort_order not in ('newest', 'oldest'):
+            sort_order = 'newest'
+        ordering = '-created_at' if sort_order == 'newest' else 'created_at'
+        properties = Property.objects.filter(is_admin_list=True).order_by(ordering)
 
         status_filter = self.request.GET.get('status', '')
         if status_filter:
@@ -686,6 +707,7 @@ class AdminPropertyListView(AdminDashboardMixin, TemplateView):
         context['properties'] = properties
         context['total_properties'] = properties.count()
         context['status_filter'] = status_filter
+        context['sort_order'] = sort_order
         return context
 
 

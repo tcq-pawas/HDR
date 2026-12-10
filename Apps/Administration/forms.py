@@ -161,7 +161,8 @@ class InvestmentForm(forms.ModelForm):
     property = forms.ModelChoiceField(
         queryset=Property.objects.filter(status='approved'),
         widget=forms.Select(attrs={'class': 'form-select'}),
-        label='Select Property'
+        label='Select Property',
+        help_text='Only approved properties with an active investment listing are available. Create a listing first if the dropdown is empty.'
     )
     
     amount = forms.DecimalField(
@@ -254,6 +255,44 @@ class InvestmentForm(forms.ModelForm):
             investment.save()
         
         return investment
+
+
+class InvestmentListingForm(forms.ModelForm):
+    """Create an active investment listing for an approved property."""
+
+    class Meta:
+        model = InvestmentListing
+        fields = [
+            'property_obj', 'title', 'description', 'investment_type',
+            'total_investment_needed', 'minimum_investment',
+            'expected_roi_percentage', 'investment_term_months',
+        ]
+        widgets = {
+            'property_obj': forms.Select(attrs={'class': 'form-select'}),
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'investment_type': forms.Select(attrs={'class': 'form-select'}),
+            'total_investment_needed': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0.01'}),
+            'minimum_investment': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0.01'}),
+            'expected_roi_percentage': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
+            'investment_term_months': forms.NumberInput(attrs={'class': 'form-control', 'min': '1'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['property_obj'].queryset = Property.objects.filter(status='approved').order_by('title')
+        self.fields['property_obj'].label = 'Select Approved Property'
+
+    def clean(self):
+        cleaned_data = super().clean()
+        total = cleaned_data.get('total_investment_needed')
+        minimum = cleaned_data.get('minimum_investment')
+        property_obj = cleaned_data.get('property_obj')
+        if property_obj and InvestmentListing.objects.filter(property_obj=property_obj, status='active').exists():
+            self.add_error('property_obj', 'This property already has an active investment listing.')
+        if total is not None and minimum is not None and minimum > total:
+            self.add_error('minimum_investment', 'Minimum investment cannot exceed the total investment needed.')
+        return cleaned_data
 
 from Apps.Agent.models import Communication
 
