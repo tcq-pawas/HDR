@@ -72,21 +72,6 @@ def manage_master_features(request):
     return render(request, "subscriptions/master_feature_list.html", context)
 
 
-def _ensure_plan_features_exist(plan):
-    """Helper function to ensure all active Master Features exist in SubscriptionPlanFeature for the given plan."""
-    master_features = PlanFeature.objects.filter(is_active=True).order_by("display_order")
-    for master in master_features:
-        SubscriptionPlanFeature.objects.get_or_create(
-            plan=plan,
-            feature=master,
-            defaults={
-                "is_available": True,
-                "feature_value": "",
-                "display_order": master.display_order,
-            }
-        )
-
-
 @role_required(['admin'])
 def add_subscription_plan(request):
     """Add page - create a plan along with its pricing rows and feature rows in one go."""
@@ -123,7 +108,7 @@ def add_subscription_plan(request):
             SubscriptionPlan, SubscriptionPlanFeature,
             form=SubscriptionPlanFeatureForm,
             extra=master_features.count(),
-            can_delete=False,
+            can_delete=True,
         )
         feature_formset = TempFeatureFormSet()
         # Pre-fill initial data so template shows feature name/checkbox properly
@@ -140,6 +125,7 @@ def add_subscription_plan(request):
         "pricing_formset": pricing_formset,
         "feature_formset": feature_formset,
         "master_features": PlanFeature.objects.filter(is_active=True).order_by("display_order"),
+        "available_features": PlanFeature.objects.none(),
         "page_title": "Add Subscription Plan",
         "is_edit": False,
     }
@@ -151,9 +137,6 @@ def edit_subscription_plan(request, pk):
     """Edit page - update a plan, its pricing rows and its feature rows together."""
     plan = get_object_or_404(SubscriptionPlan, pk=pk)
     
-    # Ensure every active master feature has a row for this plan
-    _ensure_plan_features_exist(plan)
-
     if request.method == "POST":
         form = SubscriptionPlanForm(request.POST, request.FILES, instance=plan)
         pricing_formset = PlanPricingFormSet(request.POST, request.FILES, instance=plan)
@@ -172,10 +155,16 @@ def edit_subscription_plan(request, pk):
         pricing_formset = PlanPricingFormSet(instance=plan)
         feature_formset = SubscriptionPlanFeatureFormSet(instance=plan)
 
+    attached_feature_ids = set(plan.features.values_list("feature_id", flat=True))
+    available_features = PlanFeature.objects.filter(is_active=True).exclude(
+        pk__in=attached_feature_ids
+    ).order_by("display_order", "name")
+
     context = {
         "form": form,
         "pricing_formset": pricing_formset,
         "feature_formset": feature_formset,
+        "available_features": available_features,
         "plan": plan,
         "page_title": f"Edit Plan - {plan.name}",
         "is_edit": True,

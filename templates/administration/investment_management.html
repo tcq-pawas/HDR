@@ -11,15 +11,6 @@
 {% block content %}
 <div class="investment-page">
 
-{% if messages %}
-{% for message in messages %}
-<div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-    {{ message }}
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-{% endfor %}
-{% endif %}
-
 <!-- Statistics Cards -->
 
 <div class="row mb-4 statistics-card-box">
@@ -159,6 +150,12 @@
                     <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#createInvestmentModal">
 
                         <i class="fas fa-plus"></i> Add Investment
+
+                    </button>
+
+                    <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#createInvestmentListingModal">
+
+                        <i class="fas fa-list"></i> Add Investment Listing
 
                     </button>
 
@@ -466,6 +463,8 @@
 
                         {{ form.property }}
 
+                        {% if form.property.help_text %}<div class="form-text">{{ form.property.help_text }}</div>{% endif %}
+
                         {% if form.property.errors %}
 
                         <div class="text-danger small">{{ form.property.errors }}</div>
@@ -532,6 +531,35 @@
 
     </div>
 
+</div>
+
+<div class="modal fade" id="createInvestmentListingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create Investment Listing</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small">Create an active listing for an approved property. It will then appear in the Create Investment property dropdown.</p>
+                <form method="post" action="{% url 'admin_dash:investment-management-page' %}" id="investmentListingForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_listing">
+                    {% for field in listing_form %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+                        </div>
+                    {% endfor %}
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" form="investmentListingForm" class="btn btn-primary">Create Listing</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 </div>

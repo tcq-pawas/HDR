@@ -1,0 +1,63 @@
+{% extends "agent/agent_base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | HHectare{% endblock %}
+
+{% block breadcrumb_items %}
+<a href="{% url 'agent:reviews' %}">Reviews</a>
+<i class="bi bi-chevron-right breadcrumb-separator"></i>
+<span>Review Details</span>
+{% endblock %}
+
+{% block content %}
+<div class="premium-container">
+    <div class="premium-header">
+        <div class="header-content">
+            <div class="header-title">
+                <h1>Review Details</h1>
+                <p class="header-subtitle">Customer feedback submitted for your profile</p>
+            </div>
+            <a href="{% url 'agent:reviews' %}" class="premium-btn secondary">
+                <i class="bi bi-arrow-left"></i>
+                <span>Back to Reviews</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm p-4">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#6AAE48 0%,#005427 100%);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0;">{{ review.reviewer_name|slice:":1"|upper }}</div>
+            <div>
+                <h2 class="h5 mb-1">{{ review.reviewer_name }}</h2>
+                <div class="text-muted small">Submitted {{ review.created_at|date:"M d, Y" }}</div>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <strong>Rating:</strong>
+            <span class="ms-2 text-warning">
+                {% for star in "12345" %}
+                    {% if forloop.counter <= review.rating %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}
+                {% endfor %}
+            </span>
+            <span class="text-muted ms-2">{{ review.rating }}/5</span>
+        </div>
+
+        <div>
+            <strong>Review:</strong>
+            <p class="mt-2 mb-0" style="white-space: pre-wrap;">{{ review.review_text }}</p>
+        </div>
+
+        {% if review.reviewer_email %}
+        <div class="mt-4 text-muted small">
+            <strong>Reviewer Email:</strong> {{ review.reviewer_email }}
+        </div>
+        {% endif %}
+        {% if review.reviewer_phone %}
+        <div class="mt-2 text-muted small">
+            <strong>Reviewer Phone:</strong> {{ review.reviewer_phone }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

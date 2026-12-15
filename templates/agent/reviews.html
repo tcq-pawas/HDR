@@ -85,11 +85,9 @@
                         <td class="review-text-cell">{{ review.review_text|truncatewords:15 }}</td>
                         <td class="date-cell">{{ review.created_at|date:"M d, Y" }}</td>
                         <td class="action-cell">
-                            <div class="action-menu">
-                                <button class="action-btn" title="More actions">
-                                    <i class="bi bi-three-dots-vertical"></i>
-                                </button>
-                            </div>
+                            <a class="action-btn" href="{% url 'agent:review_detail' review.id %}" title="View review" aria-label="View review">
+                                <i class="bi bi-eye"></i>
+                            </a>
                         </td>
                     </tr>
                     {% endfor %}

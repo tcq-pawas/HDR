@@ -187,6 +187,7 @@
                 <div class="col-md-4">
                     <label class="form-label">Badge Text</label>
                     {{ form.badge_text }}
+                    {{ form.badge_text.errors }}
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Badge Image</label>
@@ -196,6 +197,7 @@
                 <div class="col-md-4">
                     <label class="form-label">Short Description</label>
                     {{ form.short_description }}
+                    {{ form.short_description.errors }}
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Button Text</label>
@@ -204,6 +206,7 @@
                 <div class="col-md-3">
                     <label class="form-label">Button URL</label>
                     {{ form.button_url }}
+                    {{ form.button_url.errors }}
                 </div>
                 <div class="col-md-3 mt-4">
                     <div class="form-check d-inline-block">
@@ -294,7 +297,7 @@
                         <div>Feature</div>
                         <div>Value</div>
                         <!-- <div>Avail</div> -->
-                        <div>Remove</div>
+                        <div>Remove from plan</div>
                     </div>
                     <div class="features-grid" id="featuresColLeft"></div>
                 </div>
@@ -303,10 +306,22 @@
                         <div>Feature</div>
                         <div>Value</div>
                         <!-- <div>Avail</div> -->
-                        <div>Remove</div>
+                        <div>Remove from plan</div>
                     </div>
                     <div class="features-grid" id="featuresColRight"></div>
                 </div>
+            </div>
+
+            <div class="d-flex gap-2 align-items-center mt-3">
+                <select id="addPlanFeatureSelect" class="form-select" style="max-width:420px;">
+                    <option value="">Add a feature to this plan</option>
+                    {% for feature in available_features %}
+                    <option value="{{ feature.pk }}">{{ feature.name }}</option>
+                    {% endfor %}
+                </select>
+                <button type="button" id="addPlanFeatureBtn" class="btn btn-outline-primary">
+                    <i class="fas fa-plus"></i> Add Feature
+                </button>
             </div>
 
             <!-- Hidden source — JS splits into the two columns above -->
@@ -315,6 +330,7 @@
                 <div class="feature-form-row" data-feature-row>
                     {% for hidden in fform.hidden_fields %}{{ hidden }}{% endfor %}
                     {{ fform.feature.as_hidden }}
+                    <span style="display:none;">{{ fform.DELETE }}</span>
                     <div class=" feature-name"> 
                         {{ fform.is_available }}
                         <span > 
@@ -329,8 +345,7 @@
                     <div>
                         {{ fform.feature_value }}</div>
                     <div class="d-flex align-items-center justify-content-center">
-                        <button type="button" class="btn btn-sm btn-outline-danger" title="Mark unavailable"
-                            onclick="markUnavailable(this)">
+                        <button type="button" class="btn btn-sm btn-outline-danger remove-plan-feature-btn" title="Remove from this plan">
                             <i class="fas fa-trash-alt"></i>
                         </button>
                     </div>
@@ -375,6 +390,20 @@
     </tbody>
 </table>
 
+<div id="featureEmptyFormRow" class="feature-form-row" data-feature-row style="display:none;">
+    {% for hidden in feature_formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+    {{ feature_formset.empty_form.feature.as_hidden }}
+    <span style="display:none;">{{ feature_formset.empty_form.DELETE }}</span>
+    <div class="feature-name">
+        {{ feature_formset.empty_form.is_available }}
+        <span class="new-feature-name"></span>
+    </div>
+    <div>{{ feature_formset.empty_form.feature_value }}</div>
+    <div class="d-flex align-items-center justify-content-center">
+        <button type="button" class="btn btn-sm btn-outline-danger remove-plan-feature-btn" title="Remove from this plan"><i class="fas fa-trash-alt"></i></button>
+    </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -382,7 +411,7 @@ document.addEventListener('DOMContentLoaded', function () {
         cb.classList.add('avail-checkbox');
     });
 
-    // Pricing formset only — features have no add/remove now
+    // Pricing formset
     const addBtn = document.getElementById('addPricingBtn');
     const tableBody = document.getElementById('pricingTableBody');
     const emptyRow = document.getElementById('pricingEmptyFormRow');
@@ -414,19 +443,49 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    const featureSelect = document.getElementById('addPlanFeatureSelect');
+    const addFeatureBtn = document.getElementById('addPlanFeatureBtn');
+    const featureTotalForms = document.querySelector('input[name="features-TOTAL_FORMS"]');
+    const featureEmptyRow = document.getElementById('featureEmptyFormRow');
+    const featureColumns = [document.getElementById('featuresColLeft'), document.getElementById('featuresColRight')];
+
+    if (featureSelect && addFeatureBtn && featureTotalForms && featureEmptyRow) {
+        addFeatureBtn.addEventListener('click', function () {
+            const featureId = featureSelect.value;
+            if (!featureId) return;
+            const featureName = featureSelect.options[featureSelect.selectedIndex].text;
+            const index = Number(featureTotalForms.value);
+            const row = featureEmptyRow.cloneNode(true);
+            row.removeAttribute('id');
+            row.style.display = '';
+            row.innerHTML = row.innerHTML.replaceAll('__prefix__', index);
+            row.querySelector('input[name$="-feature"]').value = featureId;
+            row.querySelector('.new-feature-name').textContent = featureName;
+            row.querySelector('input[name$="-is_available"]').checked = true;
+            row.querySelector('input[name$="-feature_value"]').required = false;
+            featureColumns[featureColumns[0].children.length <= featureColumns[1].children.length ? 0 : 1].appendChild(row);
+            featureTotalForms.value = index + 1;
+            featureSelect.options[featureSelect.selectedIndex].remove();
+            featureSelect.value = '';
+            row.querySelector('input[name$="-is_available"]').classList.add('avail-checkbox');
+        });
+    }
+
+    document.getElementById('featuresColumnsWrap')?.addEventListener('click', function (event) {
+        const button = event.target.closest('.remove-plan-feature-btn');
+        if (!button) return;
+        const row = button.closest('[data-feature-row]');
+        const deleteField = row?.querySelector('input[name$="-DELETE"]');
+        if (deleteField) {
+            deleteField.checked = true;
+            row.style.display = 'none';
+        }
+    });
+
     if (tableBody && tableBody.children.length === 0 && addBtn) {
         addBtn.click();
     }
 });
-
-function markUnavailable(btn) {
-        const row = btn.closest('.feature-form-row');
-        if (!row) return;
-        const checkbox = row.querySelector('input[type="checkbox"][name$="-is_available"]');
-        if (checkbox) {
-            checkbox.checked = false;
-        }
-    }
 
 document.addEventListener('DOMContentLoaded', function () {
     const source = document.getElementById('featuresSource');

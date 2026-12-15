@@ -80,7 +80,8 @@
                     <div class="properties-sort-dropdown">
                         <!-- Hidden native select keeps the form semantics/value intact. -->
                         <select class="properties-sort-native" tabindex="-1" aria-hidden="true">
-                            <option value="newest" selected>Date Added (Newest)</option>
+                            <option value="newest" {% if sort_order == 'newest' %}selected{% endif %}>Date Added (Newest)</option>
+                            <option value="oldest" {% if sort_order == 'oldest' %}selected{% endif %}>Date Added (Oldest)</option>
                         </select>
 
                         <button
@@ -89,17 +90,28 @@
                             aria-haspopup="listbox"
                             aria-expanded="false"
                         >
-                            <span class="properties-sort-value">Date Added (Newest)</span>
+                            <span class="properties-sort-value">{% if sort_order == 'oldest' %}Date Added (Oldest){% else %}Date Added (Newest){% endif %}</span>
                             <i class="fas fa-chevron-down"></i>
                         </button>
 
                         <div class="properties-sort-menu" role="listbox">
                             <button
                                 type="button"
-                                class="properties-sort-option active"
+                                class="properties-sort-option {% if sort_order == 'newest' %}active{% endif %}"
                                 data-value="newest"
+                                role="option"
+                                aria-selected="{% if sort_order == 'newest' %}true{% else %}false{% endif %}"
                             >
                                 Date Added (Newest)
+                            </button>
+                            <button
+                                type="button"
+                                class="properties-sort-option {% if sort_order == 'oldest' %}active{% endif %}"
+                                data-value="oldest"
+                                role="option"
+                                aria-selected="{% if sort_order == 'oldest' %}true{% else %}false{% endif %}"
+                            >
+                                Date Added (Oldest)
                             </button>
                         </div>
                     </div>
@@ -212,7 +224,7 @@
                             <!-- LOCATION -->
 
                             <td>
-                                {{ property.location }}
+                                {{ property.location|default:"N/A" }}
                             </td>
 
 
@@ -373,6 +385,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
             option.classList.add("active");
             closeDropdown();
+
+            const params = new URLSearchParams(window.location.search);
+            params.set("sort", value);
+            window.location.search = params.toString();
         });
     });
 

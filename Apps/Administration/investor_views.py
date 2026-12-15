@@ -39,8 +39,18 @@ class InvestorCreateView(AdminDashboardMixin, TemplateView):
         first_name = request.POST.get('first_name', '')
         last_name = request.POST.get('last_name', '')
         email = request.POST.get('email', '')
-        phone = request.POST.get('phone', '')
+        phone = (request.POST.get('phone') or '').strip()
         status = request.POST.get('status', 'active')
+
+        if not phone:
+            messages.error(request, "Mobile number is required.")
+            return self.get(request, *args, **kwargs)
+        if not phone.isdigit() or len(phone) != 10:
+            messages.error(request, "Mobile number must be exactly 10 digits.")
+            return self.get(request, *args, **kwargs)
+        if InvestorProfile.objects.filter(phone=phone).exists():
+            messages.error(request, "This mobile number is already registered to another investor.")
+            return self.get(request, *args, **kwargs)
 
         if not email:
             messages.error(request, "Email is required.")
@@ -129,12 +139,23 @@ class InvestorUpdateView(AdminDashboardMixin, TemplateView):
                 return redirect('admin_dash:investor-update', pk=profile.pk)
             user.email = new_email
             
+        phone = (request.POST.get('phone') or '').strip()
+        if not phone:
+            messages.error(request, "Mobile number is required.")
+            return redirect('admin_dash:investor-update', pk=profile.pk)
+        if not phone.isdigit() or len(phone) != 10:
+            messages.error(request, "Mobile number must be exactly 10 digits.")
+            return redirect('admin_dash:investor-update', pk=profile.pk)
+        if InvestorProfile.objects.filter(phone=phone).exclude(pk=profile.pk).exists():
+            messages.error(request, "This mobile number is already registered to another investor.")
+            return redirect('admin_dash:investor-update', pk=profile.pk)
+
         user.first_name = request.POST.get('first_name', user.first_name)
         user.last_name = request.POST.get('last_name', user.last_name)
         user.is_active = (request.POST.get('status') == 'active')
         user.save()
         
-        profile.phone = request.POST.get('phone', profile.phone)
+        profile.phone = phone
         profile.company_name = request.POST.get('company_name', profile.company_name)
         profile.save()
         

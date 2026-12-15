@@ -4,7 +4,7 @@ import secrets
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.mail import send_mail
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
@@ -33,14 +33,22 @@ def _log_invitation_event(user, action_type, description, request=None):
 
 def _unique_username_from_email(email):
     base = email.split("@")[0][:120] or "agent"
-    # Prefer alphanumeric usernames
     base = "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in base)
-    username = base
+
+    candidate = base
     counter = 1
-    while User.objects.filter(username=username).exists():
-        username = f"{base}{counter}"
+    while User.objects.filter(username=candidate).exists():
+        candidate = f"{base}{counter}"
         counter += 1
-    return username
+
+        # Random suffix absorbs concurrent-create races where both callers
+        # select the same numeric candidate before either insert commits.
+        if counter > 100:
+            candidate = f"{base}_{secrets.token_hex(4)}"[:150]
+            if not User.objects.filter(username=candidate).exists():
+                break
+
+    return candidate
 
 
 def generate_temporary_password(length=20):
@@ -159,14 +167,31 @@ def create_agent_invitation(
         agent.set_password(temp_password)
         agent.save(update_fields=["first_name", "last_name", "password"])
     else:
-        agent = User.objects.create_user(
-            username=_unique_username_from_email(email),
-            email=email,
-            password=temp_password,
-            first_name=first_name,
-            last_name=last_name,
-            is_active=False,  # activated after invitation acceptance
-        )
+        try:
+            with transaction.atomic():
+                agent = User.objects.create_user(
+                    username=_unique_username_from_email(email),
+                    email=email,
+                    password=temp_password,
+                    first_name=first_name,
+                    last_name=last_name,
+                    is_active=False,  # activated after invitation acceptance
+                )
+        except IntegrityError:
+            agent = User.objects.filter(email__iexact=email).first()
+            if not agent:
+                raise ValueError(
+                    "This invitation could not be created because the account username "
+                    "is already in use. Please retry."
+                )
+            if agent.is_active:
+                raise ValueError(
+                    "This email is already associated with an active user account."
+                )
+            agent.first_name = first_name
+            agent.last_name = last_name
+            agent.set_password(temp_password)
+            agent.save(update_fields=["first_name", "last_name", "password"])
 
     assign_user_group(agent, "agent")
 
