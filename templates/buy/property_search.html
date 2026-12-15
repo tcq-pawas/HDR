@@ -31,6 +31,8 @@
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 16px;
+        margin-left:18px;
+        margin-right:10px;
     }
 
     .property-card-actions {
@@ -117,6 +119,7 @@
         margin-top: 12px;
     }
 
+    .property-area-span,
     .property-card-meta span {
         display: inline-flex;
         flex: 0 0 auto;
@@ -192,17 +195,38 @@
         border-bottom: 1px solid #f1f5f9;
     }
 
+    #location-search::placeholder {
+        font-size: 0.9rem;   
+        opacity: 1;
+        color:#A1A1AA;          
+    }
+
+    .location-input-icon {
+    position: absolute;
+    left: 14px;
+    top: 20px;                 
+    transform: translateY(-50%);
+    color:  #A1A1AA;            
+    font-size: 1rem;
+    pointer-events: none;       
+    z-index: 2;
+}
+
+#location-search {
+    padding-left: 38px !important;   
+}
+
     .search-submit-btn {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        height: 52px;
-        padding: 0 24px;
+        height: 40px;
+        padding: 0 12px;
         background: #0F6A3C;
         color: white;
         border: none;
         border-radius: 12px;
-        font-weight: 600;
+        font-weight: 500;
         font-size: 0.95rem;
         cursor: pointer;
         transition: 0.2s;
@@ -222,20 +246,8 @@
 
     .search-form-row {
         display: grid;
-        gap: 16px;
-        align-items: end;
-    }
-
-    .search-form-row:first-child {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .search-form-row:nth-child(2) {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .search-form-field {
-        min-width: 0;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 10px;
     }
 
     .search-form-actions {
@@ -248,26 +260,19 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        height: 52px;
-        padding: 0 24px;
+        height: 40px;
+        padding: 2px 12px;
         background: white;
         color: #0F6A3C;
         border: 1px solid #0F6A3C;
         border-radius: 12px;
-        font-weight: 600;
-        font-size: 0.95rem;
+        font-weight: 500;
+        font-size: 0.85rem;
         text-decoration: none;
         transition: 0.2s;
     }
 
     .clear-filters-btn:hover {
-        background: #f0f9f4;
-    }
-    
-    /* Button hover effects */
-    .share-btn:hover {
-        border-color: #0F6A3C;
-        color: #0F6A3C;
         background: #f0f9f4;
     }
     
@@ -289,7 +294,14 @@
         background: #d9a000;
         transform: translateY(-1px);
     }
-    
+
+    .form-agri-land-headline {
+       width:100%;
+       font-weight: 700;
+       color: #1a2e2a;
+       padding-top: 10px;
+    }
+
     /* Map control button hover */
     .map-control-btn:hover {
         background: #0F6A3C;
@@ -341,10 +353,11 @@
 
     /* Property grid container */
     .property-grid-main-container {
-        padding:54px 24px;
         display: grid;
-        grid-template-columns: 38% 60%;
-        gap: 30px ;
+        grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+        gap: 16px;
+        padding: 0 14px 0 0;
+        margin-bottom: 40px;
     }   
     
     .properties-grid-container {
@@ -357,22 +370,22 @@
              display: flex;
              align-items: center;
              justify-content: space-between;
-             gap: 12px;
              width: 100%;
              flex-wrap: nowrap;
-             padding: 10px 20px;
+             padding-left: 0;  
     }
 
     .result-container {
          display: inline-flex;
          align-items: center;
-         background: #0F6A3C;
-         color: white;
-         padding: 8px 16px;
+         color: #52635a;
+         padding: 4px 10px;
          border-radius: 999px;
-         font-size: 12px;
-         font-weight: 700;
+         font-size: 14px;
+         font-weight: 600;
          white-space: nowrap;
+         background: #f0f9f4;
+         color: #0F6A3C;
      }
 
     .sort-form {
@@ -416,6 +429,251 @@
         pointer-events: none;
     }
 
+    .agri-land-header{
+        display: flex;
+        position: static;
+        flex: none;
+        z-index: 20;
+        background: var(--bg, #fafaf7);
+        margin-bottom: 0 !important;
+        padding: 12px 16px;
+        border-bottom: 1px solid #e2e8f0;
+        border-top-left-radius:4px;
+        border-top-right-radius:4px;
+    }
+
+    .property-grid-main-container {
+    --panel-height: calc(100vh - 200px);  
+    align-items: start;                 
+}
+
+.map-panel,
+.form-agri-land-for-sale {
+    height: var(--panel-height);
+    min-height: 500px;
+}
+
+
+.map-panel > iframe {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    aspect-ratio: auto !important;
+    border: 0;
+    display: block;
+}
+
+    .form-agri-land-for-sale {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 0;
+        width: 100%;
+    }
+
+    .listing-scroll {
+        flex: 1 1 auto;
+        min-height: 0;                    
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        padding: 16px 4px 16px 0; 
+        background:white;          
+    }
+
+    .sort-toggle {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #00755e;         
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sort-toggle .bi { 
+    font-size: 1rem;
+    -webkit-text-stroke: 0.4px currentColor;
+}
+
+.sort-menu .dropdown-item.active,
+.sort-menu .dropdown-item:active {
+    background-color: #e6f3f0;
+    color: #00755e;
+    font-weight: 600;
+}
+
+.search-form-field select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    width: 100%;   
+    background-color: #f8fafc !important;
+    color: #374151;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='3,6 8,11 13,6'/></svg>") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 12px center !important;  
+    background-size: 12px !important;
+    text-overflow: ellipsis;
+}
+
+.sort-form .sort-select::picker-icon,
+.search-form-field select.area-select::picker-icon {
+    display: none;
+}
+ 
+.sort-form .sort-select,
+.sort-form .sort-select::picker(select) ,
+.search-form-field select.area-select,
+.search-form-field select.area-select::picker(select) {
+    appearance: base-select;
+}
+
+.search-form-field select.area-select {
+    display: flex;
+    align-items: center;
+    border: 1px solid #e2e8f0;
+}
+
+/* dropdown panel */
+.sort-form .sort-select::picker(select) ,
+.search-form-field select.area-select::picker(select) {
+     margin-top: 6px;
+     padding: 10px;
+     min-width: 220px;
+     background: #fff;
+     border: 1px solid #e5e7eb;
+     border-radius: 16px;
+     box-shadow: 0 8px 30px rgba(15, 23, 42, 0.12);
+}
+
+.sort-form .sort-select option,
+.search-form-field select.area-select option {
+     padding: 8px 16px;
+     border-radius: 12px;
+     background: transparent;
+     color: #1f2937;
+     font-size: 0.8rem;
+     font-weight: 400;
+     cursor: pointer;
+     transition: background .15s, color .15s;
+}
+
+.sort-form .sort-select option::checkmark,
+.search-form-field select.area-select option::checkmark {
+    display: none;
+}
+
+/* hover / focus: light green */
+.search-form-field select.area-select option:hover,
+.search-form-field select.area-select option:focus,
+.search-form-field select.area-select option:focus-visible,
+.search-form-field select.area-select option:active,
+.sort-form .sort-select option:hover,
+.sort-form .sort-select option:focus,
+.sort-form .sort-select option:focus-visible,
+.sort-form .sort-select option:active  {
+        background: #f0f9f4 !important;
+        color: #0F6A3C !important;
+        outline: none;
+}
+
+.sort-form .sort-select option:checked ,
+.search-form-field select.area-select option:checked {
+    background: #dcfce7;
+    color: #047857;
+    font-weight: 600;
+}
+
+.sort-form .sort-select option:checked:hover,
+.search-form-field select.area-select option:checked:hover {
+    background: #d1fae5 !important;
+    color: #047857 !important;
+}
+
+.search-form-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.search-form-top .location-autocomplete-wrap {
+    flex: 1;
+    min-width: 0;
+}
+
+.sort-select{
+   padding-top:7px;
+}
+
+.property-card-tag {
+    position: absolute !important;
+    top: 12px;
+    left: 12px;
+    z-index: 6;
+    background: #fff;
+    color: #0F6A3C;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 7px 14px;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
+.property-card-price {
+    position: absolute !important;
+    bottom: 12px;
+    left: 12px;
+    z-index: 6;
+    background: rgba(20, 20, 20, 0.92);
+    color: #fff !important;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 9px 14px;
+    border-radius: 12px;
+}
+
+.property-card-actions .share-btn {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    color: #53635c;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.share-btn:hover {
+    color: white;
+    background: #0F6A3C;;
+}
+
+
+.property-listing-card { cursor: pointer; }
+.property-listing-card:focus-visible {
+    outline: 2px solid #0F6A3C;
+    outline-offset: 2px;
+}
+
+.search-form-field .location-autocomplete-wrap{
+   width: 60%;
+}
+
+.floating-search-container {
+    padding: 28px 34px;
+}
+
     /* Responsive Design */
 
     @media (min-width: 1024px) and (max-width: 1439px) {
@@ -443,6 +701,10 @@
         }
     }
     
+    @media (max-width: 1023px) {
+    .search-form-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
     @media (max-width: 992px) {
         /* Map moves below filters on tablet */
         .properties-grid {
@@ -459,14 +721,6 @@
             height: 400px !important;
         }
 
-        /* Search form adjusts for tablet */
-        .search-form-row:first-child {
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        }
-
-        .search-form-row:nth-child(2) {
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        }
     }
     
     @media (max-width: 768px) {
@@ -480,7 +734,6 @@
 
         /* Single column on mobile */
         .properties-grid {
-            /* grid-template-columns: 1fr !important; */
             gap: 16px !important;
         }
 
@@ -494,22 +747,38 @@
         .search-form {
             gap: 12px !important;
         }
-
-        .search-form-row {
-            display: flex !important;
-            flex-direction: column !important;
-            gap: 12px !important;
+ 
+        .search-form-row { 
+            grid-template-columns: repeat(2, minmax(0, 1fr)); 
+            gap:10px;
         }
 
-        .search-form-field {
-            width: 100% !important;
-            min-width: 100% !important;
+        .search-form-top {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+        }
+
+        .search-form-top .location-autocomplete-wrap {
+            flex: none;
+            width: 100%;
         }
 
         .search-form-actions {
-            width: 100% !important;
-            margin-left: 0 !important;
-            flex-direction: column !important;
+            width: 100%;
+            flex-direction: row;
+            gap: 10px;
+        }
+
+        .search-form-actions .search-submit-btn,
+        .search-form-actions .clear-filters-btn {
+            flex: 1;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .property-grid-main-container{ 
+            padding:0 14px;
         }
 
         .search-form-actions .search-submit-btn,
@@ -590,8 +859,7 @@
             grid-template-columns: 1fr !important;
         }
         .property-grid-main-container {
-             grid-template-columns: 1fr;
-            /* grid-template-columns: 38% 60%; */
+            grid-template-columns: 1fr;
         }
         .properties-grid-container {
             grid-template-columns: repeat(2, 1fr);
@@ -606,7 +874,29 @@
 
     }    
     
+    @media (max-width: 664px){
+        .agri-land-header{
+          flex-direction : column
+        } 
+        .form-agri-land-headline{
+            text-align:center;
+        }
+    }
+
     @media (max-width: 480px) {
+
+        #property-filter-box { padding: 14px 12px; }
+
+        .search-form-field select {
+           font-size: 0.85rem !important;
+           padding-left: 10px !important;
+           padding-right: 28px !important;
+        }
+
+        .floating-search-container{
+            padding:28px 16px;
+        }
+
         .property-card-media {
             height: 180px;
         }
@@ -692,103 +982,111 @@
 {% block content %}
 <div style="background: #FAFAF7; min-height: 100vh;">
     <!-- Floating Search Panel -->
-    <div style="padding: 0 24px; position: relative; margin-top: -60px; z-index: 10;">
-        <div style="background: white; border-radius: 18px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);" id="property-filter-box">
-            <form method="get" class="search-form">
-                <div class="search-form-row">
-                    <!-- Location -->
-                    <div class="search-form-field location-autocomplete-wrap">
-                        <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Location</label>
-                        <input type="text" id="location-search" name="location" placeholder="Search locations..." value="{{ filters.location }}" autocomplete="off" style="width: 100%; height: 52px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 16px; font-size: 0.95rem; font-weight: 500; background: #f8fafc; transition: 0.2s;" >
-                        <div id="location-suggestions" class="location-suggestions" role="listbox"></div>
+    <div style=" position: relative; z-index: 10;">
+        <div class="floating-search-container" style="border: 0 solid #e5e7eb; background: white; margin:-30px 0 38px 0; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.08)" id="property-filter-box" id="property-filter-box">
+            <form method="get">
+                <div class="search-form">   
+              
+                    <div class="search-form-top">
+
+                        <!-- Location -->
+                        <div class="search-form-field location-autocomplete-wrap">
+                            <i class="bi bi-geo-alt-fill location-input-icon"></i>
+                            <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color:  #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;    ">Location</label> -->
+                            <input type="text" id="location-search" name="location" placeholder="Search locations across India" value="{{ filters.location }}" autocomplete="off" style="width: 100%; height: 40px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;" >
+                            <div id="location-suggestions" class="location-suggestions" role="listbox"></div>
+                        </div>
+
+                        <div class="search-form-actions">
+                            <button type="submit" class="search-submit-btn">
+                                <i class="bi bi-search"></i> Search
+                            </button>
+                            <a href="{% url 'buy:property_search' %}" class="clear-filters-btn">
+                                <i class="bi bi-x-circle"></i> Clear Filters
+                            </a>
+                       </div>
                     </div>
-                    <!-- Price -->
-                    <div class="search-form-field">
-                        <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Price</label>
-                        <select id="price-select-box" name="price_range" style="width: 100%; height: 52px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 16px; font-size: 0.95rem; font-weight: 500; background: #f8fafc; transition: 0.2s;">
-                            <option value="">All Prices</option>
-                            <option value="under_10_lac" {% if filters.price_range == 'under_10_lac' %}selected{% endif %}>Under ₹10 Lac</option>
-                            <option value="10_50_lac" {% if filters.price_range == '10_50_lac' %}selected{% endif %}>₹10 Lac - ₹50 Lac</option>
-                            <option value="50_lac_1cr" {% if filters.price_range == '50_lac_1cr' %}selected{% endif %}>₹50 Lac - ₹1 Cr</option>
-                            <option value="1cr_10cr" {% if filters.price_range == '1cr_10cr' %}selected{% endif %}>₹1 Cr - ₹10 Cr</option>
-                            <option value="above_10cr" {% if filters.price_range == 'above_10cr' %}selected{% endif %}>Above ₹10 Cr</option>
-                        </select>
-                    </div>
-                    <!-- Type -->
-                    <div class="search-form-field">
-                        <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Type</label>
-                        <select name="property_type" style="width: 100%; height: 52px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 16px; font-size: 0.95rem; font-weight: 500; background: #f8fafc; transition: 0.2s;">
-                            <option value="">All Types</option>
-                            <option value="Agricultural" {% if filters.property_type == 'Agricultural' %}selected{% endif %}>Agricultural</option>
-                            <option value="Residential" {% if filters.property_type == 'Residential' %}selected{% endif %}>Residential</option>
-                            <option value="Commercial" {% if filters.property_type == 'Commercial' %}selected{% endif %}>Commercial</option>
-                            <option value="Farm Land" {% if filters.property_type == 'Farm Land' %}selected{% endif %}>Farm Land</option>
-                            <option value="Plot" {% if filters.property_type == 'Plot' %}selected{% endif %}>Plot</option>
-                        </select>
-                    </div>
-                    <!-- Area -->
-                    <div class="search-form-field">
-                        <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Area</label>
-                        <select name="area_range" style="width: 100%; height: 52px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 16px; font-size: 0.95rem; font-weight: 500; background: #f8fafc; transition: 0.2s;">
-                            <option value="">All Areas</option>
-                            <option value="1-5" {% if filters.area_range == '1-5' %}selected{% endif %}>1-5</option>
-                            <option value="5-10" {% if filters.area_range == '5-10' %}selected{% endif %}>5-10</option>
-                            <option value="10-20" {% if filters.area_range == '10-20' %}selected{% endif %}>10-20</option>
-                            <option value="20-50" {% if filters.area_range == '20-50' %}selected{% endif %}>20-50</option>
-                            <option value="50+" {% if filters.area_range == '50+' %}selected{% endif %}>50+</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="search-form-row">
-                    <!-- Unit -->
-                    <div class="search-form-field">
-                        <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Unit</label>
-                        <select name="area_unit" style="width: 100%; height: 52px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 16px; font-size: 0.95rem; font-weight: 500; background: #f8fafc; transition: 0.2s;">
+
+
+                    <div class="search-form-row">
+                        <!-- Unit -->
+                        <div class="search-form-field">
+                        <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Unit</label> 1px solid #e2e8f0-->
+                        <select name="area_unit" class="area-select" style="height: 40px;  border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
                             <option value="Acre" {% if filters.area_unit == 'Acre' %}selected{% endif %}>Acre</option>
                             <option value="Bigha" {% if filters.area_unit == 'Bigha' %}selected{% endif %}>Bigha</option>
                             <option value="Hectare" {% if filters.area_unit == 'Hectare' %}selected{% endif %}>Hectare</option>
                             <option value="Sq Ft" {% if filters.area_unit == 'Sq Ft' %}selected{% endif %}>Sq Ft</option>
                             <option value="Sq Yard" {% if filters.area_unit == 'Sq Yard' %}selected{% endif %}>Sq Yard</option>
                         </select>
-                    </div>
-                    <!-- Status -->
-                    <div class="search-form-field">
-                        <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Status</label>
-                        <select name="status" style="width: 100%; height: 52px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 16px; font-size: 0.95rem; font-weight: 500; background: #f8fafc; transition: 0.2s;">
-                            <option value="">All Status</option>
+                        </div>
+                        <!-- Price -->
+                        <div class="search-form-field">
+                        <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Price</label> -->
+                        <select id="price-select-box" class="area-select" name="price_range" style="height:40px; border:1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
+                            <option value="">Prices</option>
+                            <option value="under_10_lac" {% if filters.price_range == 'under_10_lac' %}selected{% endif %}>Under ₹10 Lac</option>
+                            <option value="10_50_lac" {% if filters.price_range == '10_50_lac' %}selected{% endif %}>₹10 Lac - ₹50 Lac</option>
+                            <option value="50_lac_1cr" {% if filters.price_range == '50_lac_1cr' %}selected{% endif %}>₹50 Lac - ₹1 Cr</option>
+                            <option value="1cr_10cr" {% if filters.price_range == '1cr_10cr' %}selected{% endif %}>₹1 Cr - ₹10 Cr</option>
+                            <option value="above_10cr" {% if filters.price_range == 'above_10cr' %}selected{% endif %}>Above ₹10 Cr</option>
+                        </select>
+                        </div>
+                        <!-- Type -->
+                        <div class="search-form-field">
+                        <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Type</label> -->
+                        <select name="property_type" class="area-select" style="height: 40px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
+                            <option value="">Types</option>
+                            <option value="Agricultural" {% if filters.property_type == 'Agricultural' %}selected{% endif %}>Agricultural</option>
+                            <option value="Residential" {% if filters.property_type == 'Residential' %}selected{% endif %}>Residential</option>
+                            <option value="Commercial" {% if filters.property_type == 'Commercial' %}selected{% endif %}>Commercial</option>
+                            <option value="Farm Land" {% if filters.property_type == 'Farm Land' %}selected{% endif %}>Farm Land</option>
+                            <option value="Plot" {% if filters.property_type == 'Plot' %}selected{% endif %}>Plot</option>
+                        </select>
+                        </div>
+                        <!-- Area -->
+                        <div class="search-form-field">
+                        <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Area</label> -->
+                        <select name="area_range" class="area-select" style="height: 40px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
+                            <option value="">Areas</option>
+                            <option value="1-5" {% if filters.area_range == '1-5' %}selected{% endif %}>1-5</option>
+                            <option value="5-10" {% if filters.area_range == '5-10' %}selected{% endif %}>5-10</option>
+                            <option value="10-20" {% if filters.area_range == '10-20' %}selected{% endif %}>10-20</option>
+                            <option value="20-50" {% if filters.area_range == '20-50' %}selected{% endif %}>20-50</option>
+                            <option value="50+" {% if filters.area_range == '50+' %}selected{% endif %}>50+</option>
+                        </select>
+                        </div>
+                        <!-- Status -->
+                        <div class="search-form-field">
+                        <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Status</label> -->
+                        <select name="status" class="area-select" style="height: 40px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
+                            <option value="">Status</option>
                             <option value="Active" {% if filters.status == 'Active' %}selected{% endif %}>Active</option>
                             <option value="Available" {% if filters.status == 'Available' %}selected{% endif %}>Available</option>
                             <option value="Sold" {% if filters.status == 'Sold' %}selected{% endif %}>Sold</option>
                         </select>
-                    </div>
-                    <!-- Sale By -->
-                    <div class="search-form-field">
-                        <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Sale By</label>
-                        <select name="sale_by" style="width: 100%; height: 52px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 16px; font-size: 0.95rem; font-weight: 500; background: #f8fafc; transition: 0.2s;">
-                            <option value="">All</option>
+                        </div>
+                        <!-- Sale By -->
+                        <div class="search-form-field">
+                        <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Sale By</label> -->
+                        <select name="sale_by" class="area-select" style="height: 40px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
+                            <option value="">Sale By</option>
                             <option value="Owner" {% if filters.sale_by == 'Owner' %}selected{% endif %}>Owner</option>
                             <option value="Agent" {% if filters.sale_by == 'Agent' %}selected{% endif %}>Agent</option>
                             <option value="Builder" {% if filters.sale_by == 'Builder' %}selected{% endif %}>Builder</option>
                         </select>
-                    </div>
-                    <div class="search-form-actions">
-                        <button type="submit" class="search-submit-btn">
-                            <i class="bi bi-search"></i> Search
-                        </button>
-                        <a href="{% url 'buy:property_search' %}" class="clear-filters-btn">
-                            <i class="bi bi-x-circle"></i> Clear Filters
-                        </a>
-                    </div>
-                </div>
+                        </div>
+                    </div> 
+                </div>  
             </form>
         </div>
     </div>
 
-    <!-- Main Content: 38% Map, 62% Listings -->
+    <!-- Main Content: Map and Listings -->
     <div class="property-grid-main-container">
         <!-- Map Section -->
-        <div style="position: sticky; top: 24px; height: calc(100vh - 200px); min-height: 500px; border-radius: 18px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-top: 38px;">
-            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2629.518770529693!2d83.37602480010356!3d26.798350293782747!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399145b795d2cae9%3A0x98b3202d1e49fd25!2sHeyDay%20Realty%20Private%20Limited!5e1!3m2!1sen!2sin!4v1790075653843!5m2!1sen!2sin" width="100%" height="100%" style="border:0; display:block;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <div class="map-panel" style=" border-top-right-radius: 4px;border-bottom-right-radius: 4px; position: sticky; top: 24px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2629.518770529693!2d83.37602480010356!3d26.798350293782747!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399145b795d2cae9%3A0x98b3202d1e49fd25!2sHeyDay%20Realty%20Private%20Limited!5e1!3m2!1sen!2sin!4v1790075653843!5m2!1sen!2sin" width="100%" height="100%" style="display:block;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
             <div style="position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 10;">
                 <button class="map-control-btn" id="mapZoomIn" title="Zoom In" style="width: 40px; height: 40px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #0F6A3C; display: flex; align-items: center; justify-content: center;"><i class="bi bi-plus-lg"></i></button>
                 <button class="map-control-btn" id="mapZoomOut" title="Zoom Out" style="width: 40px; height: 40px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #0F6A3C; display: flex; align-items: center; justify-content: center;"><i class="bi bi-dash-lg"></i></button>
@@ -806,8 +1104,8 @@
         <!-- Listing Section -->
         <div class="form-agri-land-for-sale">
             <!-- Listings Header -->
-            <div style="margin-bottom: 24px;">
-                <h1 class="form-agri-land-headline" style="font-family: 'Playfair Display', serif; font-size: 1.5rem; padding-bottom:20px; font-weight: 700; color: #1a2e2a; margin-bottom: 8px; padding-top: 40px;">Farmland and Agriculture Land for Sale</h1>
+            <div class="agri-land-header" style="margin-bottom: 24px; border:1px solid #e5e7eb; background:white; ">
+                <h1 class="form-agri-land-headline" style="font-size:1rem !important;">Farmland and Agriculture Land for Sale</h1>
                 <div class="formland-agr-listing-meta">
                     <div class="result-container">{{ total_results }} Results</div>
                     <form method="get" class="sort-form">
@@ -826,15 +1124,19 @@
                                 </select>
                                 <i class="bi bi-chevron-down sort-select-icon"></i>
                             </div>
-                        </form>
+                    </form>
                 </div>
-            </div>
+            </div> 
 
             <!-- Properties Grid -->
             {% if properties %}
+             <div class="listing-scroll">
                 <div class="properties-grid">
                     {% for property in properties %}
-                        <div class="property-card property-listing-card" data-property-id="{{ property.id }}" style="background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.08); transition: all 0.3s; display: flex; flex-direction: column;">
+                        <div class="property-card property-listing-card" 
+                         data-property-id="{{ property.id }}"
+     data-detail-url="{% url 'buy:property_detail' property.id %}"
+     tabindex="0" role="link" aria-label="View details for {{ property.title|escape }}" style="background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.08); transition: all 0.3s; display: flex; flex-direction: column;">
                             <!-- Image Slider -->
                             <div style="position: relative; height: 170px; overflow: hidden; background: #e2e8f0; display: flex; align-items: center; justify-content: center;">
                                 {% if property.featured_image %}
@@ -851,6 +1153,11 @@
                                 {% else %}
                                     <img src="{% static 'images/house_image.png' %}" alt="{{ property.title }}" loading="lazy" decoding="async">
                                 {% endif %}
+                                
+                                <span class="property-card-tag"><i class="bi bi-tag-fill"></i> {{ property.category|default:property.get_property_type_display }}</span>
+
+                                <!-- <div class="property-card-price" style="font-size: 17px; font-weight: 700; color: #0F6A3C; margin-bottom: 6px;">₹<span class="inr-price-value" data-amount="{{ property.price|floatformat:0 }}">{{ property.price }}</span></div> -->
+
                                 <div class="property-card-actions">
                                     {% if user.is_authenticated %}
                                         <form method="post" action="{% if property.id in saved_property_ids %}{% url 'buy:remove_saved_property' property.id %}{% else %}{% url 'buy:save_property' property.id %}{% endif %}" style="margin: 0;" onclick="event.stopPropagation()">
@@ -865,19 +1172,44 @@
                                             <i class="bi bi-heart"></i>
                                         </a>
                                     {% endif %}
+
+                                    <button type="button" class="share-btn" data-property-title="{{ property.title|escapejs }}" data-property-url="{% url 'buy:property_detail' property.id %}" aria-label="Share {{ property.title|escape }}">
+                                        <i class="bi bi-share"></i> 
+                                    </button>
+
                                 </div>
                             </div>
 
                             <!-- Property Info -->
                             <div style="padding: 12px; flex-grow: 1; display: flex; flex-direction: column;">
-                                <div style="font-size: 17px; font-weight: 700; color: #0F6A3C; margin-bottom: 6px;">₹<span class="inr-price-value" data-amount="{{ property.price|floatformat:0 }}">{{ property.price }}</span></div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom: 15px;">
+                                <div style="font-size: 17px; font-weight: 700; color: #0F6A3C; padding-top:4px;">₹<span class="inr-price-value" data-amount="{{ property.price|floatformat:0 }}">{{ property.price }}</span></div>
+
+                                
+                                <span class="property-area-span"><i class="bi bi-rulers"></i>
+                                        {% if property.total_area %}
+                                            {{ property.total_area|floatformat:-2 }} {{ property.get_area_unit_display|default:property.area_unit|capfirst }}
+                                        {% elif property.area_sqft %}
+                                            {{ property.area_sqft|floatformat:"0" }} Sq Ft
+                                        {% elif property.project_size_acre %}
+                                            {{ property.project_size_acre }} Acre
+                                        {% else %}
+                                            Area not specified
+                                        {% endif %}
+                                </span>  
+                            </div>
+
+                               <div> 
+
                                 <h3 style="font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; color: #1a2e2a; margin: 0 0 5px; line-height: 1.4;">
                                     <a href="{% url 'buy:property_detail' property.id %}" style="color: inherit; text-decoration: none;">{{ property.title }}</a>
                                 </h3>
                                 <div style="font-size: 12px; color: #6b7a7a;">
                                     <i class="bi bi-geo-alt-fill"></i> {{ property.location }}
                                 </div>
-                                <div class="property-card-meta">
+
+                              </div>  
+                                <!-- <div class="property-card-meta">
                                     <span><i class="bi bi-rulers"></i>
                                         {% if property.total_area %}
                                             {{ property.total_area|floatformat:-2 }} {{ property.get_area_unit_display|default:property.area_unit|capfirst }}
@@ -888,50 +1220,25 @@
                                         {% else %}
                                             Area not specified
                                         {% endif %}
-                                    </span>
-                                    <span><i class="bi bi-tag-fill"></i> {{ property.category|default:property.get_property_type_display }}</span>
-                                </div>
-                                <div class="property-card-buttons">
+                                    </span> -->
+                                    <!-- <span><i class="bi bi-tag-fill"></i> {{ property.category|default:property.get_property_type_display }}</span> -->
+                                <!-- </div> -->
+                                <!-- <div class="property-card-buttons">
                                     <a class="property-card-view-details" href="{% url 'buy:property_detail' property.id %}">View Details</a>
-                                    <button type="button" class="share-btn" data-property-title="{{ property.title|escapejs }}" data-property-url="{% url 'buy:property_detail' property.id %}" aria-label="Share {{ property.title|escape }}">
-                                        <i class="bi bi-share"></i> Share
+                                    <button type="button" class="share-btn" data-property-title="{{ property.title|escapejs }}" data-property-url="{% url 'buy:property_detail' property.id %}" aria-label="Share {{ property.title|escape }}" style="border:2px solid red">
+                                        <i class="bi bi-share"></i> 
                                     </button>
-                                </div>
+                                </div> -->
                             </div>
                         </div>
                     {% endfor %}
                 </div>
 
-                {% if page_obj.has_next %}
-                    <div class="view-more-properties-wrapper" style="margin-top: 7px;">
-                        <a class="view-more-properties-btn" aria-label="Show next properties"
-                           href="{% if pagination_query %}?{{ pagination_query }}&amp;{% else %}?{% endif %}page={{ page_obj.next_page_number }}">
-                            <span>View More</span>
-                            <i class="bi bi-chevron-down"></i>
-                        </a>
-                    </div>
-                {% endif %}
+                <div id="infinite-sentinel" style="height:1px;"
+                     {% if page_obj.has_next %}data-next-url="{% if pagination_query %}?{{ pagination_query }}&amp;{% else %}?{% endif %}page={{ page_obj.next_page_number }}"{% endif %}></div>
+                <div id="infinite-loader" style="display:none; text-align:center; padding:12px; color:#6b7a7a; font-size:13px;">Loading more…</div>
 
-                <!-- Pagination -->
-                {% if page_obj.has_other_pages %}
-                    <div style="display: flex; justify-content: center; gap: 8px; margin-top: 32px; padding: 24px 0;">
-                        {% if page_obj.has_previous %}
-                            <a href="{% if pagination_query %}?{{ pagination_query }}&amp;{% else %}?{% endif %}page=1" style="padding: 10px 16px; border: 1px solid #e2e8f0; border-radius: 10px; color: #0F6A3C; text-decoration: none; transition: all 0.2s; background: white; font-weight: 500;"><i class="bi bi-chevron-double-left"></i></a>
-                            <a href="{% if pagination_query %}?{{ pagination_query }}&amp;{% else %}?{% endif %}page={{ page_obj.previous_page_number }}" style="padding: 10px 16px; border: 1px solid #e2e8f0; border-radius: 10px; color: #0F6A3C; text-decoration: none; transition: all 0.2s; background: white; font-weight: 500;"><i class="bi bi-chevron-left"></i></a>
-                        {% endif %}
-                        {% for num in page_obj.paginator.page_range %}
-                            {% if page_obj.number == num %}
-                                <span style="padding: 10px 16px; border: 1px solid #0F6A3C; border-radius: 10px; background: #0F6A3C; color: white; font-weight: 600;">{{ num }}</span>
-                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                                <a href="{% if pagination_query %}?{{ pagination_query }}&amp;{% else %}?{% endif %}page={{ num }}" style="padding: 10px 16px; border: 1px solid #e2e8f0; border-radius: 10px; color: #0F6A3C; text-decoration: none; transition: all 0.2s; background: white; font-weight: 500;">{{ num }}</a>
-                            {% endif %}
-                        {% endfor %}
-                        {% if page_obj.has_next %}
-                            <a href="{% if pagination_query %}?{{ pagination_query }}&amp;{% else %}?{% endif %}page={{ page_obj.next_page_number }}" style="padding: 10px 16px; border: 1px solid #e2e8f0; border-radius: 10px; color: #0F6A3C; text-decoration: none; transition: all 0.2s; background: white; font-weight: 500;"><i class="bi bi-chevron-right"></i></a>
-                            <a href="{% if pagination_query %}?{{ pagination_query }}&amp;{% else %}?{% endif %}page={{ page_obj.paginator.num_pages }}" style="padding: 10px 16px; border: 1px solid #e2e8f0; border-radius: 10px; color: #0F6A3C; text-decoration: none; transition: all 0.2s; background: white; font-weight: 500;"><i class="bi bi-chevron-double-right"></i></a>
-                        {% endif %}
-                    </div>
-                {% endif %}
+              </div>
             {% else %}
                 <div style="text-align: center; padding: 60px 20px; background: white; border-radius: 18px;">
                     <h3 style="font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: #1a2e2a; margin-bottom: 12px;">No Properties Found</h3>
@@ -1092,8 +1399,95 @@
                 }
             });
         });
-
     });
+
+    // Infinite scroll for the property listing 
+    (function () {
+        const box = document.querySelector('.listing-scroll');
+        const grid     = box && box.querySelector('.properties-grid');
+        const sentinel = document.getElementById('infinite-sentinel');
+        const loader   = document.getElementById('infinite-loader');
+        if (!box || !grid || !sentinel) return;
+
+        let nextUrl = sentinel.dataset.nextUrl || '';
+        let loading = false;
+
+        function bindShare(btn) {
+            btn.addEventListener('click', function () {
+                const title = this.dataset.propertyTitle || 'Property';
+                const url = new URL(this.dataset.propertyUrl, window.location.origin).href;
+                if (navigator.share) {
+                    navigator.share({ title, text: 'Check out this property', url }).catch(() => {});
+                } else if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(url).then(() => alert('Property link copied to clipboard.'));
+                } else {
+                    window.prompt('Copy this property link:', url);
+                }
+        });
+    }
+
+    function initCard(card) {
+        
+        card.querySelectorAll('.inr-price-value').forEach(el => {
+            const a = el.getAttribute('data-amount');
+            if (a !== null && typeof formatInrPrice === 'function') el.textContent = formatInrPrice(a);
+        });
+        card.querySelectorAll('.share-btn').forEach(bindShare);
+        const dots = card.querySelectorAll('.carousel-dot');
+        dots.forEach(dot => dot.addEventListener('click', () => {
+            dots.forEach(d => { d.style.background = 'rgba(255,255,255,0.5)'; d.style.width = '6px'; d.style.borderRadius = '50%'; });
+            dot.style.background = '#F4B400'; dot.style.width = '18px'; dot.style.borderRadius = '4px';
+        }));
+    }
+
+    async function loadMore() {
+        if (loading || !nextUrl) return;
+        loading = true;
+        loader.textContent = 'Loading more…';
+        loader.style.display = 'block';
+        let ok = true;
+        try {
+            const res = await fetch(nextUrl, { credentials: 'same-origin' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);   
+            const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+
+            const here = location.pathname + location.search;
+            doc.querySelectorAll('.properties-grid .property-listing-card').forEach(card => {
+                const node = document.importNode(card, true);
+                grid.appendChild(node);
+                initCard(node);
+
+                node.querySelectorAll('input[name="next"]').forEach(i => { i.value = here; });
+                node.querySelectorAll('a[href*="next="]').forEach(a => {
+                    a.setAttribute('href', a.getAttribute('href').split('next=')[0] + 'next=' + encodeURIComponent(here));
+                });
+            });
+
+            const nextSentinel = doc.getElementById('infinite-sentinel');
+            nextUrl = (nextSentinel && nextSentinel.dataset.nextUrl) || '';
+
+            if (nextUrl) { observer.unobserve(sentinel); observer.observe(sentinel); }
+        } catch (e) {
+            ok = false;
+            console.error('Could not load more properties', e);
+            loader.textContent = 'Could not load more. Click to retry.';
+        } finally {
+            loading = false;
+            if (ok) loader.style.display = 'none';
+            if (ok && !nextUrl) observer.disconnect();
+        }
+    }
+
+    loader.style.cursor = 'pointer';
+    loader.addEventListener('click', loadMore);  
+
+    const observer = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting) loadMore();
+    }, { root: box, rootMargin: '200px' });
+
+    if (nextUrl) observer.observe(sentinel);
+})();
+
 </script>
 <script>
     // Format INR amounts using Indian numbering (Lakh / Crore)
@@ -1116,5 +1510,63 @@
             el.textContent = formatInrPrice(amount);
         }
     });
+</script>
+<script>
+    // Whole-card click 
+    (function () {
+        const container = document.querySelector('.listing-scroll');
+        if (!container) return;
+
+        // Elements that already have their own behaviour must not trigger navigation
+        const INTERACTIVE = 'a, button, form, input, select, textarea, label, .carousel-dot, .property-card-actions';
+
+        container.addEventListener('click', function (e) {
+            const card = e.target.closest('.property-listing-card');
+            if (!card || !container.contains(card)) return;
+            if (e.target.closest(INTERACTIVE)) return;   
+            if (String(window.getSelection && window.getSelection()).length) return; 
+
+            const url = card.dataset.detailUrl;
+            if (!url) return;
+            if (e.ctrlKey || e.metaKey) { window.open(url, '_blank'); return; }
+            window.location.href = url;
+        });
+
+        container.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' || !e.target.classList.contains('property-listing-card')) return;
+            const url = e.target.dataset.detailUrl;
+            if (url) window.location.href = url;
+        });
+    })();
+</script>
+<script>
+    (function () {
+        const panel = document.querySelector('.map-panel');
+        const first = panel && panel.querySelector('iframe');
+        if (!panel || !first || !('ResizeObserver' in window)) return;
+
+        const src = first.getAttribute('src');
+        let lastW = 0, timer = null;
+
+        function mountMap() {
+            const old = panel.querySelector('iframe');
+            const f = document.createElement('iframe');
+            f.src = src;
+            f.setAttribute('allowfullscreen', '');
+            f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+            f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;display:block;';
+            if (old) old.replaceWith(f); else panel.prepend(f);
+            lastW = panel.clientWidth;
+        }
+
+        new ResizeObserver(function () {
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                if (Math.abs(panel.clientWidth - lastW) > 30) mountMap();
+            }, 300);
+        }).observe(panel);
+
+        requestAnimationFrame(function () { requestAnimationFrame(mountMap); }); // mount after layout settles
+    })();
 </script>
 {% endblock %}

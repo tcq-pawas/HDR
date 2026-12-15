@@ -89,7 +89,7 @@
     }
     .feature-form-row{
         display: grid;
-        grid-template-columns: 1fr 1fr 60px 50px;
+        grid-template-columns: 1fr 1fr 60px;
         gap: 10px;
         align-items: center;
         padding: 8px 10px;
@@ -104,7 +104,7 @@
         .features-columns{ grid-template-columns: 1fr; }
     }
     @media (max-width: 768px){
-        .feature-form-row{ grid-template-columns: 1fr; }
+        /* .feature-form-row{ grid-template-columns: 1fr; } */
         .features-grid-header{ display: none; }
     }
     .feature-name{
@@ -123,6 +123,81 @@
         font-size: 1.4rem;
     }
    }
+
+@media (max-width: 467.98px) {
+    .table-responsive.pricing-table-wrap {
+        overflow-x: visible !important;
+        overflow-y: visible !important;
+        padding: 0 !important;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .pricing-table thead { display: none; }
+
+    .pricing-table,
+    .pricing-table tbody {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0 !important;
+        margin-bottom: 0;
+    }
+
+    .pricing-table tr.pricing-form-row {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        border: 1px solid rgba(0, 0, 0, .12);
+        border-radius: 12px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+    }
+
+    .pricing-table tr.pricing-form-row > td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 6px 0;
+        border: 0;
+        text-align: left !important;
+    }
+
+    .pricing-table td::before {
+        flex: 0 0 40%;
+        font-size: .75rem;
+        color: #6c757d;
+    }
+    .pricing-table td:nth-of-type(1)::before { content: "Billing Cycle"; }
+    .pricing-table td:nth-of-type(2)::before { content: "Price"; }
+    .pricing-table td:nth-of-type(3)::before { content: "Original Price"; }
+    .pricing-table td:nth-of-type(4)::before { content: "Save %"; }
+    .pricing-table td:nth-of-type(5)::before { content: "Default"; }
+    .pricing-table td:nth-of-type(6)::before { content: "Cashfree Plan ID"; }
+    .pricing-table td:nth-of-type(7)::before { content: "Remove"; }
+
+    .pricing-table td > input:not([type="checkbox"]),
+    .pricing-table td > select {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        max-width: 100%;
+    }
+}
+
+@media(max-width:425px){
+    .feature-form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
 </style>
 
 <!-- {% if messages %}
@@ -231,8 +306,8 @@
         </div>
         <div class="card-body">
             {{ pricing_formset.management_form }}
-            <div class="table-responsive">
-                <table class="table align-middle">
+            <div class="table-responsive pricing-table-wrap">
+                <table class="table align-middle pricing-table">
                     <thead class="small text-muted">
                         <tr>
                             <th>Billing Cycle</th>
@@ -345,10 +420,10 @@
     </div>
 
     <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-success px-4">
+        <button type="submit" class="btn btn-success px-4"><i class="fas fa-plus" aria-hidden="true"></i>
             {% if is_edit %}Update Plan{% else %}Create Plan{% endif %}
         </button>
-        <a href="{% url 'subscriptions:manage-subscriptions' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+        <a href="{% url 'subscriptions:manage-subscriptions' %}" class="btn btn-outline-secondary px-4"><i class="fas fa-times"></i>Cancel</a>
     </div>
 </form>
 </div>

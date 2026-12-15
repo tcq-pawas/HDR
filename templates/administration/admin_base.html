@@ -1160,6 +1160,11 @@
         }
 
 
+        .investment-actions .inv-actions-btn {
+           flex: 1 1 0;   
+           min-width: 160px; 
+        }
+
 
         @media (max-width: 768px) {
 
@@ -2236,6 +2241,43 @@
 
         /* Mobile sidebar */
         @media (max-width: 767.98px) {
+
+            /* No scroll container */
+            .table-responsive.inquiry-table-wrapper {
+              overflow-x: visible !important;
+              overflow-y: visible;
+              padding: 0;
+            }
+
+            .table-responsive.inquiry-table-wrapper .inquiry-table.table {
+               min-width: 0;
+               width: 100%;
+               white-space: normal !important;
+            }
+
+            .inquiry-table-wrapper .customer-cell {
+               min-width: 0;
+            }
+
+            .inquiry-table-wrapper .inquiry-table td:nth-child(n)::before {
+               content: none;
+            }
+
+            .inquiry-table-wrapper .inquiry-table td[data-label]:nth-child(n)::before {
+              content: attr(data-label);
+              display: block;
+              font-size: .7rem;
+              font-weight: 700;
+              text-transform: uppercase;
+              letter-spacing: .04em;
+              color: #94A3B8;
+              margin-bottom: 4px;
+            }
+
+            .inquiry-table-wrapper .text-truncate {
+               max-width: 100% !important;
+            }
+
             .sidebar-brand {
                 padding: 20px 16px 16px !important;
             }
@@ -2753,7 +2795,6 @@
 
 
 
-
         /* App container & main content offsets */
         .app-container {
             padding-top: 70px !important;
@@ -2927,6 +2968,10 @@
         @media (max-width:768px){
             .admin-header .header-page-title{
                 display: none;
+            }
+            .view-detail-btn{
+                min-width:40px !important;
+                max-width:40px ;
             }
         }
 </style>

@@ -2115,6 +2115,54 @@ h1, h2, h3, h4, h5, h6,
     }
 }
 
+@media (max-width: 767.98px) {
+
+  /* no scroll container in card mode */
+  .table-responsive.properties-table-wrapper {
+    overflow-x: visible !important;
+    overflow-y: visible;
+    padding: 0;
+  }
+
+  body.admin-dashboard .table-responsive.properties-table-wrapper .properties-table.table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Rows become cards */
+  .properties-table-wrapper .properties-table tbody,
+  .properties-table-wrapper .properties-table tr {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  /* Undo the users-table rule that floats first cell top-right */
+  .properties-table-wrapper .properties-table td:first-child:not(:only-child) {
+    position: static;
+    width: 100% !important;
+    padding: 5px 0 !important;
+  }
+
+  .properties-table-wrapper .properties-table td:nth-child(n)::before {
+    content: none;
+  }
+
+  /* Use real labels from data-label (only cells that have one) */
+  .properties-table-wrapper .properties-table td[data-label]:nth-child(n)::before {
+    content: attr(data-label);
+    display: block;
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #94A3B8;
+    margin-bottom: 4px;
+  }
+}
+
 @media (max-width:600px){
     .modal-footer {
         justify-content: space-around;
