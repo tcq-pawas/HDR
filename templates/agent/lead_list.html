@@ -123,20 +123,18 @@
                 </select>
             </div>
             <div class="filter-item">
-                <select name="date_from" class="premium-select" onchange="document.getElementById('leadFilterForm').submit()">
-                    <option value="">From Date</option>
-                    {% for available_date in available_dates %}
-                    <option value="{{ available_date|date:'Y-m-d' }}" {% if date_from == available_date %}selected{% endif %}>{{ available_date|date:'M d, Y' }}</option>
-                    {% endfor %}
-                </select>
+                <label for="leadDateFrom" class="premium-filter-label">FROM DATE</label>
+                <div class="filter-input-wrapper">
+                    <i class="bi bi-calendar3"></i>
+                    <input type="date" id="leadDateFrom" name="date_from" class="premium-input" value="{{ date_from|date:'Y-m-d' }}" placeholder="From Date">
+                </div>
             </div>
             <div class="filter-item">
-                <select name="date_to" class="premium-select" onchange="document.getElementById('leadFilterForm').submit()">
-                    <option value="">To Date</option>
-                    {% for available_date in available_dates %}
-                    <option value="{{ available_date|date:'Y-m-d' }}" {% if date_to == available_date %}selected{% endif %}>{{ available_date|date:'M d, Y' }}</option>
-                    {% endfor %}
-                </select>
+                <label for="leadDateTo" class="premium-filter-label">TO DATE</label>
+                <div class="filter-input-wrapper">
+                    <i class="bi bi-calendar3"></i>
+                    <input type="date" id="leadDateTo" name="date_to" class="premium-input" value="{{ date_to|date:'Y-m-d' }}" placeholder="To Date">
+                </div>
             </div>
             <div class="filter-item">
                 <a href="{% url 'agent:lead_list' %}" class="premium-btn secondary">
