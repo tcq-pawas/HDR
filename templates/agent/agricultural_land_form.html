@@ -881,6 +881,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const mapPreview = document.getElementById('mapPreview');
     const latitudeInput = document.querySelector('input[name="latitude"]');
     const longitudeInput = document.querySelector('input[name="longitude"]');
+    let mapLocationName = '';
 
     function updatePropertyMap() {
         if (!mapPreview || !latitudeInput || !longitudeInput) return;
@@ -900,20 +901,46 @@ document.addEventListener('DOMContentLoaded', function() {
         const north = latitude + latitudeOffset;
         const mapUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${west}%2C${south}%2C${east}%2C${north}&layer=mapnik&marker=${latitude}%2C${longitude}`;
 
-        mapPreview.innerHTML = `<iframe src="${mapUrl}" title="Property location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%;height:100%;border:0;"></iframe>`;
+        const mapFrame = document.createElement('iframe');
+        mapFrame.src = mapUrl;
+        mapFrame.title = mapLocationName ? `Map for ${mapLocationName}` : 'Property location map';
+        mapFrame.loading = 'lazy';
+        mapFrame.referrerPolicy = 'no-referrer-when-downgrade';
+        mapFrame.style.cssText = 'width:100%;height:100%;border:0;';
+        mapPreview.replaceChildren(mapFrame);
+        if (mapLocationName) {
+            const locationLabel = document.createElement('div');
+            locationLabel.textContent = mapLocationName;
+            locationLabel.style.cssText = 'position:absolute;top:12px;left:12px;z-index:1;max-width:80%;padding:8px 12px;background:#fff;border-radius:6px;box-shadow:0 1px 5px #0003;font-weight:600;';
+            mapPreview.style.position = 'relative';
+            mapPreview.appendChild(locationLabel);
+        }
     }
 
     let manualCoordinatesEntered = false;
     if (latitudeInput) latitudeInput.addEventListener('input', function () {
         manualCoordinatesEntered = true;
+        mapLocationName = '';
         updatePropertyMap();
     });
     if (longitudeInput) longitudeInput.addEventListener('input', function () {
         manualCoordinatesEntered = true;
+        mapLocationName = '';
         updatePropertyMap();
     });
 
     const googleMapInput = document.querySelector('input[name="google_map_location"]');
+    let geocodeRequestId = 0;
+
+    function getPlaceQueryFromMapUrl(url) {
+        try {
+            const parsedUrl = new URL(url);
+            const query = parsedUrl.searchParams.get('query') || parsedUrl.searchParams.get('q');
+            return query ? query.replace(/\+/g, ' ').trim() : '';
+        } catch (error) {
+            return '';
+        }
+    }
 
     function extractCoordsFromGoogleMapUrl(url) {
         if (!url) return null;
@@ -938,17 +965,52 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function syncCoordsFromMapUrl() {
         if (!googleMapInput || !latitudeInput || !longitudeInput) return;
-        const coords = extractCoordsFromGoogleMapUrl(googleMapInput.value.trim());
+        const url = googleMapInput.value.trim();
+        const coords = extractCoordsFromGoogleMapUrl(url);
         if (coords) {
+            const placeQuery = getPlaceQueryFromMapUrl(url);
+            mapLocationName = /^-?\d+(?:\.\d+)?,\s*-?\d+(?:\.\d+)?$/.test(placeQuery) ? '' : placeQuery;
             latitudeInput.value = coords.lat.toFixed(6);
             longitudeInput.value = coords.lng.toFixed(6);
             updatePropertyMap();
+            return;
         }
+
+        // Search URLs contain a place name instead of coordinates. Look it up
+        // only when the field is committed (change/blur), not while typing.
+        const placeQuery = getPlaceQueryFromMapUrl(url);
+        if (!placeQuery) return;
+
+        const requestId = ++geocodeRequestId;
+        mapPreview.innerHTML = '<div id="mapPreviewPlaceholder">Finding location…</div>';
+        const searchUrl = `{% url 'agent:geocode_place' %}?q=${encodeURIComponent(placeQuery)}`;
+        fetch(searchUrl, { headers: { 'Accept': 'application/json' } })
+            .then(response => {
+                return response.json().then(data => {
+                    if (!response.ok) throw new Error(data.error || 'Location lookup failed');
+                    return data;
+                });
+            })
+            .then(result => {
+                if (requestId !== geocodeRequestId) return;
+                mapLocationName = result.display_name || placeQuery;
+                latitudeInput.value = Number(result.lat).toFixed(6);
+                longitudeInput.value = Number(result.lon).toFixed(6);
+                updatePropertyMap();
+            })
+            .catch(error => {
+                if (requestId === geocodeRequestId) {
+                    const placeholder = document.createElement('div');
+                    placeholder.id = 'mapPreviewPlaceholder';
+                    placeholder.textContent = `${error.message || 'Could not find this place.'} Try a full Google Maps link or enter coordinates.`;
+                    mapPreview.replaceChildren(placeholder);
+                }
+            });
     }
 
     if (googleMapInput) {
-        googleMapInput.addEventListener('input', syncCoordsFromMapUrl);
         googleMapInput.addEventListener('change', syncCoordsFromMapUrl);
+        googleMapInput.addEventListener('paste', () => setTimeout(syncCoordsFromMapUrl, 0));
         if (googleMapInput.value && (!latitudeInput?.value || !longitudeInput?.value)) {
             syncCoordsFromMapUrl();
         }
