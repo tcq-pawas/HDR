@@ -7,6 +7,8 @@ from django.urls import reverse_lazy, reverse
 from django.contrib import messages
 from django.db import transaction
 from django.contrib.auth.forms import PasswordResetForm
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.utils.decorators import method_decorator
 from Apps.Administration.smart_dashboard_views import AdminDashboardMixin
 from Apps.Investor.models import InvestorProfile, Investment
@@ -38,7 +40,7 @@ class InvestorCreateView(AdminDashboardMixin, TemplateView):
     def post(self, request, *args, **kwargs):
         first_name = request.POST.get('first_name', '')
         last_name = request.POST.get('last_name', '')
-        email = request.POST.get('email', '')
+        email = (request.POST.get('email') or '').strip()
         phone = (request.POST.get('phone') or '').strip()
         status = request.POST.get('status', 'active')
 
@@ -54,6 +56,12 @@ class InvestorCreateView(AdminDashboardMixin, TemplateView):
 
         if not email:
             messages.error(request, "Email is required.")
+            return self.get(request, *args, **kwargs)
+
+        try:
+            validate_email(email)
+        except ValidationError:
+            messages.error(request, "Please enter a valid email address, like abc123@gmail.com.")
             return self.get(request, *args, **kwargs)
 
         if User.objects.filter(email=email).exists():
@@ -132,8 +140,17 @@ class InvestorUpdateView(AdminDashboardMixin, TemplateView):
         profile = get_object_or_404(InvestorProfile, id=self.kwargs['pk'])
         user = profile.user
         
-        new_email = request.POST.get('email')
-        if new_email and new_email != user.email:
+        new_email = (request.POST.get('email') or '').strip()
+        if not new_email:
+            messages.error(request, "Email is required.")
+            return redirect('admin_dash:investor-update', pk=profile.pk)
+        try:
+            validate_email(new_email)
+        except ValidationError:
+            messages.error(request, "Please enter a valid email address, like abc123@gmail.com.")
+            return redirect('admin_dash:investor-update', pk=profile.pk)
+
+        if new_email != user.email:
             if User.objects.filter(email=new_email).exclude(id=user.id).exists():
                 messages.error(request, f"The email {new_email} is already in use.")
                 return redirect('admin_dash:investor-update', pk=profile.pk)

@@ -26,6 +26,7 @@ urlpatterns = [
     
     # AJAX
     path('ajax/get-cities/', views.get_cities_by_state, name='get_cities'),
+    path('ajax/geocode-place/', views.geocode_place, name='geocode_place'),
     
     # Lead Management
     path('leads/', views.lead_list, name='lead_list'),

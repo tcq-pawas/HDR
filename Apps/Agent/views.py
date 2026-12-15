@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
 from django.core.paginator import Paginator
+from django.core.cache import cache
 from django.http import HttpResponse, JsonResponse, Http404
 from django.db import transaction
 from django.db.models import Q, Count, Sum
@@ -13,6 +14,9 @@ from django.utils import timezone
 from datetime import timedelta
 import csv
 import uuid
+import json
+import urllib.parse
+import urllib.request
 
 from django.views.decorators.http import require_GET, require_POST
 from Apps.PublicPage.models import Property, PropertyInquiry, LocationData, PropertyImage
@@ -698,6 +702,51 @@ def get_cities_by_state(request):
         cities = LocationData.objects.filter(state=state).values_list('city', flat=True).distinct().order_by('city')
         return JsonResponse({'cities': list(cities)})
     return JsonResponse({'cities': []})
+
+
+@login_required
+@require_GET
+def geocode_place(request):
+    """Resolve a single place name to coordinates for the property form."""
+    query = (request.GET.get('q') or '').strip()[:250]
+    if not query:
+        return JsonResponse({'error': 'Place name is required.'}, status=400)
+
+    cache_key = f'property_geocode:{query.casefold()}'
+    cached_result = cache.get(cache_key)
+    if cached_result:
+        return JsonResponse(cached_result)
+
+    # Respect the public Nominatim service limit across application workers.
+    if not cache.add('property_geocode_nominatim_rate_limit', True, timeout=1):
+        return JsonResponse({'error': 'Please wait a moment and try again.'}, status=429)
+
+    url = 'https://nominatim.openstreetmap.org/search?' + urllib.parse.urlencode({
+        'format': 'jsonv2', 'limit': 1, 'q': query,
+    })
+    req = urllib.request.Request(
+        url,
+        headers={
+            'User-Agent': 'HHectare/1.0 (property location lookup)',
+            'Accept': 'application/json',
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=8) as response:
+            results = json.loads(response.read().decode('utf-8'))
+    except Exception:
+        return JsonResponse({'error': 'Location lookup is temporarily unavailable.'}, status=502)
+
+    if not results:
+        return JsonResponse({'error': 'No matching place was found.'}, status=404)
+
+    result = {
+        'lat': results[0]['lat'],
+        'lon': results[0]['lon'],
+        'display_name': results[0].get('display_name', query),
+    }
+    cache.set(cache_key, result, timeout=60 * 60 * 24 * 30)
+    return JsonResponse(result)
 
 
 @login_required
