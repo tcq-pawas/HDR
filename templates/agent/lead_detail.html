@@ -230,15 +230,18 @@
     }
 
     @media (max-width: 767.98px) {
-        .lead-property-summary {
-            grid-template-columns: 1fr;
-        }
 
         .lead-property-price {
             text-align: left;
         }
 
         .lead-info-grid-2 {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media( max-width:480px){
+        .lead-property-summary {
             grid-template-columns: 1fr;
         }
     }
@@ -273,7 +276,7 @@
         <div class="section-title-row">
             <h3><i class="bi bi-building"></i> Property Details</h3>
             {% if lead.property %}
-            <a href="{% url 'agent:property_view' lead.property.id %}" class="btn btn-sm btn-outline-success rounded-pill px-3">
+            <a href="{% url 'agent:property_view' lead.property.id %}" class="btn btn-sm btn-outline-success rounded-pill px-3" style="width: 160px;">
                 <i class="bi bi-eye me-1"></i> View Property
             </a>
             {% endif %}

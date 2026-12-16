@@ -219,12 +219,12 @@
                         <div class="info-label"><i class="fas fa-map-marker-alt me-2"></i>Address</div>
                         <div class="info-value">{{ profile.address|default:'Not provided' }}</div>
                     </div>
-                    <div class="row">
-                        <div class="col-6 mb-3">
+                    <div class="row invt-personal-info">
+                        <div class="col-6 mb-3 invt-member">
                             <div class="info-label"><i class="fas fa-calendar me-2"></i>Member Since</div>
                             <div class="info-value">{{ profile.user.date_joined|date:'M d, Y' }}</div>
                         </div>
-                        <div class="col-6 mb-3">
+                        <div class="col-6 mb-3 invt-kyc">
                             <div class="info-label"><i class="fas fa-shield-alt me-2"></i>KYC Status</div>
                             <div class="info-value">{% if profile.verified %}Verified{% else %}Pending{% endif %}</div>
                         </div>
@@ -527,8 +527,8 @@
                 </form>
             </div>
             <div class="modal-footer" style="border-top: 1px solid rgba(0, 0, 0, 0.05); padding: 24px;">
-                <button type="button" class="btn btn-light fw-semibold px-4 py-2 rounded-pill" onclick="closeEditProfileModal()" style="border: none;">Cancel</button>
-                <button type="button" class="btn btn-success fw-semibold px-4 py-2 rounded-pill" onclick="saveProfile()" style="background: linear-gradient(135deg, #10b981, #059669); border: none;">Save Changes</button>
+                <button type="button" class="btn btn-light fw-semibold px-4 py-2 rounded-3 bg-hover-color" onclick="closeEditProfileModal()" style="border: none;"> <i class="bi bi-x-lg me-1"></i>Cancel</button>
+                <button type="button" class="btn btn-success fw-semibold px-4 py-2 rounded-3 edit-save-btn" onclick="saveProfile()"> <i class="fas fa-save me-1"></i> Save Changes</button>
             </div>
         </div>
     </div>
