@@ -16,6 +16,19 @@ class CustomerProfileSerializer(serializers.ModelSerializer):
                  'profile_picture', 'preferred_contact_method', 'created_at', 'updated_at']
         read_only_fields = ['created_at', 'updated_at']
 
+    def validate_phone(self, phone):
+        phone = (phone or '').strip()
+        if phone and (not phone.isdigit() or len(phone) != 10):
+            raise serializers.ValidationError('Phone number must be exactly 10 digits.')
+        return phone or None
+
+    def update(self, instance, validated_data):
+        phone = validated_data.pop('phone', serializers.empty)
+        instance = super().update(instance, validated_data)
+        if phone is not serializers.empty:
+            instance.update_phone(phone)
+        return instance
+
 
 class InquirySerializer(serializers.ModelSerializer):
     customer_name = serializers.CharField(source='customer.username', read_only=True)

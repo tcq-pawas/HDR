@@ -813,6 +813,16 @@
 
                 <div class="form-group">
 
+                    <label for="{{ form.district.id_for_label }}" class="field-required">District</label>
+
+                    {{ form.district }}
+
+                    {% if form.district.errors %}<div class="error-message">{{ form.district.errors }}</div>{% endif %}
+
+                </div>
+
+                <div class="form-group">
+
                     <label for="{{ form.landmark.id_for_label }}">Landmark</label>
 
                     {{ form.landmark }}
@@ -1571,8 +1581,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const citySelect = document.getElementById('city_select');
 
-    // The city value saved in the database (for edit mode pre-selection)
+    const districtSelect = document.getElementById('district_select');
+
+    // Saved values for edit mode pre-selection
     const savedCityValue = '{{ form.instance.city|default:"" }}';
+    const savedDistrictValue = '{{ form.instance.district|default:"" }}';
 
     console.log('State select element:', stateSelect);
     console.log('City select element:', citySelect);
@@ -1662,17 +1675,56 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 
+    function loadDistrictsForState(state, selectDistrictValue) {
+        if (!districtSelect) return;
+        if (!state) {
+            districtSelect.innerHTML = '<option value="">Select District</option>';
+            return;
+        }
+
+        districtSelect.innerHTML = '<option value="">Loading...</option>';
+        fetch(`/agent/ajax/get-cities/?state=${encodeURIComponent(state)}`)
+            .then(response => response.json())
+            .then(data => {
+                districtSelect.innerHTML = '<option value="">Select District</option>';
+                let districtFound = false;
+                if (data.cities && Array.isArray(data.cities)) {
+                    data.cities.forEach(district => {
+                        const option = document.createElement('option');
+                        option.value = district;
+                        option.textContent = district;
+                        if (selectDistrictValue && district === selectDistrictValue) {
+                            option.selected = true;
+                            districtFound = true;
+                        }
+                        districtSelect.appendChild(option);
+                    });
+                }
+                if (selectDistrictValue && !districtFound) {
+                    const option = document.createElement('option');
+                    option.value = selectDistrictValue;
+                    option.textContent = selectDistrictValue;
+                    option.selected = true;
+                    districtSelect.appendChild(option);
+                }
+            })
+            .catch(() => {
+                districtSelect.innerHTML = '<option value="">Error loading districts</option>';
+            });
+    }
+
     if (stateSelect && citySelect) {
 
         console.log('Attaching state change listener');
 
-        // On state change: reload cities without pre-selection
+        // On state change: reload cities and districts without pre-selection
 
         stateSelect.addEventListener('change', function() {
 
             console.log('State changed to:', this.value);
 
             loadCitiesForState(this.value, null);
+            loadDistrictsForState(this.value, null);
 
         });
 
@@ -1684,9 +1736,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
         console.log('Initial state:', initialState);
 
-        if (initialState && savedCityValue) {
+        if (initialState) {
 
-            loadCitiesForState(initialState, savedCityValue);
+            if (savedCityValue) {
+                loadCitiesForState(initialState, savedCityValue);
+            }
+            if (savedDistrictValue) {
+                loadDistrictsForState(initialState, savedDistrictValue);
+            }
 
         }
     } else {

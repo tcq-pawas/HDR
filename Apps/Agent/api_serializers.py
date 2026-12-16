@@ -211,6 +211,7 @@ class AgentPropertySerializer(serializers.ModelSerializer):
     featured_image = serializers.SerializerMethodField()
     images_count = serializers.SerializerMethodField()
     url = serializers.SerializerMethodField()
+    amenities = serializers.SerializerMethodField()
 
     class Meta:
         model = Property
@@ -221,7 +222,19 @@ class AgentPropertySerializer(serializers.ModelSerializer):
             'city', 'district', 'state', 'location', 'featured_image',
             'images_count', 'property_views_count', 'created_at',
             'updated_at', 'url',
+            # Land / plot details
+            'land_shape', 'land_level', 'road_width', 'road_sides',
+            'soil_type', 'fertility_status', 'suitable_for',
+            'road_access', 'road_connectivity', 'water_source',
+            'ownership_type', 'legal_status', 'possession_status',
+            'land_category', 'corner_plot',
+            'electricity_availability', 'water_availability',
+            'boundary_available', 'fencing_available', 'irrigation_facility',
+            'other_amenities', 'amenities',
         ]
+
+    def get_amenities(self, obj):
+        return [a.name for a in obj.amenities.all()]
 
     def get_featured_image(self, obj):
         image = obj.images.first()

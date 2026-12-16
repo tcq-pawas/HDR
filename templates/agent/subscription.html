@@ -77,14 +77,19 @@
                         <i class="fa fa-check"></i>
                         <span>{{ feature.feature.name }}{% if feature.feature_value and feature.feature_value|lower != 'yes' and feature.feature_value|lower != 'true' %} ({{ feature.feature_value }}){% endif %}</span>
                     </li>
-                    {% else %}
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if forloop.first or plan.slug == 'seed' %}
+                    {% for feature in plan.features.all %}
+                    {% if not feature.is_available %}
                     <li class="feature-excluded">
                         <i class="fa fa-times"></i>
                         <span>{{ feature.feature.name }}</span>
                     </li>
                     {% endif %}
-                    
                     {% endfor %}
+                    {% endif %}
                 </ul>
                 <button class="pricing-card-btn checkout-btn {% if forloop.counter == 2 %}btn-primary{% else %}btn-outline{% endif %}" data-plan-id="{{ plan.id }}">{{ plan.button_text }}</button>
             </div>

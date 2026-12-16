@@ -8,6 +8,10 @@ from .models import (
 from Apps.PublicPage.models import Property, PropertyImage
 
 
+class ExistenceCheckInputSerializer(serializers.Serializer):
+    input = serializers.CharField()
+
+
 class AdminProfileSerializer(serializers.ModelSerializer):
     username = serializers.CharField(source='user.username', read_only=True)
     email = serializers.CharField(source='user.email', read_only=True)
@@ -240,11 +244,19 @@ class PropertyDetailSerializer(serializers.ModelSerializer):
     property_brochure_url = serializers.SerializerMethodField()
     images = serializers.SerializerMethodField()
     latest_review = serializers.SerializerMethodField()
-    
+    amenities = serializers.SlugRelatedField(many=True, read_only=True, slug_field='name')
+    amenity_details = serializers.SerializerMethodField()
+
     class Meta:
         model = Property
         fields = '__all__'
         read_only_fields = ['created_at', 'updated_at', 'created_by', 'last_updated_by']
+
+    def get_amenity_details(self, obj):
+        return [
+            {'name': a.name, 'label': a.get_name_display(), 'icon': a.icon}
+            for a in obj.amenities.all()
+        ]
     
     def get_featured_image_url(self, obj):
         if obj.featured_image:
@@ -326,13 +338,15 @@ class PropertyImageSerializer(serializers.ModelSerializer):
 
 class AdminPropertyDetailSerializer(serializers.ModelSerializer):
     images = PropertyImageSerializer(many=True, read_only=True)
+    amenities = serializers.SlugRelatedField(many=True, read_only=True, slug_field='name')
 
     class Meta:
         model = Property
         fields =  "__all__"
-        
+
 class AdminPropertyListSerializer(serializers.ModelSerializer):
     images = PropertyImageSerializer(many=True, read_only=True)
+    amenities = serializers.SlugRelatedField(many=True, read_only=True, slug_field='name')
 
     class Meta:
         model = Property

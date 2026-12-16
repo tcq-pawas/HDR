@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.models import User
+from django.utils import timezone
 from Apps.PublicPage.models import Property, LocationData
 from .models import (
     AgentProfile, Lead, LeadFollowUp, SiteVisit, Booking,
@@ -37,6 +38,7 @@ class PropertyForm(forms.ModelForm):
         self.fields['location'].required = True
         self.fields['state'].required = True
         self.fields['city'].required = True
+        self.fields['district'].required = True
         self.fields['pincode'].required = True
         self.fields['full_address'].required = True
         
@@ -116,6 +118,30 @@ class PropertyForm(forms.ModelForm):
         )
         if self.instance and self.instance.pk and self.instance.city:
             self.fields['city'].initial = self.instance.city
+
+        district_choices = [('', 'Select District')]
+        try:
+            district_list = []
+            if self.instance and self.instance.pk and self.instance.state:
+                districts = LocationData.objects.filter(state=self.instance.state).values_list('city', flat=True).distinct().order_by('city')
+                district_list = [district for district in districts if district]
+            elif self.data and self.data.get('state'):
+                districts = LocationData.objects.filter(state=self.data.get('state')).values_list('city', flat=True).distinct().order_by('city')
+                district_list = [district for district in districts if district]
+
+            if self.instance and self.instance.pk and self.instance.district and self.instance.district not in district_list:
+                district_list.append(self.instance.district)
+
+            district_choices += [(district, district) for district in district_list]
+        except Exception:
+            pass
+
+        self.fields['district'] = forms.CharField(
+            required=True,
+            widget=forms.Select(choices=district_choices, attrs={'class': 'form-select', 'id': 'district_select'})
+        )
+        if self.instance and self.instance.pk and self.instance.district:
+            self.fields['district'].initial = self.instance.district
     
     class Meta:
         model = Property
@@ -145,7 +171,7 @@ class PropertyForm(forms.ModelForm):
             'registry_copy', 'sale_deed', 'mutation', 'building_approval',
             'completion_certificate', 'noc', 'layout_plan', 'property_brochure',
             # Location Management
-            'state', 'city', 'locality', 'landmark', 'full_address', 'pincode',
+            'state', 'city', 'district', 'locality', 'landmark', 'full_address', 'pincode',
             # Investment Details
             'investment_opportunity', 'expected_roi', 'minimum_investment',
             # Analytics & CRM
@@ -400,6 +426,15 @@ class AgriculturalLandForm(forms.ModelForm):
         )
         if self.instance and self.instance.pk and self.instance.district:
             self.fields['district'].initial = self.instance.district
+
+    def clean_owner_mobile(self):
+        owner_mobile = (self.cleaned_data.get('owner_mobile') or '').strip()
+        if owner_mobile:
+            if not owner_mobile.isdigit():
+                raise forms.ValidationError('Owner mobile must contain digits only.')
+            if len(owner_mobile) != 10:
+                raise forms.ValidationError('Owner mobile must be exactly 10 digits.')
+        return owner_mobile
     
     class Meta:
         model = Property
@@ -436,7 +471,7 @@ class AgriculturalLandForm(forms.ModelForm):
             # Media
             'featured_image', 'property_video', 'drone_video', 'virtual_tour_360',
             # Documents
-            'registry_copy', 'sale_deed', 'layout_plan', 'property_brochure',
+            'registry_copy', 'sale_deed', 'building_approval', 'noc', 'layout_plan', 'property_brochure',
             # SEO & Marketing
             'seo_title', 'seo_description', 'keywords', 'property_highlights',
             # Visibility
@@ -541,6 +576,8 @@ class AgriculturalLandForm(forms.ModelForm):
             # Documents
             'registry_copy': forms.FileInput(attrs={'class': 'form-control', 'accept': 'application/pdf'}),
             'sale_deed': forms.FileInput(attrs={'class': 'form-control', 'accept': 'application/pdf'}),
+            'building_approval': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf,.jpg,.jpeg,.png'}),
+            'noc': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf,.jpg,.jpeg,.png'}),
             'layout_plan': forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/*,application/pdf'}),
             'property_brochure': forms.FileInput(attrs={'class': 'form-control', 'accept': 'application/pdf'}),
             # SEO & Marketing
@@ -604,6 +641,18 @@ class AgriculturalLandForm(forms.ModelForm):
             validate_document_file(f)
         return f
 
+    def clean_building_approval(self):
+        f = self.cleaned_data.get('building_approval')
+        if f:
+            validate_document_file(f)
+        return f
+
+    def clean_noc(self):
+        f = self.cleaned_data.get('noc')
+        if f:
+            validate_document_file(f)
+        return f
+
     def clean_layout_plan(self):
         f = self.cleaned_data.get('layout_plan')
         if f:
@@ -638,6 +687,12 @@ class PlotsSmallLandForm(forms.ModelForm):
         widget=forms.Select(attrs={'class': 'form-select', 'id': 'concession_available'}),
         label='Discount / Concession Available',
     )
+    suitable_for = forms.MultipleChoiceField(
+        choices=Property.SUITABLE_FOR_CHOICES,
+        required=False,
+        widget=forms.CheckboxSelectMultiple(),
+        label='Suitable For',
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -658,6 +713,23 @@ class PlotsSmallLandForm(forms.ModelForm):
         self.fields['description'].required = True
         self.fields['discount_type'].required = False
         self.fields['discount_value'].required = False
+
+        # All land-specific / amenity fields are optional
+        for optional_field in (
+            'land_shape', 'land_level', 'road_width', 'road_sides',
+            'soil_type', 'fertility_status', 'road_access', 'road_connectivity',
+            'water_source', 'ownership_type', 'legal_status', 'possession_status',
+            'plot_number', 'khasra_number', 'khata_number', 'registry_number',
+            'corner_plot', 'land_category', 'electricity_availability',
+            'water_availability', 'boundary_available', 'fencing_available',
+            'irrigation_facility', 'nearby_facilities', 'other_amenities',
+            'amenities', 'suitable_for',
+        ):
+            if optional_field in self.fields:
+                self.fields[optional_field].required = False
+
+        if self.instance and self.instance.pk:
+            self.fields['suitable_for'].initial = self.instance.suitable_for or []
 
         if not (self.instance and self.instance.pk and self.instance.featured_image):
             self.fields['featured_image'].required = True
@@ -720,8 +792,20 @@ class PlotsSmallLandForm(forms.ModelForm):
             'concession_available', 'discount_type', 'discount_value',
             'facing_direction',
             'plot_length', 'plot_breadth', 'plot_dimension_unit',
+            # Land details
+            'land_shape', 'land_level', 'road_width', 'road_sides',
+            'soil_type', 'fertility_status', 'suitable_for',
+            'road_access', 'road_connectivity', 'water_source',
+            'ownership_type', 'legal_status', 'possession_status',
+            'plot_number', 'khasra_number', 'khata_number', 'registry_number',
+            'corner_plot', 'land_category',
+            'electricity_availability', 'water_availability',
+            'boundary_available', 'fencing_available', 'irrigation_facility',
+            'nearby_facilities', 'other_amenities', 'amenities',
             'description',
             'featured_image',
+            'registry_copy', 'sale_deed', 'mutation', 'building_approval',
+            'noc', 'layout_plan', 'property_brochure',
         ]
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Property Title'}),
@@ -736,8 +820,42 @@ class PlotsSmallLandForm(forms.ModelForm):
             'plot_length': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Plot Length', 'step': '0.01', 'min': '0.01'}),
             'plot_breadth': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Plot Breadth', 'step': '0.01', 'min': '0.01'}),
             'plot_dimension_unit': forms.Select(attrs={'class': 'form-select'}),
+            'land_shape': forms.Select(attrs={'class': 'form-select'}),
+            'land_level': forms.Select(attrs={'class': 'form-select'}),
+            'road_width': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Road Width (ft)', 'step': '0.01', 'min': '0'}),
+            'road_sides': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Number of Road Sides', 'min': '0', 'max': '4'}),
+            'soil_type': forms.Select(attrs={'class': 'form-select'}),
+            'fertility_status': forms.Select(attrs={'class': 'form-select'}),
+            'suitable_for': forms.CheckboxSelectMultiple(),
+            'road_access': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Main Road, Interior Road'}),
+            'road_connectivity': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Connected to Highway / City Centre'}),
+            'water_source': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Borewell, Municipal Supply, Well'}),
+            'ownership_type': forms.Select(attrs={'class': 'form-select'}),
+            'legal_status': forms.Select(attrs={'class': 'form-select'}),
+            'possession_status': forms.Select(attrs={'class': 'form-select'}),
+            'plot_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Plot Number'}),
+            'khasra_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Khasra Number'}),
+            'khata_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Khata Number'}),
+            'registry_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Registry Number'}),
+            'corner_plot': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'land_category': forms.Select(attrs={'class': 'form-select'}),
+            'electricity_availability': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'water_availability': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'boundary_available': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'fencing_available': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'irrigation_facility': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'nearby_facilities': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'Nearby facilities and distances'}),
+            'other_amenities': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'Any other amenities not listed above'}),
+            'amenities': forms.CheckboxSelectMultiple(),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 5, 'placeholder': 'Property Description'}),
             'featured_image': forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
+            'registry_copy': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf,.jpg,.jpeg,.png'}),
+            'sale_deed': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf,.jpg,.jpeg,.png'}),
+            'mutation': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf,.jpg,.jpeg,.png'}),
+            'building_approval': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf,.jpg,.jpeg,.png'}),
+            'noc': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf,.jpg,.jpeg,.png'}),
+            'layout_plan': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf,.jpg,.jpeg,.png'}),
+            'property_brochure': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf'}),
         }
 
     def clean_total_area(self):
@@ -770,6 +888,33 @@ class PlotsSmallLandForm(forms.ModelForm):
             validate_image_file(f)
         return f
 
+    def clean_registry_copy(self):
+        return self._clean_optional_document('registry_copy')
+
+    def clean_sale_deed(self):
+        return self._clean_optional_document('sale_deed')
+
+    def clean_mutation(self):
+        return self._clean_optional_document('mutation')
+
+    def clean_building_approval(self):
+        return self._clean_optional_document('building_approval')
+
+    def clean_noc(self):
+        return self._clean_optional_document('noc')
+
+    def clean_layout_plan(self):
+        return self._clean_optional_document('layout_plan')
+
+    def clean_property_brochure(self):
+        return self._clean_optional_document('property_brochure')
+
+    def _clean_optional_document(self, field_name):
+        document = self.cleaned_data.get(field_name)
+        if document:
+            validate_document_file(document)
+        return document
+
     def clean(self):
         cleaned = super().clean()
         concession_available = cleaned.get('concession_available')
@@ -801,8 +946,10 @@ class PlotsSmallLandForm(forms.ModelForm):
         if not instance.concession_available:
             instance.discount_type = None
             instance.discount_value = None
+        instance.suitable_for = self.cleaned_data.get('suitable_for') or []
         if commit:
             instance.save()
+            self.save_m2m()
         return instance
 
 
@@ -980,6 +1127,23 @@ class LeadForm(forms.ModelForm):
 
 class LeadFollowUpForm(forms.ModelForm):
     """Form for creating lead follow-ups"""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        now = timezone.localtime(timezone.now()).replace(second=0, microsecond=0)
+        self.fields['scheduled_date'].required = True
+        self.fields['scheduled_date'].initial = now
+        self.fields['scheduled_date'].widget.attrs.update({
+            'min': now.strftime('%Y-%m-%dT%H:%M'),
+        })
+
+    def clean_scheduled_date(self):
+        scheduled_date = self.cleaned_data.get('scheduled_date')
+        if scheduled_date:
+            scheduled_date = timezone.make_aware(scheduled_date) if timezone.is_naive(scheduled_date) else scheduled_date
+            if scheduled_date < timezone.now():
+                raise forms.ValidationError('Scheduled date cannot be in the past.')
+        return scheduled_date
     
     class Meta:
         model = LeadFollowUp
@@ -993,6 +1157,31 @@ class LeadFollowUpForm(forms.ModelForm):
 
 class SiteVisitForm(forms.ModelForm):
     """Form for scheduling site visits"""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        now = timezone.localtime(timezone.now()).replace(second=0, microsecond=0)
+        self.fields['scheduled_date'].widget.attrs.update({
+            'min': now.strftime('%Y-%m-%dT%H:%M'),
+        })
+
+    def clean_scheduled_date(self):
+        scheduled_date = self.cleaned_data.get('scheduled_date')
+        if scheduled_date:
+            scheduled_date = timezone.make_aware(scheduled_date) if timezone.is_naive(scheduled_date) else scheduled_date
+            if scheduled_date < timezone.now():
+                raise forms.ValidationError('Scheduled date & time cannot be in the past.')
+        return scheduled_date
+
+    def clean_customer_phone(self):
+        phone = (self.cleaned_data.get('customer_phone') or '').strip()
+        if not phone:
+            raise forms.ValidationError('Customer phone is required.')
+        if not phone.isdigit():
+            raise forms.ValidationError('Customer phone must contain digits only.')
+        if len(phone) != 10:
+            raise forms.ValidationError('Customer phone must be exactly 10 digits.')
+        return phone
     
     class Meta:
         model = SiteVisit
@@ -1019,6 +1208,20 @@ class SiteVisitForm(forms.ModelForm):
 
 class BookingForm(forms.ModelForm):
     """Form for creating bookings"""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['customer_phone'].required = True
+
+    def clean_customer_phone(self):
+        phone = (self.cleaned_data.get('customer_phone') or '').strip()
+        if not phone:
+            raise forms.ValidationError('Customer phone is required.')
+        if not phone.isdigit():
+            raise forms.ValidationError('Customer phone must contain digits only.')
+        if len(phone) != 10:
+            raise forms.ValidationError('Customer phone must be exactly 10 digits.')
+        return phone
     
     class Meta:
         model = Booking
@@ -1046,15 +1249,28 @@ class BookingForm(forms.ModelForm):
 
 
 class InstallmentForm(forms.ModelForm):
-    """Form for creating installments"""
+    """Form for creating and editing installments"""
+
+    def clean_installment_number(self):
+        installment_number = self.cleaned_data.get('installment_number')
+        if installment_number is None or installment_number <= 0:
+            raise forms.ValidationError('Installment number must be greater than 0.')
+        return installment_number
+
+    def clean_amount(self):
+        amount = self.cleaned_data.get('amount')
+        if amount is None or amount <= 0:
+            raise forms.ValidationError('Installment amount must be greater than 0.')
+        return amount
     
     class Meta:
         model = Installment
-        fields = ['installment_number', 'amount', 'due_date', 'status', 'payment_method', 'receipt_number', 'notes']
+        fields = ['installment_number', 'amount', 'due_date', 'paid_date', 'status', 'payment_method', 'receipt_number', 'notes']
         widgets = {
             'installment_number': forms.NumberInput(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Amount', 'step': '0.01'}),
             'due_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'paid_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'status': forms.Select(attrs={'class': 'form-select'}),
             'payment_method': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Payment Method'}),
             'receipt_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Receipt Number'}),
@@ -1192,9 +1408,10 @@ class CommunicationForm(forms.ModelForm):
     
     class Meta:
         model = Communication
-        fields = ['communication_type', 'recipient', 'subject', 'message']
+        fields = ['communication_type', 'recipient_name', 'recipient', 'subject', 'message']
         widgets = {
             'communication_type': forms.Select(attrs={'class': 'form-select'}),
+            'recipient_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Customer Name'}),
             'recipient': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Recipient Email Address'}),
             'subject': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Subject'}),
             'message': forms.Textarea(attrs={'class': 'form-control', 'rows': 5, 'placeholder': 'Message'}),

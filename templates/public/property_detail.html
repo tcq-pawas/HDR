@@ -83,26 +83,93 @@
                 <div class="row g-3">
                     <div class="col-md-4">
                         <strong style="color: var(--forest);">Type:</strong>
-                        <span style="color: var(--text-mid);">{{ property.get_property_type_display }}</span>
+                        <span style="color: var(--text-mid);">{{ property.get_category_display|default:property.category|default:property.get_property_type_display }}</span>
                     </div>
+                    {% if property.total_area %}
                     <div class="col-md-4">
-                        <strong style="color: var(--forest);">Bedrooms:</strong>
-                        <span style="color: var(--text-mid);">{{ property.bedrooms }}</span>
+                        <strong style="color: var(--forest);">Area:</strong>
+                        <span style="color: var(--text-mid);">{{ property.total_area|floatformat:0 }} {{ property.get_area_unit_display|default:property.area_unit }}</span>
                     </div>
-                    <div class="col-md-4">
-                        <strong style="color: var(--forest);">Bathrooms:</strong>
-                        <span style="color: var(--text-mid);">{{ property.bathrooms }}</span>
-                    </div>
+                    {% elif property.area_sqft %}
                     <div class="col-md-4">
                         <strong style="color: var(--forest);">Area:</strong>
                         <span style="color: var(--text-mid);">{{ property.area_sqft }} sqft</span>
                     </div>
+                    {% endif %}
                     <div class="col-md-4">
                         <strong style="color: var(--forest);">Price:</strong>
                         <span style="color: var(--gold); font-weight: 700;">₹{{ property.price|floatformat:0 }}</span>
                     </div>
+                    {% if property.ownership_type %}
+                    <div class="col-md-4">
+                        <strong style="color: var(--forest);">Ownership:</strong>
+                        <span style="color: var(--text-mid);">{{ property.get_ownership_type_display }}</span>
+                    </div>
+                    {% endif %}
+                    {% if property.possession_status %}
+                    <div class="col-md-4">
+                        <strong style="color: var(--forest);">Possession:</strong>
+                        <span style="color: var(--text-mid);">{{ property.get_possession_status_display }}</span>
+                    </div>
+                    {% endif %}
+                    {% if property.land_shape %}
+                    <div class="col-md-4">
+                        <strong style="color: var(--forest);">Land Shape:</strong>
+                        <span style="color: var(--text-mid);">{{ property.get_land_shape_display }}</span>
+                    </div>
+                    {% endif %}
+                    {% if property.land_level %}
+                    <div class="col-md-4">
+                        <strong style="color: var(--forest);">Land Level:</strong>
+                        <span style="color: var(--text-mid);">{{ property.get_land_level_display }}</span>
+                    </div>
+                    {% endif %}
+                    {% if property.soil_type %}
+                    <div class="col-md-4">
+                        <strong style="color: var(--forest);">Soil Type:</strong>
+                        <span style="color: var(--text-mid);">{{ property.get_soil_type_display|default:property.soil_type }}</span>
+                    </div>
+                    {% endif %}
+                    {% if property.water_source %}
+                    <div class="col-md-4">
+                        <strong style="color: var(--forest);">Water Source:</strong>
+                        <span style="color: var(--text-mid);">{{ property.water_source }}</span>
+                    </div>
+                    {% endif %}
+                    {% if property.road_width or property.road_access or property.road_connectivity %}
+                    <div class="col-md-4">
+                        <strong style="color: var(--forest);">Road Access:</strong>
+                        <span style="color: var(--text-mid);">{% if property.road_width %}{{ property.road_width|floatformat:0 }} ft{% elif property.road_access %}{{ property.road_access }}{% else %}{{ property.road_connectivity }}{% endif %}</span>
+                    </div>
+                    {% endif %}
+                    {% if property.suitable_for %}
+                    <div class="col-md-4">
+                        <strong style="color: var(--forest);">Best For:</strong>
+                        <span style="color: var(--text-mid);">{{ property.get_suitable_for_display }}</span>
+                    </div>
+                    {% endif %}
                 </div>
             </div>
+
+            {% if property.amenities.all or property.other_amenities %}
+            <!-- Amenities -->
+            <div class="invest-card"
+                style="border: 1px solid var(--border); background: var(--cloud-white); padding: 32px 28px; margin-top: 28px;">
+                <h3 style="font-family: var(--font-heading); color: var(--forest); margin-bottom: 20px;">Amenities &amp; Highlights</h3>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for amenity in property.amenities.all %}
+                    <span class="badge bg-light text-dark border" style="font-size: 0.85rem; padding: 8px 12px;">
+                        <i class="bi {{ amenity.icon }} me-1"></i>{{ amenity.get_name_display }}
+                    </span>
+                    {% endfor %}
+                    {% if property.other_amenities %}
+                    <span class="badge bg-light text-dark border" style="font-size: 0.85rem; padding: 8px 12px;">
+                        <i class="bi bi-plus-circle me-1"></i>{{ property.other_amenities }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
 
             <!-- Location Map -->
             <div class="invest-card"

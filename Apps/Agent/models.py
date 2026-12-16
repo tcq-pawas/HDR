@@ -513,6 +513,7 @@ class Communication(models.Model):
     lead = models.ForeignKey(Lead, on_delete=models.SET_NULL, null=True, blank=True, related_name='communications')
     booking = models.ForeignKey(Booking, on_delete=models.SET_NULL, null=True, blank=True, related_name='communications')
     communication_type = models.CharField(max_length=20, choices=COMMUNICATION_TYPE_CHOICES)
+    recipient_name = models.CharField(max_length=100, blank=True)
     recipient = models.CharField(max_length=100)  # Phone or email
     subject = models.CharField(max_length=200, blank=True)
     message = models.TextField()

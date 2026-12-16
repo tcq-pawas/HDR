@@ -152,7 +152,7 @@ def property_detail(request, pk):
         kwargs['is_admin_list'] = False
         
     property_obj = get_object_or_404(
-        Property.objects.prefetch_related('images', 'videos'), **kwargs)
+        Property.objects.prefetch_related('images', 'videos', 'amenities'), **kwargs)
     form = InquiryForm()
     
     # Check if this property is saved by current user
@@ -196,9 +196,11 @@ def property_detail(request, pk):
         else ', '.join(location_parts)
     )
     map_link = property_obj.google_map_location or property_obj.google_map_link
-        
+    selected_amenities = set(property_obj.amenities.values_list('name', flat=True))
+
     return render(request, 'buy/property_detail.html', {
         'property': property_obj,
+        'selected_amenities': selected_amenities,
         'images': property_obj.images.all(),
         'videos': property_obj.videos.all(),
         'form': form,

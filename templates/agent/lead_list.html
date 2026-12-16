@@ -18,7 +18,7 @@
                 <p class="header-subtitle">Manage and track your customer leads effectively</p>
             </div>
             <div class="header-actions">
-                <a href="?export=csv{% if status_filter %}&status={{ status_filter }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" class="premium-btn secondary">
+                <a href="?export=csv{% if status_filter %}&status={{ status_filter }}{% endif %}{% if source_filter %}&source={{ source_filter }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if date_from %}&date_from={{ date_from|date:'Y-m-d' }}{% endif %}{% if date_to %}&date_to={{ date_to|date:'Y-m-d' }}{% endif %}" class="premium-btn secondary">
                     <i class="bi bi-download"></i>
                     <span>Export Leads</span>
                 </a>
@@ -290,11 +290,5 @@
         </div>
     </div>
 
-<script>
-// Auto-submit on date change
-document.querySelectorAll('input[type="date"]').forEach(el => {
-    el.addEventListener('change', () => document.getElementById('leadFilterForm').submit());
-});
-</script>
 
 {% endblock %}

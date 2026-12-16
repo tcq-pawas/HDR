@@ -121,6 +121,33 @@ def get_user_by_login_identifier(identifier):
     ).order_by('id').first()
 
 
+def phone_number_exists(identifier):
+    """
+    Check whether a mobile number is already registered on any user,
+    using the same sources as get_user_by_login_identifier (UserVerification,
+    role profiles, username fallback) but without matching usernames directly.
+    """
+    login_digits = _digits_only(identifier)
+    if len(login_digits) < 7:
+        return False
+
+    try:
+        from Apps.Administration.models import UserVerification
+        for verification in UserVerification.objects.select_related('user').iterator():
+            if _phones_match(verification.phone_number, login_digits):
+                return True
+    except Exception:
+        pass
+
+    if _find_user_by_profile_phone(login_digits) is not None:
+        return True
+
+    needle = login_digits[-10:] if len(login_digits) >= 10 else login_digits
+    return User.objects.filter(
+        Q(username=login_digits) | Q(username=needle)
+    ).exists()
+
+
 AUTH_BACKEND_PATH = 'Apps.Administration.backends.EmailOrUsernameModelBackend'
 
 

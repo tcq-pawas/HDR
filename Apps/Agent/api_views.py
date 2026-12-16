@@ -305,7 +305,7 @@ class AgentPropertyListView(AgentRoleMixin, generics.ListAPIView):
     def get_queryset(self):
         qs = (
             Property.objects.filter(seller=self.request.user)
-            .prefetch_related('images')
+            .prefetch_related('images', 'amenities')
             .order_by('-created_at')
         )
         params = self.request.query_params

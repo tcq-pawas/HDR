@@ -37,6 +37,7 @@ class Property(models.Model):
     AREA_UNIT_CHOICES = (
         ('sqft', 'Sq.ft'),
         ('sqyard', 'Sq.Yard'),
+        ('sqm', 'Sq.m'),
         ('acre', 'Acre'),
         ('bigha', 'Bigha'),
         ('hectare', 'Hectare'),
@@ -133,15 +134,35 @@ class Property(models.Model):
     # Land Shape
     LAND_SHAPE_CHOICES = (
         ('square', 'Square'),
-        ('rectangle', 'Rectangle'),
+        ('rectangle', 'Rectangular'),
         ('irregular', 'Irregular'),
+        ('other', 'Other'),
     )
     
     # Land Level
     LAND_LEVEL_CHOICES = (
         ('flat', 'Flat'),
         ('semi_flat', 'Semi Flat'),
+        ('sloped', 'Sloped'),
+        ('uneven', 'Uneven'),
         ('hilly', 'Hilly'),
+    )
+
+    # Fertility Status (Plots & Small Land)
+    FERTILITY_STATUS_CHOICES = (
+        ('fertile', 'Fertile'),
+        ('moderate', 'Moderate'),
+        ('poor', 'Poor'),
+    )
+
+    # Suitable For (Plots & Small Land) — multi-select, stored as list of keys
+    SUITABLE_FOR_CHOICES = (
+        ('agriculture', 'Agriculture'),
+        ('residential', 'Residential'),
+        ('commercial', 'Commercial'),
+        ('investment', 'Investment'),
+        ('plantation', 'Plantation'),
+        ('other', 'Other'),
     )
     
     # Crop Suitability
@@ -179,6 +200,8 @@ class Property(models.Model):
     
     POSSESSION_STATUS_CHOICES = (
         ('ready_to_move', 'Ready to Move'),
+        ('ready_possession', 'Ready Possession'),
+        ('under_process', 'Under Process'),
         ('under_construction', 'Under Construction'),
         ('new_launch', 'New Launch'),
     )
@@ -274,6 +297,13 @@ class Property(models.Model):
     boundary_wall = models.BooleanField(default=False, help_text="Boundary Wall")
     irrigation_facility = models.BooleanField(default=False, help_text="Irrigation Facility")
     nearby_facilities = models.TextField(null=True, blank=True, help_text="Nearby Facilities and Distances")
+
+    # ==================== Plots & Small Land Fields ====================
+    road_sides = models.PositiveIntegerField(null=True, blank=True, help_text="Number of Road Sides")
+    fertility_status = models.CharField(max_length=20, choices=FERTILITY_STATUS_CHOICES, null=True, blank=True, help_text="Fertility Status")
+    suitable_for = models.JSONField(default=list, blank=True, help_text="Suitable For (list of keys)")
+    other_amenities = models.TextField(blank=True, help_text="Other Amenities (user-defined)")
+    amenities = models.ManyToManyField('Amenity', blank=True, related_name='properties', help_text="Selected amenities")
     google_map_location = models.URLField(null=True, blank=True, help_text="Google Map Location")
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, help_text="Latitude")
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, help_text="Longitude")
@@ -520,6 +550,71 @@ class Property(models.Model):
             })
         
         return base_data
+
+    def get_suitable_for_display(self):
+        """Comma-separated labels for the 'Suitable For' multi-select."""
+        labels = dict(self.SUITABLE_FOR_CHOICES)
+        return ', '.join(labels.get(key, key) for key in (self.suitable_for or []))
+
+    def get_amenity_names(self):
+        """Set of amenity keys selected for this property."""
+        return set(self.amenities.values_list('name', flat=True))
+
+
+class Amenity(models.Model):
+    """Selectable amenities for property listings (esp. Plots & Small Land)."""
+
+    AMENITY_CHOICES = (
+        ('road_connectivity', 'Road Connectivity'),
+        ('water_availability', 'Water Availability'),
+        ('electricity_available', 'Electricity Available'),
+        ('boundary_wall_fencing', 'Boundary Wall / Fencing'),
+        ('fertile_soil', 'Fertile Soil'),
+        ('peaceful_location', 'Peaceful Location'),
+        ('suitable_for_crops', 'Suitable for Crops'),
+        ('high_appreciation_potential', 'High Appreciation Potential'),
+        ('legal_documents_available', 'Legal Documents Available'),
+        ('clear_title', 'Clear Title'),
+        ('nearby_market', 'Nearby Market'),
+        ('nearby_school', 'Nearby School'),
+        ('nearby_hospital', 'Nearby Hospital'),
+        ('nearby_transport', 'Nearby Transport'),
+        ('irrigation_facility', 'Irrigation Facility'),
+    )
+
+    AMENITY_ICONS = {
+        'road_connectivity': 'bi-signpost-2',
+        'water_availability': 'bi-droplet-fill',
+        'electricity_available': 'bi-lightning-charge',
+        'boundary_wall_fencing': 'bi-bricks',
+        'fertile_soil': 'bi-flower1',
+        'peaceful_location': 'bi-tree',
+        'suitable_for_crops': 'bi-basket',
+        'high_appreciation_potential': 'bi-graph-up-arrow',
+        'legal_documents_available': 'bi-file-earmark-text',
+        'clear_title': 'bi-patch-check',
+        'nearby_market': 'bi-shop',
+        'nearby_school': 'bi-mortarboard',
+        'nearby_hospital': 'bi-hospital',
+        'nearby_transport': 'bi-bus-front',
+        'irrigation_facility': 'bi-water',
+    }
+
+    name = models.CharField(max_length=60, choices=AMENITY_CHOICES, unique=True)
+    position = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['position', 'name']
+        verbose_name = 'Amenity'
+        verbose_name_plural = 'Amenities'
+
+    def __str__(self):
+        return self.get_name_display()
+
+    @property
+    def icon(self):
+        return self.AMENITY_ICONS.get(self.name, 'bi-check-circle')
+
 
 class PropertyImage(models.Model):
     IMAGE_CATEGORIES = (
