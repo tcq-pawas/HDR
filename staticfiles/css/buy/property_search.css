@@ -1,0 +1,956 @@
+    /* Base styles */
+    * {
+        box-sizing: border-box;
+    }
+    
+    /* Property card hover effects */
+    .property-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px rgba(15, 106, 60, 0.12);
+    }
+    
+    .property-card:hover img {
+        transform: scale(1.05);
+    }
+
+    .properties-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-left:18px;
+        margin-right:10px;
+    }
+
+    .property-card-actions {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 10;
+        display: flex;
+        flex: 0 0 auto;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+    .property-card-action {
+        display: inline-flex;
+        flex: 0 0 34px;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.96);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+        color: #53635c;
+        font-size: 15px;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .property-card-action:hover {
+        color: #0F6A3C;
+        background: #fff;
+    }
+
+    .property-card-buttons {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .property-card-buttons a,
+    .property-card-buttons button {
+        display: inline-flex;
+        flex: 1 1 0;
+        min-width: 0;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 8px 10px;
+        border: 1px solid #e8edf0;
+        border-radius: 20px;
+        background: #f7f9fa;
+        color: #52635a;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: center;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .property-card-buttons .property-card-view-details {
+        border-color: #F4B400;
+        background: #F4B400;
+        color: #1F1F1F;
+    }
+
+    .property-card-buttons button:hover,
+    .property-card-buttons a:not(.property-card-view-details):hover {
+        border-color: #0F6A3C;
+        background: #f0f9f4;
+        color: #0F6A3C;
+    }
+
+    .property-card-meta {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 8px;
+        overflow: hidden;
+        margin-top: 12px;
+    }
+
+    .property-area-span,
+    .property-card-meta span {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 5px;
+        padding: 8px 10px;
+        border-radius: 18px;
+        background: #f3f6f4;
+        color: #52635a;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    @media (max-width: 1200px) {
+        .properties-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .properties-grid {
+            grid-template-columns: 1fr !important;
+        }
+    }
+    
+    /* Input focus states */
+    input:focus, select:focus {
+        outline: none;
+        border-color: #0F6A3C !important;
+        box-shadow: 0 0 0 3px rgba(15, 106, 60, 0.1) !important;
+    }
+
+    /* Location autocomplete */
+    .location-autocomplete-wrap {
+        position: relative;
+    }
+
+    .location-suggestions {
+        display: none;
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        max-height: 260px;
+        overflow-y: auto;
+    }
+
+    .location-suggestions.active {
+        display: block;
+    }
+
+    .location-suggestion-item {
+        padding: 12px 16px;
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: #1a2e2e;
+        cursor: pointer;
+        transition: background 0.15s;
+    }
+
+    .location-suggestion-item:hover,
+    .location-suggestion-item.highlighted {
+        background: #f0f9f4;
+        color: #0F6A3C;
+    }
+
+    .location-suggestion-item:not(:last-child) {
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    #location-search::placeholder {
+        font-size: 0.9rem;   
+        opacity: 1;
+        color:#A1A1AA;          
+    }
+
+    .location-input-icon {
+    position: absolute;
+    left: 14px;
+    top: 20px;                 
+    transform: translateY(-50%);
+    color:  #A1A1AA;            
+    font-size: 1rem;
+    pointer-events: none;       
+    z-index: 2;
+}
+
+#location-search {
+    padding-left: 38px !important;   
+}
+
+    .search-submit-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 12px;
+        background: #0F6A3C;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-weight: 500;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: 0.2s;
+        box-shadow: 0 2px 8px rgba(15, 106, 60, 0.25);
+    }
+
+    .search-submit-btn:hover {
+        background: #0d5a32;
+        box-shadow: 0 4px 12px rgba(15, 106, 60, 0.35);
+    }
+
+    .search-form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .search-form-row {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .search-form-actions {
+        display: flex;
+        gap: 12px;
+        align-self: end;
+    }
+
+    .clear-filters-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        padding: 2px 12px;
+        background: white;
+        color: #0F6A3C;
+        border: 1px solid #0F6A3C;
+        border-radius: 12px;
+        font-weight: 500;
+        font-size: 0.85rem;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .clear-filters-btn:hover {
+        background: #f0f9f4;
+    }
+    
+    .btn-view-details {
+        background: #F4B400;
+        color: #1F1F1F;
+        border: none;
+        border-radius: 999px;
+        padding: 10px 20px;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+        transition: 0.2s;
+    }
+    
+    .btn-view-details:hover {
+        background: #d9a000;
+        transform: translateY(-1px);
+    }
+
+    .form-agri-land-headline {
+       width:100%;
+       font-weight: 700;
+       color: #1a2e2a;
+       padding-top: 10px;
+    }
+
+    /* Map control button hover */
+    .map-control-btn:hover {
+        background: #0F6A3C;
+        color: white;
+        border-color: #0F6A3C;
+    }
+    
+    /* Carousel dot hover */
+    .carousel-dot:hover {
+        background: #F4B400;
+    }
+    
+    /* View More Button */
+    .view-more-properties-wrapper {
+        display: flex;
+        justify-content: center;
+        margin-top: 28px;
+    }
+
+    .view-more-properties-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 24px;
+        border: 1px solid #0F6A3C;
+        border-radius: 999px;
+        background: #0F6A3C;
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 12px rgba(15, 106, 60, 0.15);
+    }
+
+    .view-more-properties-btn:hover {
+        background: #0d5a32;
+        border-color: #0d5a32;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(15, 106, 60, 0.2);
+    }
+
+    /* Hidden state for property cards */
+    .property-listing-card.is-hidden {
+        display: none !important;
+    }
+
+    /* Property grid container */
+    .property-grid-main-container {
+        display: grid;
+        grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+        gap: 16px;
+        padding: 0 14px 0 0;
+        margin-bottom: 40px;
+    }   
+    
+    .properties-grid-container {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(275px, 1fr));
+        gap: 24px;
+    }
+
+    .formland-agr-listing-meta{
+             display: flex;
+             align-items: center;
+             justify-content: space-between;
+             width: 100%;
+             flex-wrap: nowrap;
+             padding-left: 0;  
+    }
+
+    .result-container {
+         display: inline-flex;
+         align-items: center;
+         color: #52635a;
+         padding: 4px 10px;
+         border-radius: 999px;
+         font-size: 14px;
+         font-weight: 600;
+         white-space: nowrap;
+         background: #f0f9f4;
+         color: #0F6A3C;
+     }
+
+    .sort-form {
+        display: inline-flex;
+    }
+
+    .sort-select-wrapper {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .sort-select {
+        appearance: none;
+        -webkit-appearance: none;
+        height: 40px;
+        min-width: 160px;
+        padding: 0 36px 0 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #fff;
+        font-size: 14px;
+        font-weight: 500;
+        color: #1a2e2a;
+        cursor: pointer;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .sort-select:hover,
+    .sort-select:focus {
+        border-color: #0F6A3C;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(15, 106, 60, 0.08);
+    }
+
+    .sort-select-icon {
+        position: absolute;
+        right: 14px;
+        color: #6b7a7a;
+        font-size: 0.75rem;
+        pointer-events: none;
+    }
+
+    .agri-land-header{
+        display: flex;
+        position: static;
+        flex: none;
+        z-index: 20;
+        background: var(--bg, #fafaf7);
+        margin-bottom: 0 !important;
+        padding: 12px 16px;
+        border-bottom: 1px solid #e2e8f0;
+        border-top-left-radius:4px;
+        border-top-right-radius:4px;
+    }
+
+    .property-grid-main-container {
+    --panel-height: calc(100vh - 200px);  
+    align-items: start;                 
+}
+
+.map-panel,
+.form-agri-land-for-sale {
+    height: var(--panel-height);
+    min-height: 500px;
+}
+
+
+.map-panel > iframe {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    aspect-ratio: auto !important;
+    border: 0;
+    display: block;
+}
+
+    .form-agri-land-for-sale {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 0;
+        width: 100%;
+    }
+
+    .listing-scroll {
+        flex: 1 1 auto;
+        min-height: 0;                    
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        padding: 16px 4px 16px 0; 
+        background:white;          
+    }
+
+    .sort-toggle {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #00755e;         
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sort-toggle .bi { 
+    font-size: 1rem;
+    -webkit-text-stroke: 0.4px currentColor;
+}
+
+.sort-menu .dropdown-item.active,
+.sort-menu .dropdown-item:active {
+    background-color: #e6f3f0;
+    color: #00755e;
+    font-weight: 600;
+}
+
+.search-form-field select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    width: 100%;   
+    background-color: #f8fafc !important;
+    color: #374151;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='3,6 8,11 13,6'/></svg>") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 12px center !important;  
+    background-size: 12px !important;
+    text-overflow: ellipsis;
+}
+
+.sort-form .sort-select::picker-icon,
+.search-form-field select.area-select::picker-icon {
+    display: none;
+}
+ 
+.sort-form .sort-select,
+.sort-form .sort-select::picker(select) ,
+.search-form-field select.area-select,
+.search-form-field select.area-select::picker(select) {
+    appearance: base-select;
+}
+
+.search-form-field select.area-select {
+    display: flex;
+    align-items: center;
+    border: 1px solid #e2e8f0;
+}
+
+/* dropdown panel */
+.sort-form .sort-select::picker(select) ,
+.search-form-field select.area-select::picker(select) {
+     margin-top: 6px;
+     padding: 10px;
+     min-width: 220px;
+     background: #fff;
+     border: 1px solid #e5e7eb;
+     border-radius: 16px;
+     box-shadow: 0 8px 30px rgba(15, 23, 42, 0.12);
+}
+
+.sort-form .sort-select option,
+.search-form-field select.area-select option {
+     padding: 8px 16px;
+     border-radius: 12px;
+     background: transparent;
+     color: #1f2937;
+     font-size: 0.8rem;
+     font-weight: 400;
+     cursor: pointer;
+     transition: background .15s, color .15s;
+}
+
+.sort-form .sort-select option::checkmark,
+.search-form-field select.area-select option::checkmark {
+    display: none;
+}
+
+/* hover / focus: light green */
+.search-form-field select.area-select option:hover,
+.search-form-field select.area-select option:focus,
+.search-form-field select.area-select option:focus-visible,
+.search-form-field select.area-select option:active,
+.sort-form .sort-select option:hover,
+.sort-form .sort-select option:focus,
+.sort-form .sort-select option:focus-visible,
+.sort-form .sort-select option:active  {
+        background: #f0f9f4 !important;
+        color: #0F6A3C !important;
+        outline: none;
+}
+
+.sort-form .sort-select option:checked ,
+.search-form-field select.area-select option:checked {
+    background: #dcfce7;
+    color: #047857;
+    font-weight: 600;
+}
+
+.sort-form .sort-select option:checked:hover,
+.search-form-field select.area-select option:checked:hover {
+    background: #d1fae5 !important;
+    color: #047857 !important;
+}
+
+.search-form-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.search-form-top .location-autocomplete-wrap {
+    flex: 1;
+    min-width: 0;
+}
+
+.sort-select{
+   padding-top:7px;
+}
+
+.property-card-tag {
+    position: absolute !important;
+    top: 12px;
+    left: 12px;
+    z-index: 6;
+    background: #fff;
+    color: #0F6A3C;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 7px 14px;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
+.property-card-price {
+    position: absolute !important;
+    bottom: 12px;
+    left: 12px;
+    z-index: 6;
+    background: rgba(20, 20, 20, 0.92);
+    color: #fff !important;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 9px 14px;
+    border-radius: 12px;
+}
+
+.property-card-actions .share-btn {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    color: #53635c;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.share-btn:hover {
+    color: white;
+    background: #0F6A3C;;
+}
+
+
+.property-listing-card { cursor: pointer; }
+.property-listing-card:focus-visible {
+    outline: 2px solid #0F6A3C;
+    outline-offset: 2px;
+}
+
+.search-form-field .location-autocomplete-wrap{
+   width: 60%;
+}
+
+.floating-search-container {
+    padding: 28px 34px;
+}
+
+    /* Responsive Design */
+
+    @media (min-width: 1024px) and (max-width: 1439px) {
+        .form-agri-land-for-sale {
+            width: 100%;
+            max-width: 710px;
+        }
+    }
+
+    @media (min-width: 1440px) and (max-width: 2558px) {
+        .form-agri-land-for-sale {
+            max-width: 830px;
+        }
+    }
+
+    @media (min-width: 2559px) and (max-width: 2560px) {
+        .form-agri-land-for-sale {
+            max-width: 1520px;
+        }
+    }
+
+    @media (max-width: 1200px) {
+        .properties-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+        }
+    }
+    
+    @media (max-width: 1023px) {
+    .search-form-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+    @media (max-width: 992px) {
+        /* Map moves below filters on tablet */
+        .properties-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+        }
+
+        /* Stack map and listings */
+        div[style*="grid-template-columns: 38% 62%"] {
+            grid-template-columns: 1fr !important;
+        }
+
+        div[style*="position: sticky"] {
+            position: relative !important;
+            height: 400px !important;
+        }
+
+    }
+    
+    @media (max-width: 768px) {
+        .property-card-media {
+            height: 200px;
+        }
+
+        #property-filter-box {
+           margin-top: 37px;
+        }
+
+        /* Single column on mobile */
+        .properties-grid {
+            gap: 16px !important;
+        }
+
+        /* Search panel padding adjustment */
+        div[style*="margin-top: -60px"] {
+            margin-top: 0 !important;
+            padding: 0 16px !important;
+        }
+
+        /* Search form stacks vertically on mobile */
+        .search-form {
+            gap: 12px !important;
+        }
+ 
+        .search-form-row { 
+            grid-template-columns: repeat(2, minmax(0, 1fr)); 
+            gap:10px;
+        }
+
+        .search-form-top {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+        }
+
+        .search-form-top .location-autocomplete-wrap {
+            flex: none;
+            width: 100%;
+        }
+
+        .search-form-actions {
+            width: 100%;
+            flex-direction: row;
+            gap: 10px;
+        }
+
+        .search-form-actions .search-submit-btn,
+        .search-form-actions .clear-filters-btn {
+            flex: 1;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .property-grid-main-container{ 
+            padding:0 14px;
+        }
+
+        .search-form-actions .search-submit-btn,
+        .search-form-actions .clear-filters-btn {
+            width: 100% !important;
+            justify-content: center !important;
+        }
+
+        /* CTA stacks vertically */
+        div[style*="display: flex; align-items: center; gap: 48px"] {
+            flex-direction: column !important;
+            text-align: center;
+            gap: 24px !important;
+        }
+
+        div[style*="flex-shrink: 0; display: flex; gap: 16px"] {
+            flex-direction: column !important;
+            width: 100%;
+        }
+
+        div[style*="flex-shrink: 0; display: flex; gap: 16px"] a {
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Hero mobile improvements */
+        .hero-banner {
+            height: 420px !important;
+            min-height: 420px !important;
+            position: relative !important;
+        }
+
+        /* Gradient overlay for text readability */
+        .hero-banner::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(0,0,0,0.42) 0%,
+                rgba(0,0,0,0.18) 35%,
+                rgba(0,0,0,0.08) 55%,
+                rgba(0,0,0,0.38) 100%
+            );
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-banner .hero-content {
+            z-index: 2 !important;
+            padding: 0 20px !important;
+            max-width: 100% !important;
+        }
+
+        .hero-banner h1 {
+            font-size: 1.75rem !important;
+            line-height: 1.2 !important;
+            text-align: center !important;
+            margin-bottom: 0.75rem !important;
+        }
+
+        .hero-banner p {
+            font-size: 0.95rem !important;
+            line-height: 1.5 !important;
+            text-align: center !important;
+            max-width: 320px !important;
+            margin: 0 auto !important;
+        }
+
+        /* Map height adjustment */
+        div[style*="position: sticky"] {
+            height: 300px !important;
+            min-height: 300px !important;
+        }
+
+        /* Main content stacks vertically */
+        div[style*="grid-template-columns: 38% 62%"] {
+            grid-template-columns: 1fr !important;
+        }
+        .property-grid-main-container {
+            grid-template-columns: 1fr;
+        }
+        .properties-grid-container {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .formland-agr-listing-meta{
+            padding: 10px 0;
+            gap: 10px;
+        }
+        .sort-select{
+           min-width: 140px;
+        }
+
+    }    
+    
+    @media (max-width: 664px){
+        .agri-land-header{
+          flex-direction : column
+        } 
+        .form-agri-land-headline{
+            text-align:center;
+        }
+    }
+
+    @media (max-width: 480px) {
+
+        #property-filter-box { padding: 14px 12px; }
+
+        .search-form-field select {
+           font-size: 0.85rem !important;
+           padding-left: 10px !important;
+           padding-right: 28px !important;
+        }
+
+        .floating-search-container{
+            padding:28px 16px;
+        }
+
+        .property-card-media {
+            height: 180px;
+        }
+
+        .properties-grid {
+            grid-template-columns: 1fr !important;
+        }
+        .property-grid-main-container {
+            padding:54px 16px;
+        } 
+        .result-container {
+         padding: 6px 16px;
+        }
+        /* Extra small adjustments */
+        .hero-banner {
+            height: 380px !important;
+            min-height: 380px !important;
+        }
+        
+        .hero-banner h1 {
+            font-size: 1.5rem !important;
+            line-height: 1.15 !important;
+        }
+
+        .hero-banner p {
+            font-size: 0.9rem !important;
+            max-width: 280px !important;
+        }
+        
+        .form-agri-land-headline{
+            padding:50px 4px;
+            text-align: center;
+        }
+    }
+
+    /* Shared page typography: keep headings and supporting copy consistent. */
+    body.site-public :is(h1, h2, h3, h4) {
+        font-family: var(--font-heading, Inter, Arial, sans-serif) !important;
+        line-height: 1.2 !important;
+        letter-spacing: -0.02em;
+    }
+    body.site-public h1 {
+        font-size: clamp(30px, 2.3vw, 38px) !important;
+        font-weight: 700 !important;
+    }
+    body.site-public h2 {
+        font-size: clamp(24px, 1.8vw, 29px) !important;
+        font-weight: 700 !important;
+    }
+    body.site-public h3 {
+        font-size: clamp(18px, 1.3vw, 21px) !important;
+        font-weight: 600 !important;
+    }
+    body.site-public h4 {
+        font-size: 17px !important;
+        font-weight: 600 !important;
+    }
+    body.site-public p {
+        font-size: 15px !important;
+        line-height: 1.6 !important;
+    }
+    body.site-public :is(.ih__sub, .hero-subtitle, .section-subtitle) {
+        font-size: 16px !important;
+        font-weight: 400 !important;
+    }
+    @media (max-width: 767.98px) {
+        body.site-public h1 { font-size: clamp(28px, 7vw, 34px) !important; }
+        body.site-public h2 { font-size: clamp(23px, 5.5vw, 27px) !important; }
+        body.site-public p { font-size: 14px !important; }
+        body.site-public :is(.ih__sub, .hero-subtitle, .section-subtitle) { font-size: 15px !important; }
+    }
