@@ -548,6 +548,117 @@ h1, h2, h3, h4, h5, h6,
   margin-left: 0;
 }
 
+.subscription-form-container {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+    
+    
+input.avail-checkbox{
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        width: 24px !important;
+        height: 24px !important;
+        min-width: 24px !important;
+        min-height: 24px !important;
+        border-radius: 6px !important;
+        border: 2px solid #CBD5E1 !important;
+        background-color: #fff !important;
+        background-image: none !important;
+        cursor: pointer;
+        position: relative;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        transition: all .15s ease;
+        flex-shrink: 0;
+        margin: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+}
+input.avail-checkbox::after{
+        content: "\f00d";
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+        color: #EF4444;
+        font-size: 12px;
+}
+    input.avail-checkbox:checked{
+        border-color: #136832 !important;
+        background-color: #136832 !important;
+    }
+    input.avail-checkbox:checked::after{
+        content: "\f00c";
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+        color: #fff;
+        font-size: 13px;
+    }
+
+    .features-columns{
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+    }
+    .features-grid-header{
+        display: grid;
+        grid-template-columns: 1fr 1fr 60px 50px;
+        gap: 10px;
+        padding: 0 10px 8px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748B;
+        text-transform: uppercase;
+    }
+    .features-grid{
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .feature-form-row{
+        display: grid;
+        grid-template-columns: 1fr 1fr 60px;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 10px;
+        background: #fff;
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+    }
+    .feature-form-row input[type="text"]{
+        width: 100%;
+    }
+    @media (max-width: 992px){
+        .features-columns{ grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px){
+        /* .feature-form-row{ grid-template-columns: 1fr; } */
+        .features-grid-header{ display: none; }
+    }
+    .feature-name{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+   }
+
+   .plan-details-header-title h6{
+    padding-top: 10px;
+    font-size: 1rem;
+   }
+
+   @media (min-width: 1440px) {
+    .plan-details-header-title h6{
+        font-size: 1.4rem;
+    }
+   }
+
+    @media (max-width: 1100px) {
+        .subscription-form-container {
+            max-width: calc(100% - 32px);
+        }
+    }  
+
 /* ============================================================
    LARGE DESKTOP — 1400px+
    ============================================================ */
@@ -954,6 +1065,81 @@ h1, h2, h3, h4, h5, h6,
         min-height: 32px;
         font-size: .65rem !important;
         padding: 5px 8px !important;
+    }
+}
+
+/* Remove bottom scroll */
+@media (max-width: 467.98px) {
+    .table-responsive.pricing-table-wrap {
+        overflow-x: visible !important;
+        overflow-y: visible !important;
+        padding: 0 !important;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .pricing-table thead { display: none; }
+
+    .pricing-table,
+    .pricing-table tbody {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0 !important;
+        margin-bottom: 0;
+    }
+
+    .pricing-table tr.pricing-form-row {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        border: 1px solid rgba(0, 0, 0, .12);
+        border-radius: 12px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+    }
+
+    .pricing-table tr.pricing-form-row > td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 6px 0;
+        border: 0;
+        text-align: left !important;
+    }
+
+    .pricing-table td::before {
+        flex: 0 0 40%;
+        font-size: .75rem;
+        color: #6c757d;
+    }
+    .pricing-table td:nth-of-type(1)::before { content: "Billing Cycle"; }
+    .pricing-table td:nth-of-type(2)::before { content: "Price"; }
+    .pricing-table td:nth-of-type(3)::before { content: "Original Price"; }
+    .pricing-table td:nth-of-type(4)::before { content: "Save %"; }
+    .pricing-table td:nth-of-type(5)::before { content: "Default"; }
+    .pricing-table td:nth-of-type(6)::before { content: "Cashfree Plan ID"; }
+    .pricing-table td:nth-of-type(7)::before { content: "Remove"; }
+
+    .pricing-table td > input:not([type="checkbox"]),
+    .pricing-table td > select {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        max-width: 100%;
+    }
+}
+
+@media(max-width:425px){
+    .feature-form-row {
+        grid-template-columns: 1fr;
     }
 }
 
@@ -2115,6 +2301,54 @@ h1, h2, h3, h4, h5, h6,
     }
 }
 
+@media (max-width: 767.98px) {
+
+  /* no scroll container in card mode */
+  .table-responsive.properties-table-wrapper {
+    overflow-x: visible !important;
+    overflow-y: visible;
+    padding: 0;
+  }
+
+  body.admin-dashboard .table-responsive.properties-table-wrapper .properties-table.table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Rows become cards */
+  .properties-table-wrapper .properties-table tbody,
+  .properties-table-wrapper .properties-table tr {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  /* Undo the users-table rule that floats first cell top-right */
+  .properties-table-wrapper .properties-table td:first-child:not(:only-child) {
+    position: static;
+    width: 100% !important;
+    padding: 5px 0 !important;
+  }
+
+  .properties-table-wrapper .properties-table td:nth-child(n)::before {
+    content: none;
+  }
+
+  /* Use real labels from data-label (only cells that have one) */
+  .properties-table-wrapper .properties-table td[data-label]:nth-child(n)::before {
+    content: attr(data-label);
+    display: block;
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #94A3B8;
+    margin-bottom: 4px;
+  }
+}
+
 @media (max-width:600px){
     .modal-footer {
         justify-content: space-around;
@@ -2532,6 +2766,12 @@ h1, h2, h3, h4, h5, h6,
         font-size: .65rem;
         padding: 8px 9px;
     }
+
+    .subscription-form-container {
+        max-width: 100%;
+         width: 100%;
+    }
+
 }
 
 @media (max-width: 360px) {
