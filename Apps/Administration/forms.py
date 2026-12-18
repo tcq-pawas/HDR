@@ -5,6 +5,7 @@ from Apps.Agent.models import AgentProfile
 from Apps.Investor.models import InvestorProfile, Investment, InvestmentListing
 from Apps.PublicPage.models import Property
 from django.core.validators import RegexValidator
+from django.core.exceptions import ValidationError
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm, PasswordResetForm
 
 
@@ -340,13 +341,38 @@ class AdminCommunicationForm(forms.ModelForm):
             ('email', 'Email'),
             ('whatsapp', 'WhatsApp')
         ]
+
+    def clean_recipient(self):
+        recipient = self.cleaned_data['recipient'].strip()
+        communication_type = self.cleaned_data.get('communication_type')
+
+        if communication_type == 'email':
+            try:
+                recipient = forms.EmailField().clean(recipient)
+            except ValidationError:
+                raise ValidationError('Enter a valid email address for email communication.')
+        elif communication_type == 'whatsapp':
+            if not recipient.isdigit() or len(recipient) != 10:
+                raise ValidationError('Enter a valid 10-digit phone number for WhatsApp.')
+
+        return recipient
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if cleaned_data.get('communication_type') == 'email' and not cleaned_data.get('subject', '').strip():
+            self.add_error('subject', 'Subject is required for email communication.')
+        return cleaned_data
         
     class Meta:
         model = Communication
         fields = ['communication_type', 'recipient', 'subject', 'message']
         widgets = {
             'communication_type': forms.Select(attrs={'class': 'form-select'}),
-            'recipient': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Recipient (Phone or Email)'}),
+            'recipient': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Recipient (Phone or Email)',
+                'autocomplete': 'email',
+            }),
             'subject': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Subject (Optional for WhatsApp)'}),
             'message': forms.Textarea(attrs={'class': 'form-control', 'rows': 5, 'placeholder': 'Message'}),
         }

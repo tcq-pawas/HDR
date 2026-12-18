@@ -17,6 +17,7 @@ from django.shortcuts import redirect
 from .forms import CreatePropertyInquiryForm
 from Apps.Agent.models import AgentProfile
 from django.db import models
+from django.views.decorators.http import require_GET
 
 
 
@@ -188,13 +189,8 @@ def create_inquiry(request):
 
 
 
-#  get_advisor_properties function :
+@require_GET
 def get_advisor_properties(request, agent_profile_id):
-    
-    # for authentication
-    if not request.user.is_authenticated:
-        return JsonResponse({'error': 'Authentication required'}, status=401)
-    
     try:
         agent_profile = AgentProfile.objects.select_related('user').get(id=agent_profile_id)
     except AgentProfile.DoesNotExist:
