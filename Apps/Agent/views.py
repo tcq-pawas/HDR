@@ -606,10 +606,12 @@ def property_view_details(request, pk):
         property_obj = get_object_or_404(Property.objects.select_related('seller'), pk=pk, seller=request.user)
 
     images = property_obj.images.all()
+    videos = property_obj.videos.all()
 
     context = {
         'property': property_obj,
         'images': images,
+        'videos': videos,
     }
 
     return render(request, 'agent/property_detail.html', context)
