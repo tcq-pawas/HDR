@@ -33,9 +33,9 @@
                         Recipient Phone/Email <span class="text-danger">*</span>
                        </label>
                        {{ form.recipient }}
-                       <div class="form-text mt-2">
+                       <div class="form-text mt-2" id="recipientHelp">
                        <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-                       Enter an email address or a 10-digit phone number
+                       <span id="recipientHelpText">Choose Email or WhatsApp, then enter a valid recipient.</span>
                        </div>
                        {% if form.recipient.errors %}
                        <div class="text-danger small mt-1">{{ form.recipient.errors }}</div>
@@ -76,6 +76,41 @@
     document.addEventListener('DOMContentLoaded', function() {
         const form = document.querySelector('form');
         const typeSelect = document.getElementById('{{ form.communication_type.id_for_label }}');
+        const recipientInput = document.getElementById('{{ form.recipient.id_for_label }}');
+        const recipientHelpText = document.getElementById('recipientHelpText');
+        const subjectInput = document.getElementById('{{ form.subject.id_for_label }}');
+
+        function updateRecipientHint() {
+            if (!typeSelect || !recipientInput || !recipientHelpText) return;
+            if (typeSelect.value === 'whatsapp') {
+                recipientInput.type = 'tel';
+                recipientInput.placeholder = '10-digit phone number';
+                recipientInput.setAttribute('inputmode', 'numeric');
+                recipientInput.setAttribute('autocomplete', 'tel');
+                recipientInput.setAttribute('pattern', '[0-9]{10}');
+                recipientInput.setAttribute('maxlength', '10');
+                recipientInput.oninput = function () {
+                    this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+                };
+                recipientHelpText.textContent = 'Enter a valid 10-digit phone number.';
+                if (subjectInput) subjectInput.required = false;
+            } else {
+                recipientInput.type = 'email';
+                recipientInput.placeholder = 'Email address';
+                recipientInput.oninput = null;
+                recipientInput.removeAttribute('inputmode');
+                recipientInput.setAttribute('autocomplete', 'email');
+                recipientInput.removeAttribute('pattern');
+                recipientInput.removeAttribute('maxlength');
+                recipientHelpText.textContent = 'Enter a valid email address.';
+                if (subjectInput) subjectInput.required = true;
+            }
+        }
+
+        if (typeSelect) {
+            typeSelect.addEventListener('change', updateRecipientHint);
+            updateRecipientHint();
+        }
         
         form.addEventListener('submit', function(e) {
             if (typeSelect && typeSelect.value === 'whatsapp') {

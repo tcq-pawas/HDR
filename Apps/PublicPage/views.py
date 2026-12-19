@@ -99,7 +99,7 @@ def property_detail(request, slug):
         
         agent_profile = AgentProfile.objects.filter(user=property_obj.seller).first()
         
-        PropertyInquiry.objects.create(
+        inquiry = PropertyInquiry.objects.create(
             related_property=property_obj,
             agent_profile=agent_profile, 
             name=name,
@@ -108,6 +108,12 @@ def property_detail(request, slug):
             message=message,
             customer=request.user if request.user.is_authenticated else None,
         )
+
+        try:
+            from Apps.Administration.notification_utils import notify_customer_on_property_inquiry
+            notify_customer_on_property_inquiry(inquiry, event='submitted')
+        except Exception:
+            pass
         
         if property_obj.seller and phone_number:
             lead, created = Lead.objects.get_or_create(
