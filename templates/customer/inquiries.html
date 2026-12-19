@@ -59,7 +59,7 @@
 
     <!-- Quick Actions Section -->
     <div class="toolbar-grid mb-4">
-        <div class="action-card" onclick="document.querySelector('[data-bs-target=\'#newInquiryModal\']').click()">
+        <div class="action-card" onclick="window.location.href='{% url "customer:create_inquiry" %}'" role="link" tabindex="0" onkeydown="if (event.key === 'Enter' || event.key === ' ') window.location.href='{% url "customer:create_inquiry" %}'">
             <div class="action-left">
                 <div class="action-icon" style="background: linear-gradient(135deg, #004526, #006638);">
                     <i class="fas fa-plus"></i>
@@ -228,8 +228,7 @@
 
                         <button class="btn-premium"
                                 type="button"
-                                data-bs-toggle="modal"
-                                data-bs-target="#newInquiryModal">
+                                onclick="window.location.href='{% url "customer:create_inquiry" %}'">
                             <i class="fas fa-plus"></i> Create Inquiry
                         </button>
                     </div>
