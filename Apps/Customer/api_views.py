@@ -171,6 +171,11 @@ class CustomerPropertyInquiryViewSet(
             phone_number=data['phone_number'],
             message=data.get('message') or '',
         )
+        try:
+            from Apps.Administration.notification_utils import notify_customer_on_property_inquiry
+            notify_customer_on_property_inquiry(inquiry, event='submitted')
+        except Exception:
+            pass
         # Notify the agent — same business logic as the website inquiry flow
         try:
             prop = inquiry.related_property

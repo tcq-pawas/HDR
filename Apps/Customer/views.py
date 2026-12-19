@@ -161,6 +161,11 @@ def create_inquiry(request):
             if request.user.is_authenticated:
                 inquiry.customer = request.user
             inquiry.save()
+            try:
+                from Apps.Administration.notification_utils import notify_customer_on_property_inquiry
+                notify_customer_on_property_inquiry(inquiry, event='submitted')
+            except Exception:
+                pass
             messages.success(request, "Your enquiry has been submitted successfully. Our property expert will get back to you shortly.")
             return redirect('customer:inquiries-page')
         else:

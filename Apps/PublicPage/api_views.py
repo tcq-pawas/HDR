@@ -236,6 +236,12 @@ class PublicPropertyViewSet(viewsets.ReadOnlyModelViewSet):
             message=data['message'],
         )
 
+        try:
+            from Apps.Administration.notification_utils import notify_customer_on_property_inquiry
+            notify_customer_on_property_inquiry(inquiry, event='submitted')
+        except Exception:
+            pass
+
         # Lead creation — same business logic as the website
         if agent_user and data['phone_number']:
             from Apps.Agent.models import Lead, LeadFollowUp
