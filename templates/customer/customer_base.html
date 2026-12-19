@@ -136,6 +136,51 @@
             color: #005427;
         }
 
+        .customer-notifications-menu {
+            width: 380px;
+            max-width: calc(100vw - 24px);
+            padding: 0;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+        }
+
+        .customer-notifications-header,
+        .customer-notifications-footer {
+            padding: 14px 18px;
+            background: #f8fafc;
+        }
+
+        .customer-notifications-header { border-bottom: 1px solid #e2e8f0; }
+        .customer-notifications-footer { border-top: 1px solid #e2e8f0; text-align: center; }
+        .customer-notifications-body { max-height: 390px; overflow-y: auto; }
+
+        .customer-notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 18px;
+            color: #1e293b;
+            text-decoration: none;
+            border-bottom: 1px solid #eef2f7;
+            white-space: normal;
+        }
+
+        .customer-notification-item:hover { background: #f8fafc; color: #064e3b; }
+        .customer-notification-icon {
+            display: flex;
+            flex: 0 0 42px;
+            width: 42px;
+            height: 42px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            color: #047857;
+            background: #dcfce7;
+            font-size: 19px;
+        }
+
         .customer-header .header-icon-badge {
             position: absolute;
             top: -4px;
@@ -545,9 +590,44 @@
             <!-- Right: Notifications & Profile Dropdown -->
             <div class="header-right">
                 <!-- Notifications Icon -->
-                <a href="{% url 'customer:inquiries-page' %}" class="header-icon-btn" title="Inquiries & Notifications">
-                    <i class="bi bi-bell"></i>
-                </a>
+                <div class="dropdown">
+                    <button type="button" class="header-icon-btn position-relative" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications" title="Notifications">
+                        <i class="bi bi-bell"></i>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end customer-notifications-menu">
+                        <div class="customer-notifications-header d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center gap-2">
+                                <strong>Notifications</strong>
+                                {% if customer_notification_count %}<span class="badge bg-danger rounded-pill">{{ customer_notification_count }} updates</span>{% endif %}
+                            </div>
+                            <small class="text-muted">Inquiry Alerts</small>
+                        </div>
+                        <div class="customer-notifications-body">
+                        {% if customer_recent_notifications %}
+                            {% for notification in customer_recent_notifications %}
+                            <a href="{% if notification.title %}{% url 'customer:inquiries-page' %}{% else %}{% url 'customer:inquiry-detail-page' notification.id %}{% endif %}" class="customer-notification-item">
+                                <span class="customer-notification-icon"><i class="bi bi-info-circle"></i></span>
+                                <span>
+                                    {% if notification.title %}
+                                        <span class="d-block fw-semibold">{{ notification.title }}</span>
+                                        <span class="d-block small text-muted">{{ notification.message|truncatewords:12 }}</span>
+                                    {% else %}
+                                        <span class="d-block fw-semibold">{% if notification.status == 'viewed' %}Your inquiry was viewed{% else %}Inquiry submitted{% endif %}</span>
+                                        <span class="d-block small text-muted">{{ notification.related_property.title|default:"Property inquiry" }}</span>
+                                    {% endif %}
+                                    <span class="d-block small text-muted mt-1">{{ notification.created_at|timesince }} ago</span>
+                                </span>
+                            </a>
+                            {% endfor %}
+                        {% else %}
+                            <div class="px-3 py-4 text-center text-muted small">No notifications yet.</div>
+                        {% endif %}
+                        </div>
+                        <div class="customer-notifications-footer">
+                            <a href="{% url 'customer:inquiries-page' %}" class="text-decoration-none fw-semibold">View All Inquiries <i class="bi bi-arrow-right ms-1"></i></a>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Profile Dropdown Section -->
                 <div class="dropdown">
