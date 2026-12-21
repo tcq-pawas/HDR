@@ -1,385 +1,62 @@
 {% extends "investor/investor_base.html" %}
-
 {% load humanize %}
 
-
-
 {% block title %}My Investments - HHectare{% endblock %}
-
-
-
-{% block extra_css %}
-{% endblock %}
-
-
-
 {% block page_title %}My Investments{% endblock %}
-
 {% block page_subtitle %}<p class="page-subtitle">View and track your active real estate investments and portfolio performance.</p>{% endblock %}
 
-
-
-
-
 {% block content %}
-
 <div class="investments-page">
-
-    <!-- Investments List -->
-
     <div class="card">
-
-        <div class="card-header">
-
-            <h5 class="card-title mb-0">All Investments</h5>
-
-        </div>
-  
+        <div class="card-header"><h5 class="card-title mb-0">All Investments</h5></div>
         <div class="card-body">
-
-            <!-- Dummy Investment 1 -->
-
+            {% for investment in investments %}
             <div class="investment-card mb-3">
-
                 <div class="card-body">
-
                     <div class="row align-items-center">
-
                         <div class="col-md-8">
-
                             <div class="d-flex align-items-start">
-
-                                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
-
-                                    <i class="fas fa-check"></i>
-
+                                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center me-3" style="width:48px;height:48px;">
+                                    <i class="fas fa-{% if investment.status == 'confirmed' %}check{% else %}clock{% endif %}"></i>
                                 </div>
-
                                 <div class="flex-grow-1">
-
-                                    <h6 class="card-title mb-1">Modern Downtown Apartment</h6>
-
+                                    <h6 class="card-title mb-1">{{ investment.listing.title|default:"Investment" }}</h6>
                                     <p class="card-text text-muted mb-2">
-
-                                        <i class="fas fa-home"></i> Luxury Condo Complex
-
-                                        <span class="ms-3"><i class="fas fa-map-marker-alt"></i> Downtown Area</span>
-
+                                        <i class="fas fa-home"></i> {{ investment.listing.property_obj.title|default:investment.listing.title|default:"Property" }}
+                                        <span class="ms-3"><i class="fas fa-map-marker-alt"></i> {{ investment.listing.property_obj.location|default:"Location unavailable" }}</span>
                                     </p>
-
-                                    <div class="d-flex align-items-center text-muted small">
-
-                                        <span class="me-3"><i class="fas fa-indian-rupee-sign"></i> ₹50,000</span>
-
-                                        <span class="me-3"><i class="fas fa-calendar"></i> Jan 15, 2024</span>
-
-                                        <span class="badge status-badge bg-success">Confirmed</span>
-
-                                        <span class="status-badge badge bg-info">Equity Investment</span>
-
+                                    <div class="d-flex align-items-center text-muted small flex-wrap gap-2">
+                                        <span><i class="fas fa-indian-rupee-sign"></i> ₹{{ investment.amount|default:0|intcomma }}</span>
+                                        <span><i class="fas fa-calendar"></i> {{ investment.investment_date|date:"M d, Y"|default:"—" }}</span>
+                                        <span class="badge status-badge {% if investment.status == 'confirmed' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ investment.get_status_display|default:investment.status|title }}</span>
+                                        {% if investment.listing.investment_type %}<span class="badge status-badge bg-info">{{ investment.listing.get_investment_type_display|default:investment.listing.investment_type }}</span>{% endif %}
                                     </div>
-
-                                    <div class="mt-2">
-
-                                        <small class="text-muted">
-
-                                            <i class="fas fa-chart-line"></i> Current ROI: 
-
-                                            <span class="roi-positive">8.3%</span>
-
-                                        </small>
-
-                                    </div>
-
                                 </div>
-
                             </div>
-
                         </div>
-
                         <div class="col-md-4 text-end">
-
                             <div class="btn-group rio-detail-btn">
-
-                                <a href="{% url 'investor:investment-detail' 1 %}" class="btn btn-sm btn-outline-info rounded-2
-
-                                    <i class="fas fa-eye"></i> Details
-
-                                </a>
-
-                                <a href="{% url 'investor:investment-roi' 1 %}" class="btn btn-sm btn-outline-success rounded-2">
-
-                                    <i class="fas fa-chart-line"></i> ROI
-
-                                </a>
-
+                                <a href="{% url 'investor:investment-detail' investment.id %}" class="btn btn-sm btn-outline-info"><i class="fas fa-eye"></i> Details</a>
+                                <a href="{% url 'investor:investment-roi' investment.id %}" class="btn btn-sm btn-outline-success"><i class="fas fa-chart-line"></i> ROI</a>
                             </div>
-
                         </div>
-
                     </div>
-
                 </div>
-
+            {% empty %}
+            <div class="text-center py-5">
+                <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No investments available</h5>
+                <p class="text-muted">Your investments will appear here.</p>
             </div>
-
-
-
-            <!-- Dummy Investment 2 -->
-
-            <div class="investment-card mb-3">
-
-                <div class="card-body">
-
-                    <div class="row align-items-center">
-
-                        <div class="col-md-8">
-
-                            <div class="d-flex align-items-start">
-
-                                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
-
-                                    <i class="fas fa-check"></i>
-
-                                </div>
-
-                                <div class="flex-grow-1">
-
-                                    <h6 class="card-title mb-1">Suburban Family House</h6>
-
-                                    <p class="card-text text-muted mb-2">
-
-                                        <i class="fas fa-home"></i> Residential Property Development
-
-                                        <span class="ms-3"><i class="fas fa-map-marker-alt"></i> Suburban District</span>
-
-                                    </p>
-
-                                    <div class="d-flex align-items-center text-muted small">
-
-                                        <span class="me-3"><i class="fas fa-indian-rupee-sign"></i> ₹25,000</span>
-
-                                        <span class="me-3"><i class="fas fa-calendar"></i> Feb 20, 2024</span>
-
-                                        <span class="badge status-badge bg-success">Confirmed</span>
-
-                                        <span class="status-badge badge bg-info">Debt Investment</span>
-
-                                    </div>
-
-                                    <div class="mt-2">
-
-                                        <small class="text-muted">
-
-                                            <i class="fas fa-chart-line"></i> Current ROI: 
-
-                                            <span class="roi-positive">6.2%</span>
-
-                                        </small>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        <div class="col-md-4 text-end">
-
-                            <div class="btn-group rio-detail-btn">
-
-                                <a href="{% url 'investor:investment-detail' 2 %}" class="btn btn-sm btn-outline-info rounded-2">
-
-                                    <i class="fas fa-eye"></i> Details
-
-                                </a>
-
-                                <a href="{% url 'investor:investment-roi' 2 %}" class="btn btn-sm btn-outline-success rounded-2">
-
-                                    <i class="fas fa-chart-line"></i> ROI
-
-                                </a>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-
-            <!-- Dummy Investment 3 -->
-
-            <div class="investment-card mb-3">
-
-                <div class="card-body">
-
-                    <div class="row align-items-center">
-
-                        <div class="col-md-8">
-
-                            <div class="d-flex align-items-start">
-
-                                <div class="rounded-circle bg-warning text-white d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
-
-                                    <i class="fas fa-clock"></i>
-
-                                </div>
-
-                                <div class="flex-grow-1">
-
-                                    <h6 class="card-title mb-1">Luxury Penthouse</h6>
-
-                                    <p class="card-text text-muted mb-2">
-
-                                        <i class="fas fa-home"></i> High-End Residential Tower
-
-                                        <span class="ms-3"><i class="fas fa-map-marker-alt"></i> City Center</span>
-
-                                    </p>
-
-                                    <div class="d-flex align-items-center text-muted small">
-
-                                        <span class="me-3"><i class="fas fa-indian-rupee-sign"></i> ₹75,000</span>
-
-                                        <span class="me-3"><i class="fas fa-calendar"></i> Mar 10, 2024</span>
-
-                                        <span class="badge status-badge bg-warning">Pending</span>
-
-                                        <span class="status-badge badge bg-info">Equity Investment</span>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        <div class="col-md-4 text-end">
-
-                            <div class="btn-group rio-detail-btn">
-
-                                <a href="{% url 'investor:investment-detail' 3 %}" class="btn btn-sm btn-outline-info rounded-2">
-
-                                    <i class="fas fa-eye"></i> Details
-
-                                </a>
-                                  <a href="{% url 'investor:investment-roi' 2 %}" class="btn btn-sm btn-outline-success rounded-2">
-
-                                    <i class="fas fa-chart-line"></i> ROI
-
-                                </a>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-
-            <!-- Dummy Investment 4 -->
-
-            <div class="investment-card mb-3">
-
-                <div class="card-body">
-
-                    <div class="row align-items-center">
-
-                        <div class="col-md-8">
-
-                            <div class="d-flex align-items-start">
-
-                                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
-
-                                    <i class="fas fa-check"></i>
-
-                                </div>
-
-                                <div class="flex-grow-1">
-
-                                    <h6 class="card-title mb-1">Commercial Office Building</h6>
-
-                                    <p class="card-text text-muted mb-2">
-
-                                        <i class="fas fa-home"></i> Business Park Development
-
-                                        <span class="ms-3"><i class="fas fa-map-marker-alt"></i> Industrial Zone</span>
-
-                                    </p>
-
-                                    <div class="d-flex align-items-center text-muted small">
-
-                                        <span class="me-3"><i class="fas fa-indian-rupee-sign"></i> ₹100,000</span>
-
-                                        <span class="me-3"><i class="fas fa-calendar"></i> Dec 5, 2023</span>
-
-                                        <span class="badge status-badge bg-success">Confirmed</span>
-
-                                        <span class="status-badge badge bg-info">Equity Investment</span>
-
-                                    </div>
-
-                                    <div class="mt-2">
-
-                                        <small class="text-muted">
-
-                                            <i class="fas fa-chart-line"></i> Current ROI: 
-
-                                            <span class="roi-positive">12.8%</span>
-
-                                        </small>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        <div class="col-md-4 text-end">
-
-                            <div class="btn-group rio-detail-btn">
-
-                                <a href="{% url 'investor:investment-detail' 4 %}" class="btn btn-sm btn-outline-info rounded-2">
-
-                                    <i class="fas fa-eye"></i> Details
-
-                                </a>
-
-                                <a href="{% url 'investor:investment-roi' 4 %}" class="btn btn-sm btn-outline-success rounded-2
-
-                                    <i class="fas fa-chart-line"></i> ROI
-
-                                </a>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
+            {% endfor %}
         </div>
-
     </div>
-
+    {% if page_obj.has_other_pages %}
+    <div class="d-flex justify-content-center align-items-center gap-2 my-4">
+        {% if page_obj.has_previous %}<a class="btn btn-outline-success" href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a class="btn btn-outline-success" href="?page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+    </div>
+    {% endif %}
 </div>
 {% endblock %}
-
-
-

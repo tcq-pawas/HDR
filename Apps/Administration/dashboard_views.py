@@ -1,4 +1,7 @@
 from django.shortcuts import render, get_object_or_404
+from django.contrib import messages
+from django.core.paginator import Paginator
+from django.views.decorators.http import require_POST
 from django.views.generic import TemplateView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Count, Sum, Avg, Q, Value
@@ -741,8 +744,13 @@ class CustomerListView(AdminDashboardMixin, TemplateView):
         elif status == 'inactive':
             customers = customers.filter(is_active=False)
 
-        context['customers'] = customers
-        context['total_customers'] = customers.count()
+        paginator = Paginator(customers, 10)
+        page_number = self.request.GET.get('page')
+        page_obj = paginator.get_page(page_number)
+
+        context['customers'] = page_obj.object_list
+        context['page_obj'] = page_obj
+        context['total_customers'] = paginator.count
         context['search'] = search
         context['selected_status'] = status
         return context
@@ -778,11 +786,51 @@ class AgentListView(AdminDashboardMixin, TemplateView):
         elif status == 'inactive':
             agents = agents.filter(is_active=False)
 
-        context['agents'] = agents
-        context['total_agents'] = agents.count()
+        paginator = Paginator(agents, 10)
+        page_number = self.request.GET.get('page')
+        page_obj = paginator.get_page(page_number)
+
+        context['agents'] = page_obj.object_list
+        context['page_obj'] = page_obj
+        context['total_agents'] = paginator.count
         context['search'] = search
         context['selected_status'] = status
         return context
+
+
+@role_required(['admin'])
+@require_POST
+def toggle_user_active_status(request, user_id):
+    """Activate or suspend a customer/agent account from the admin list."""
+    target_user = get_object_or_404(User, pk=user_id)
+    next_url = request.POST.get('next') or 'admin_dash:dashboard'
+
+    if target_user == request.user:
+        messages.error(request, "You cannot suspend your own account.")
+        return redirect(next_url)
+
+    target_user.is_active = not target_user.is_active
+    target_user.save(update_fields=['is_active'])
+    action = "activated" if target_user.is_active else "suspended"
+    messages.success(request, f"User '{target_user.get_full_name() or target_user.username}' {action} successfully.")
+    return redirect(next_url)
+
+
+@role_required(['admin'])
+@require_POST
+def delete_managed_user(request, user_id):
+    """Delete a customer/agent account from the admin list."""
+    target_user = get_object_or_404(User, pk=user_id)
+    next_url = request.POST.get('next') or 'admin_dash:dashboard'
+
+    if target_user == request.user:
+        messages.error(request, "You cannot delete your own account.")
+        return redirect(next_url)
+
+    display_name = target_user.get_full_name() or target_user.username
+    target_user.delete()
+    messages.success(request, f"User '{display_name}' deleted successfully.")
+    return redirect(next_url)
 
 
 class PropertyReviewDetailPageView(AdminDashboardMixin, TemplateView):

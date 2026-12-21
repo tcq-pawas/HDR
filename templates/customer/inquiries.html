@@ -29,7 +29,7 @@
 
                 <div class="glass">
                     <div class="meta-label">Total Inquiries</div>
-                    <p class="meta-value">{{ inquiries.count|default:0 }}</p>
+                    <p class="meta-value">{{ total_inquiries|default:0 }}</p>
                 </div>
 
                 <div class="glass">
@@ -119,7 +119,7 @@
                 <p class="section-title mb-0" style="font-weight:700;letter-spacing:.2px;">Inquiry Management</p>
                 <div class="text-muted" style="font-weight:400;">View details, track status, and contact agents</div>
             </div>
-            <span class="badge bg-light text-dark" style="font-weight:400;">{{ inquiries.count|default:0 }} total</span>
+            <span class="badge bg-light text-dark" style="font-weight:400;">{{ total_inquiries|default:0 }} total</span>
         </div>
 
         <div class="panel-body">
@@ -235,6 +235,13 @@
                 </div>
             {% endif %}
         </div>
+        {% if page_obj.has_other_pages %}
+        <div class="d-flex justify-content-center align-items-center gap-2 pb-3">
+            {% if page_obj.has_previous %}<a class="btn btn-sm btn-outline-success" href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}<a class="btn btn-sm btn-outline-success" href="?page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+        </div>
+        {% endif %}
     </div>
 
     <!-- View Inquiry Drawer Modal (same ids + function names) -->
