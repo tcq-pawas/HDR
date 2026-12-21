@@ -1,4 +1,5 @@
 from django.shortcuts import render, get_object_or_404
+from django.core.paginator import Paginator
 from django.http import Http404
 from django.views.generic import TemplateView
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -314,9 +315,13 @@ class InvestorInvestmentsView(InvestorDashboardMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         user = self.request.user
         
-        context['investments'] = Investment.objects.filter(
+        investments_page = Paginator(Investment.objects.filter(
             investor=user
-        ).select_related('listing', 'listing__property_obj').order_by('-investment_date')
+        ).select_related('listing', 'listing__property_obj').order_by('-investment_date'), 10).get_page(
+            self.request.GET.get('page', 1)
+        )
+        context['investments'] = investments_page.object_list
+        context['page_obj'] = investments_page
         
         return context
 
@@ -329,24 +334,27 @@ class InvestorROIDataView(InvestorDashboardMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         user = self.request.user
         
-        context['roi_data'] = ROIData.objects.filter(
+        roi_data = ROIData.objects.filter(
             investment__investor=user
         ).select_related('investment', 'investment__listing', 'investment__listing__property_obj').order_by('-created_at')
+        roi_page = Paginator(roi_data, 10).get_page(self.request.GET.get('page', 1))
+        context['roi_data'] = roi_page.object_list
+        context['page_obj'] = roi_page
         
         # Calculate actual ROI analysis from real data
-        total_returns = context['roi_data'].aggregate(total=Sum('total_returns'))['total'] or 0
-        avg_roi = context['roi_data'].aggregate(avg=Avg('actual_roi_percentage'))['avg'] or 0
+        total_returns = roi_data.aggregate(total=Sum('total_returns'))['total'] or 0
+        avg_roi = roi_data.aggregate(avg=Avg('actual_roi_percentage'))['avg'] or 0
         
         context['roi_analysis'] = {
             'total_returns': total_returns,
             'total_roi_percentage': avg_roi,
-            'active_roi_records': context['roi_data'].count(),
-            'monthly_returns': self._calculate_monthly_returns(context['roi_data']),
+            'active_roi_records': roi_data.count(),
+            'monthly_returns': self._calculate_monthly_returns(roi_data),
         }
         
         # Get top performing investments from actual data
         context['top_performing'] = list(
-            context['roi_data'].order_by('-actual_roi_percentage')[:5]
+            roi_data.order_by('-actual_roi_percentage')[:5]
         )
         
         return context
@@ -385,9 +393,11 @@ class InvestorDocumentsView(InvestorDashboardMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         user = self.request.user
         
-        context['documents'] = InvestorDocument.objects.filter(
+        documents_page = Paginator(InvestorDocument.objects.filter(
             investor=user
-        ).order_by('-uploaded_at')
+        ).order_by('-uploaded_at'), 10).get_page(self.request.GET.get('page', 1))
+        context['documents'] = documents_page.object_list
+        context['page_obj'] = documents_page
         
         return context
 

@@ -1174,7 +1174,7 @@ def site_visit_list(request):
     )
 
     # Pagination
-    paginator = Paginator(visits, 20)
+    paginator = Paginator(visits, 10)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
     
@@ -1298,7 +1298,7 @@ def booking_list(request):
         bookings = bookings.filter(status=status_filter)
     
     # Pagination
-    paginator = Paginator(bookings, 20)
+    paginator = Paginator(bookings, 10)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
     
@@ -1464,7 +1464,7 @@ def commission_list(request):
     total_pending = commissions.filter(status__in=['pending', 'approved']).aggregate(total=Sum('commission_amount'))['total'] or 0
     
     # Pagination
-    paginator = Paginator(commissions, 20)
+    paginator = Paginator(commissions, 10)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
     
@@ -1581,9 +1581,12 @@ def document_list(request):
         else:
             messages.error(request, "Please correct the errors below and try again.")
 
-    submitted_docs = VerificationDocument.objects.filter(
+    all_submitted_docs = VerificationDocument.objects.filter(
         agent=request.user, is_current=True
     ).order_by('-submitted_at')
+
+    submitted_docs_page = Paginator(all_submitted_docs, 10).get_page(request.GET.get('page', 1))
+    submitted_docs = all_submitted_docs
 
     submitted_type_codes = set(submitted_docs.values_list('document_type', flat=True))
     required_types = VerificationDocument.required_types()
@@ -1662,7 +1665,8 @@ def document_list(request):
     context = {
         'agent_profile': agent_profile,
         'form': form,
-        'submitted_docs': submitted_docs,
+        'submitted_docs': submitted_docs_page.object_list,
+        'page_obj': submitted_docs_page,
         'required_types': required_types,
         'additional_types': additional_types,
         'submitted_type_codes': submitted_type_codes,
@@ -1872,7 +1876,7 @@ def communication_list(request):
     agent_properties = Property.objects.filter(Q(seller=request.user) | Q(assigned_agent=request.user)).order_by('title')
     
     # Pagination
-    paginator = Paginator(communications, 20)
+    paginator = Paginator(communications, 10)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
 
@@ -2019,10 +2023,13 @@ def message_template_list(request):
     if user_role not in ['agent', 'owner']:
         raise PermissionDenied("Access denied. This page is only accessible to agents or owners.")
     
-    templates = MessageTemplate.objects.filter(agent=request.user).order_by('name')
+    template_page = Paginator(
+        MessageTemplate.objects.filter(agent=request.user).order_by('name'), 10
+    ).get_page(request.GET.get('page', 1))
     
     context = {
-        'templates': templates,
+        'templates': template_page.object_list,
+        'page_obj': template_page,
     }
     
     return render(request, 'agent/message_template_list.html', context)

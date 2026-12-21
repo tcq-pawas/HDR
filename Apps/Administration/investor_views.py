@@ -17,6 +17,7 @@ class InvestorListView(AdminDashboardMixin, ListView):
     model = InvestorProfile
     template_name = 'administration/investors/investor_list.html'
     context_object_name = 'investors'
+    paginate_by = 10
     
     def get_queryset(self):
         return InvestorProfile.objects.select_related('user').all().order_by('-created_at')
@@ -187,7 +188,7 @@ class InvestorDeleteView(AdminDashboardMixin, DeleteView):
     def post(self, request, *args, **kwargs):
         profile = self.get_object()
         user = profile.user
-        
+
         # Delete profile and user
         profile.delete()
         user.delete()
@@ -201,7 +202,7 @@ class InvestorToggleStatusView(AdminDashboardMixin, DetailView):
     def post(self, request, *args, **kwargs):
         profile = self.get_object()
         user = profile.user
-        
+
         if user.is_active:
             user.is_active = False
             action = "suspended"
