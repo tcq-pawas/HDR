@@ -13,6 +13,12 @@
 
 {% block page_subtitle %}{{ profile.user.get_full_name|default:profile.user.username }}'s Investment Portfolio{% endblock %}
 
+{% block page_actions %}
+    <a href="{% url 'admin_dash:investor-list' %}" class="btn btn-light fw-semibold rounded-pill px-4 text-secondary text-nowrap flex-shrink-0 inv-back-btn">
+        <i class="fas fa-arrow-left me-2"></i>Back to Investors
+    </a>
+{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'admin/css/investor_detail.css' %}">
 {% endblock %}
@@ -25,12 +31,6 @@
 <div class="row mb-4">
 
     <div class="col-12 inv-actions">
-
-        <a href="{% url 'admin_dash:investor-list' %}" class="btn btn-light fw-semibold rounded-pill px-4 text-secondary">
-
-            <i class="fas fa-arrow-left me-2"></i>Back to Investors
-
-        </a>
 
         <div class="inv-btn-group">
 

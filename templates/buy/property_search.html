@@ -17,19 +17,14 @@
 {% endblock %}
 
 {% block inner_hero %}
-<section class="ih" style="--ih-bg: url('{% static 'images/hero-img-all.png' %}')">
-    <div class="ih__content">
-        <h1 class="ih__title">Buy Farmland &amp; Agricultural Land</h1>
-        <p class="ih__sub">Invest in your future with the perfect property 🌿</p>
-    </div>
-</section>
+
 {% endblock %}
 
 {% block content %}
 <div style="background: #FAFAF7; min-height: 100vh;">
     <!-- Floating Search Panel -->
     <div style=" position: relative; z-index: 10;">
-        <div class="floating-search-container" style="border: 0 solid #e5e7eb; background: white; margin:-30px 0 38px 0; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.08)" id="property-filter-box" id="property-filter-box">
+        <div class="floating-search-container" style="border: 0 solid #e5e7eb; background: white; margin-top:8px; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.08)" id="property-filter-box" id="property-filter-box">
             <form method="get">
                 <div class="search-form">   
               
@@ -39,7 +34,7 @@
                         <div class="search-form-field location-autocomplete-wrap">
                             <i class="bi bi-geo-alt-fill location-input-icon"></i>
                             <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color:  #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;    ">Location</label> -->
-                            <input type="text" id="location-search" name="location" placeholder="Search locations across India" value="{{ filters.location }}" autocomplete="off" style="width: 100%; height: 40px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;" >
+                            <input type="text" id="location-search" name="location" placeholder="Search locations across India" value="{{ filters.location }}" autocomplete="off" style="width: 100%; height: 35px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;" >
                             <div id="location-suggestions" class="location-suggestions" role="listbox"></div>
                         </div>
 
@@ -58,7 +53,7 @@
                         <!-- Unit -->
                         <div class="search-form-field">
                         <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Unit</label> 1px solid #e2e8f0-->
-                        <select name="area_unit" class="area-select" style="height: 40px;  border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
+                        <select name="area_unit" class="area-select" style="height: 35px;  border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
                             <option value="Acre" {% if filters.area_unit == 'Acre' %}selected{% endif %}>Acre</option>
                             <option value="Bigha" {% if filters.area_unit == 'Bigha' %}selected{% endif %}>Bigha</option>
                             <option value="Hectare" {% if filters.area_unit == 'Hectare' %}selected{% endif %}>Hectare</option>
@@ -69,7 +64,7 @@
                         <!-- Price -->
                         <div class="search-form-field">
                         <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Price</label> -->
-                        <select id="price-select-box" class="area-select" name="price_range" style="height:40px; border:1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
+                        <select id="price-select-box" class="area-select" name="price_range" style="height:37px; border:1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
                             <option value="">Prices</option>
                             <option value="under_10_lac" {% if filters.price_range == 'under_10_lac' %}selected{% endif %}>Under ₹10 Lac</option>
                             <option value="10_50_lac" {% if filters.price_range == '10_50_lac' %}selected{% endif %}>₹10 Lac - ₹50 Lac</option>
@@ -81,7 +76,7 @@
                         <!-- Type -->
                         <div class="search-form-field">
                         <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Type</label> -->
-                        <select name="property_type" class="area-select" style="height: 40px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
+                        <select name="property_type" class="area-select" style="height: 35px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
                             <option value="">Types</option>
                             <option value="Agricultural" {% if filters.property_type == 'Agricultural' %}selected{% endif %}>Agricultural</option>
                             <option value="Residential" {% if filters.property_type == 'Residential' %}selected{% endif %}>Residential</option>
@@ -93,7 +88,7 @@
                         <!-- Area -->
                         <div class="search-form-field">
                         <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Area</label> -->
-                        <select name="area_range" class="area-select" style="height: 40px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
+                        <select name="area_range" class="area-select" style="height: 35px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
                             <option value="">Areas</option>
                             <option value="1-5" {% if filters.area_range == '1-5' %}selected{% endif %}>1-5</option>
                             <option value="5-10" {% if filters.area_range == '5-10' %}selected{% endif %}>5-10</option>
@@ -105,7 +100,7 @@
                         <!-- Status -->
                         <div class="search-form-field">
                         <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Status</label> -->
-                        <select name="status" class="area-select" style="height: 40px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
+                        <select name="status" class="area-select" style="height: 35px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
                             <option value="">Status</option>
                             <option value="Active" {% if filters.status == 'Active' %}selected{% endif %}>Active</option>
                             <option value="Available" {% if filters.status == 'Available' %}selected{% endif %}>Available</option>
@@ -115,7 +110,7 @@
                         <!-- Sale By -->
                         <div class="search-form-field">
                         <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Sale By</label> -->
-                        <select name="sale_by" class="area-select" style="height: 40px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
+                        <select name="sale_by" class="area-select" style="height: 35px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
                             <option value="">Sale By</option>
                             <option value="Owner" {% if filters.sale_by == 'Owner' %}selected{% endif %}>Owner</option>
                             <option value="Agent" {% if filters.sale_by == 'Agent' %}selected{% endif %}>Agent</option>
@@ -135,10 +130,10 @@
         <div class="map-panel" style=" border-top-right-radius: 4px;border-bottom-right-radius: 4px; position: sticky; top: 24px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
             <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2629.518770529693!2d83.37602480010356!3d26.798350293782747!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399145b795d2cae9%3A0x98b3202d1e49fd25!2sHeyDay%20Realty%20Private%20Limited!5e1!3m2!1sen!2sin!4v1790075653843!5m2!1sen!2sin" width="100%" height="100%" style="display:block;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
             <div style="position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 10;">
-                <button class="map-control-btn" id="mapZoomIn" title="Zoom In" style="width: 40px; height: 40px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #0F6A3C; display: flex; align-items: center; justify-content: center;"><i class="bi bi-plus-lg"></i></button>
-                <button class="map-control-btn" id="mapZoomOut" title="Zoom Out" style="width: 40px; height: 40px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #0F6A3C; display: flex; align-items: center; justify-content: center;"><i class="bi bi-dash-lg"></i></button>
-                <button class="map-control-btn" id="mapLayers" title="Layers" style="width: 40px; height: 40px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #0F6A3C; display: flex; align-items: center; justify-content: center;"><i class="bi bi-layers"></i></button>
-                <button class="map-control-btn" id="mapFullscreen" title="Fullscreen" style="width: 40px; height: 40px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #0F6A3C; display: flex; align-items: center; justify-content: center;"><i class="bi bi-fullscreen"></i></button>
+                <button class="map-control-btn" id="mapZoomIn" title="Zoom In" style="width: 40px; height: 36px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #0F6A3C; display: flex; align-items: center; justify-content: center;"><i class="bi bi-plus-lg"></i></button>
+                <button class="map-control-btn" id="mapZoomOut" title="Zoom Out" style="width: 40px; height: 36px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #0F6A3C; display: flex; align-items: center; justify-content: center;"><i class="bi bi-dash-lg"></i></button>
+                <button class="map-control-btn" id="mapLayers" title="Layers" style="width: 40px; height: 36px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #0F6A3C; display: flex; align-items: center; justify-content: center;"><i class="bi bi-layers"></i></button>
+                <button class="map-control-btn" id="mapFullscreen" title="Fullscreen" style="width: 40px; height: 36px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #0F6A3C; display: flex; align-items: center; justify-content: center;"><i class="bi bi-fullscreen"></i></button>
             </div>
             <div style="position: absolute; left: 16px; bottom: 16px; z-index: 10;">
                 <label style="display: flex; align-items: center; gap: 8px; background: white; padding: 8px 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-size: 0.85rem; font-weight: 500; color: #1a2e2a; cursor: pointer;">
@@ -177,13 +172,13 @@
 
             <!-- Properties Grid -->
             {% if properties %}
-             <div class="listing-scroll">
+            <div class="listing-scroll">
                 <div class="properties-grid">
                     {% for property in properties %}
                         <div class="property-card property-listing-card" 
                          data-property-id="{{ property.id }}"
-     data-detail-url="{% url 'buy:property_detail' property.id %}"
-     tabindex="0" role="link" aria-label="View details for {{ property.title|escape }}" style="background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.08); transition: all 0.3s; display: flex; flex-direction: column;">
+                         data-detail-url="{% url 'buy:property_detail' property.id %}"
+                         tabindex="0" role="link" aria-label="View details for {{ property.title|escape }}" style="background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.08); transition: all 0.3s; display: flex; flex-direction: column;">
                             <!-- Image Slider -->
                             <div style="position: relative; height: 170px; overflow: hidden; background: #e2e8f0; display: flex; align-items: center; justify-content: center;">
                                 {% if property.featured_image %}
@@ -285,13 +280,65 @@
                      {% if page_obj.has_next %}data-next-url="{% if pagination_query %}?{{ pagination_query }}&amp;{% else %}?{% endif %}page={{ page_obj.next_page_number }}"{% endif %}></div>
                 <div id="infinite-loader" style="display:none; text-align:center; padding:12px; color:#6b7a7a; font-size:13px;">Loading more…</div>
 
-              </div>
+                <!-- Footer inside scroller -->
+                <footer class="footer site-footer mt-4 property-search-footer">
+                   <div class="footer-container">
+                        <div class="footer-brand">
+                            <a href="{% url 'public:home' %}" class="footer-logo-container">
+                            <img src="{% static 'img/logo.png' %}"
+                              alt="Logo"
+                              title="Logo"
+                              class="footer-logo-img">
+                            </a>
+                            <p class="footer-brand-description">Buy • Sell • Invest • Discover</p>
+                            <div class="footer-social">
+                    <a href="https://facebook.com" target="_blank" rel="noopener" class="footer-social-link" title="Facebook">𝗙</a>
+                    <a href="https://instagram.com" target="_blank" rel="noopener" class="footer-social-link" title="Instagram">◎</a>
+                    <a href="https://linkedin.com" target="_blank" rel="noopener" class="footer-social-link" title="LinkedIn">in</a>
+                    <a href="https://twitter.com" target="_blank" rel="noopener" class="footer-social-link" title="Twitter/X">𝗫</a>
+                            </div>
+                        </div>
+
+                        <div class="footer-column">
+                           <h4>Quick Links</h4>
+                            <ul class="footer-links list-unstyled">
+                               <li><a href="{% url 'public:home' %}" class="footer-link" >Home</a></li>
+                               <li><a href="{% url 'buy:property_search' %}" class="footer-link">Buy Property</a></li>
+                               <li><a href="{% url 'sell:sell_page' %}" class="footer-link">Sell Property</a></li>
+                               <li><a href="{% url 'public:agents' %}" class="footer-link">Find Agents</a></li>
+                               <li><a href="{% url 'public:about' %}" class="footer-link">About Us</a></li>
+                               <li><a href="{% url 'public:contact' %}" class="footer-link">Contact</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="footer-column">
+                            <h4>Services</h4>
+                            <div class="footer-links">
+                                <a href="{% url 'buy:property_search' %}?category=managed_farmland" class="footer-link">Managed Farmland</a>
+                                <a href="{% url 'buy:property_search' %}?category=agricultural_land" class="footer-link">Agricultural Land</a>
+                                <a href="{% url 'buy:property_search' %}?category=farm_plots" class="footer-link">Farm Plots</a>
+                                <a href="{% url 'buy:property_search' %}?category=plantation_projects" class="footer-link">Plantation Projects</a>
+                                <a href="{% url 'public:contact' %}" class="footer-link">Investment Consulting</a>
+                            </div>
+                        </div>
+                   </div>
+
+                   <div class="footer-bottom">
+            <span>&copy; {% now "Y" %} All Rights Reserved.</span>
+            <div class="footer-bottom-links">
+                <a href="{% url 'public:about' %}" class="footer-bottom-link">Privacy Policy</a>
+                <a href="{% url 'public:about' %}" class="footer-bottom-link">Terms of Use</a>
+            </div>
+                   </div>
+                </footer>
+
+            </div>
             {% else %}
-                <div style="text-align: center; padding: 60px 20px; background: white; border-radius: 18px;">
+            <div style="text-align: center; padding: 60px 20px; background: white;   border-radius: 18px;">
                     <h3 style="font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: #1a2e2a; margin-bottom: 12px;">No Properties Found</h3>
                     <p style="color: #6b7a7a; margin-bottom: 24px; font-size: 17px;">Try adjusting your filters or search terms to find properties.</p>
                     <a href="{% url 'buy:property_search' %}" style="display: inline-block; padding: 12px 32px; background: #F4B400; color: white; border: none; border-radius: 12px; font-weight: 600; text-decoration: none; transition: 0.2s;">Clear All Filters</a>
-                </div>
+            </div>
             {% endif %}
         </div>
     </div>
@@ -615,5 +662,81 @@
 
         requestAnimationFrame(function () { requestAnimationFrame(mountMap); }); // mount after layout settles
     })();
+</script>
+<script>
+/* Filters modal */
+(function () {
+    var MQ = window.matchMedia('(max-width: 1024px)');
+    var box = document.getElementById('property-filter-box');
+    if (!box) return;
+
+    var form    = box.querySelector('form');
+    var actions = box.querySelector('.search-form-actions');
+    var row     = box.querySelector('.search-form-row');
+    var wrap    = box.parentElement;
+    if (!form || !actions || !row) return;
+
+    var clearLink = actions.querySelector('.clear-filters-btn');
+    var clearHref = clearLink ? clearLink.getAttribute('href') : location.pathname;
+    var selects = Array.prototype.slice.call(row.querySelectorAll('select'))
+        .filter(function (s) { return s.name !== 'area_unit'; });
+    var ui = null;
+
+    function make(tag, cls, html) {
+        var el = document.createElement(tag);
+        el.className = cls;
+        el.innerHTML = html;
+        return el;
+    }
+    function open()  { wrap.classList.add('hf-open');    document.documentElement.classList.add('hf-lock'); }
+    function close() { wrap.classList.remove('hf-open'); document.documentElement.classList.remove('hf-lock'); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+
+    function count() {
+        if (!ui) return;
+        var n = selects.filter(function (s) { return s.value; }).length;
+        ui.badge.textContent = n;
+        ui.badge.hidden = !n;
+    }
+
+    function build() {
+        if (ui) return;
+        ui = {};
+        ui.toggle = make('button', 'clear-filters-btn hf-toggle',
+            '<i class="bi bi-sliders"></i> Filters <span class="hf-badge" hidden>0</span>');
+        ui.toggle.type = 'button';
+        ui.badge = ui.toggle.querySelector('.hf-badge');
+        actions.insertBefore(ui.toggle, clearLink);
+
+        ui.header = make('div', 'hf-header', '<span>Filters</span><button type="button" class="hf-close" aria-label="Close"><i class="bi bi-x-lg"></i></button>');
+        ui.footer = make('div', 'hf-footer',
+            '<a class="clear-filters-btn" href="' + clearHref + '"><i class="bi bi-x-circle"></i> Clear Filters</a>' +
+            '<button type="submit" class="search-submit-btn">Show results</button>');
+        ui.backdrop = make('div', 'hf-backdrop', '');
+        row.insertBefore(ui.header, row.firstChild);
+        row.appendChild(ui.footer);
+        box.insertBefore(ui.backdrop, box.firstChild);
+
+        ui.toggle.addEventListener('click', open);
+        ui.header.querySelector('.hf-close').addEventListener('click', close);
+        ui.backdrop.addEventListener('click', close);
+        document.addEventListener('keydown', onKey);
+        selects.forEach(function (s) { s.addEventListener('change', count); });
+        count();
+    }
+
+    function teardown() {
+        if (!ui) return;
+        close();
+        document.removeEventListener('keydown', onKey);
+        selects.forEach(function (s) { s.removeEventListener('change', count); });
+        [ui.toggle, ui.header, ui.footer, ui.backdrop].forEach(function (el) { el.remove(); });
+        ui = null;
+    }
+
+    function sync() { MQ.matches ? build() : teardown(); }
+    MQ.addEventListener ? MQ.addEventListener('change', sync) : MQ.addListener(sync);
+    sync();
+})();
 </script>
 {% endblock %}
