@@ -153,7 +153,7 @@
     <div class="premium-table-wrapper">
         <div class="premium-table">
             <table>
-            <thead>
+            {% if communications %}<thead>
                 <tr>
                     <th>Customer</th>
                     <th>Email Address</th>
@@ -163,7 +163,7 @@
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
-            </thead>
+            </thead>{% endif %}
             <tbody>
                 {% for communication in communications %}
                 <tr class="comm-row" data-comm-id="{{ communication.id }}"
