@@ -125,9 +125,10 @@
         }
     }
 
-    @media (max-width: 768px) {
-        .properties-grid {
+    @media (max-width: 590px) {
+        .listing-scroll .properties-grid {
             grid-template-columns: 1fr !important;
+            margin:0;
         }
     }
     
@@ -426,6 +427,7 @@
         border-bottom: 1px solid #e2e8f0;
         border-top-left-radius:4px;
         border-top-right-radius:4px;
+        margin-bottom: 24px; 
     }
 
     .property-grid-main-container {
@@ -437,6 +439,11 @@
     html, body {
         overflow: hidden;
     }
+  }
+
+  .map-panel{
+   border-top-right-radius: 4px;
+   border-bottom-right-radius: 4px; 
   }
 
     .map-panel,
@@ -664,8 +671,16 @@
    width: 60%;
 }
 
+
+
+ /* .floating-search-container {
+  padding: 25px 34px 15px;
+   margin-top:14px !important;
+} */
+
 .floating-search-container {
-   padding: 25px 34px 12px;
+    padding: 25px 34px 15px;
+    margin-top: 14px;
 }
 
 .property-filter-btn{
@@ -682,7 +697,7 @@
 
     #property-filter-box .search-form-top { 
        display: flex; 
-       gap: 10px; 
+       gap: 14px; 
     }
     #property-filter-box .search-form-actions { 
       display: flex; gap: 8px; 
@@ -810,6 +825,15 @@
             position: relative !important;
             height: 400px !important;
         }
+/* 
+        .floating-search-container{
+            margin-top: 0 !important;
+            padding: 35px 34px 12px;
+        } */
+         .floating-search-container {
+        padding: 25px 34px 12px;
+        margin-top: 0;
+    }
 
     }
     
@@ -818,9 +842,9 @@
             height: 200px;
         }
 
-        #property-filter-box {
+        /* #property-filter-box {
            margin-top: 37px;
-        }
+        } */
 
         /* Single column on mobile */
         .properties-grid {
@@ -967,7 +991,7 @@
         overflow-x: clip;
         overflow-y: auto;
         height: auto;
-    }
+       }
 
     .property-grid-main-container {
         grid-template-columns: 1fr;
@@ -979,6 +1003,7 @@
         position: relative !important;
         height: 300px !important;
         min-height: 300px !important;
+        border-radius:4px;
     }
 
 
@@ -996,10 +1021,8 @@
     }
     .property-search-footer{
         display: none;
-    }
-
-    }    
-    
+    }  
+}
     @media (max-width: 664px){
         .agri-land-header{
           flex-direction : column
@@ -1011,7 +1034,7 @@
 
     @media (max-width: 480px) {
 
-        #property-filter-box { padding: 14px 12px; }
+        /* #property-filter-box { padding: 14px 12px; } */
 
         .search-form-field select {
            font-size: 0.85rem !important;
@@ -1019,9 +1042,14 @@
            padding-right: 28px !important;
         }
 
-        .floating-search-container{
+        /* .floating-search-container{
             padding:28px 16px;
-        }
+            margin-top: -2px !important;
+        } */
+         .floating-search-container {
+        padding: 28px 16px;
+        margin-top: 0;
+    }
 
         .property-card-media {
             height: 180px;
@@ -1030,9 +1058,7 @@
         .properties-grid {
             grid-template-columns: 1fr !important;
         }
-        .property-grid-main-container {
-            padding:54px 16px;
-        } 
+        
         .result-container {
          padding: 6px 16px;
         }
@@ -1053,7 +1079,7 @@
         }
         
         .form-agri-land-headline{
-            padding:50px 4px;
+            /* padding:50px 4px; */
             text-align: center;
         }
     }
@@ -1093,4 +1119,22 @@
         body.site-public h2 { font-size: clamp(23px, 5.5vw, 27px) !important; }
         body.site-public p { font-size: 14px !important; }
         body.site-public :is(.ih__sub, .hero-subtitle, .section-subtitle) { font-size: 15px !important; }
+    }
+
+    @media (min-width: 1024px) {
+        body.site-public > footer.site-footer:not(.property-search-footer) {
+            display: none !important;
+        }
+    }
+
+    @media (min-width: 769px) {
+    body.site-public > footer.site-footer:not(.property-search-footer) {
+        display: none !important;
+    }
+}
+
+    @media(max-width:320px){
+        .clear-filters-btn{
+            padding:4px;
+        } 
     }
