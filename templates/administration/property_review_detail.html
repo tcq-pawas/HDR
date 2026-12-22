@@ -5,20 +5,12 @@
 
 {% block title %}Review Property - {{ property.title }}{% endblock %}
 
-{% block content %}
-<style>
-.lower-property-sections {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'admin/css/property_review_detail.css' %}">
+{% endblock %}
 
-@media (max-width: 1199.98px) {
-    .lower-property-sections {
-        grid-template-columns: 1fr;
-    }
-}
-</style>
+{% block content %}
+
 <div class="container-fluid py-4">
     <!-- Page Header with Action Buttons -->
     <div class="row mb-4">
@@ -96,25 +88,25 @@
         <!-- Left Column - Property Details -->
         <div class="col-lg-8">
             <!-- Featured Image -->
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-body">
-                    <h5 class="card-title mb-3">Featured Image</h5>
-                    {% if property.featured_image %}
-                        <img src="{{ property.featured_image.url }}" alt="{{ property.title }}" class="img-fluid rounded w-100" style="max-height: 400px; object-fit: cover;">
-                    {% else %}
-                        <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 400px;">
-                            <i class="fas fa-image fa-3x text-muted"></i>
-                        </div>
-                    {% endif %}
-                </div>
-            </div>
+<div class="card border-0 shadow-sm mb-4 fixed-card">
+    <div class="card-body featured-card-body">
+        <h5 class="card-title mb-3">Featured Image</h5>
+        <div class="featured-image-box">
+            {% if property.featured_image %}
+                <img src="{{ property.featured_image.url }}" alt="{{ property.title }}" class="featured-image">
+            {% else %}
+                <i class="fas fa-image fa-3x text-muted"></i>
+            {% endif %}
+        </div>
+    </div>
+</div>
 
             <!-- Basic Information -->
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white border-0 py-3">
                     <h5 class="mb-0">Basic Information</h5>
                 </div>
-                <div class="card-body">
+                <div class="card-body is-scrollable">
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="text-muted small">Property Title</label>
@@ -132,14 +124,14 @@
                             <label class="text-muted small">Status</label>
                             <p class="mb-0 fw-semibold">{{ property.get_status_display }}</p>
                         </div>
-                        <div class="col-12 mb-3">
-                            <label class="text-muted small">Description</label>
-                            <p class="mb-0">{{ property.description }}</p>
-                        </div>
-                        <div class="col-12 mb-3">
-                            <label class="text-muted small">Public Description</label>
-                            <p class="mb-0">{{ property.public_description }}</p>
-                        </div>
+                       <div class="col-12 mb-3">
+    <label class="text-muted small">Description</label>
+    <div class="scroll-text">{{ property.description }}</div>
+</div>
+<div class="col-12 mb-3">
+    <label class="text-muted small">Public Description</label>
+    <div class="scroll-text">{{ property.public_description }}</div>
+</div>
                     </div>
                 </div>
             </div>
@@ -155,7 +147,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center mb-3">
                         {% if agent_profile and agent_profile.profile_image %}
-                            <img src="{{ agent_profile.profile_image.url }}" alt="{{ property.seller.username }}" class="rounded-circle me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                            <img src="{{ agent_profile.profile_image.url }}" alt="{{ property.seller.username }}" class="rounded-circle me-3" style=" object-fit: contain;">
                         {% else %}
                             <div class="bg-light rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
                                 <i class="fas fa-user text-muted"></i>

@@ -154,8 +154,8 @@
         <thead>
             <tr>
                 <th>Customer</th>
-                <th>Mobile</th>
-                <th>Email</th>
+                <!-- <th>Mobile</th>
+                <th>Email</th> -->
                 <th>Interested Property</th>
                 <th>Location</th>
                 <th>Created Date</th>
@@ -174,27 +174,41 @@
                         <div class="customer-avatar" style="background: {% cycle '#0abfa0' '#3498db' '#9b59b6' '#e67e22' '#27ae60' '#e74c3c' '#2980b9' '#8e44ad' '#d35400' '#16a085' %};">
                             {{ lead.name|slice:":1"|upper }}
                         </div>
-                        <div class="customer-name">{{ lead.name }}</div>
+                        <div class="customer-name">{{ lead.name }}
+                        </br>
+                           <span class="phone-masked">
+                            {% if lead.phone %}
+                            {{ lead.phone|slice:":4" }}XXXXXX{{ lead.phone|slice:"-2:" }}
+                            {% else %}-{% endif %}
+                           </span>
+                        </br>
+                           <span class="email-masked">
+                        {% if lead.email %}
+                            {{ lead.email|slice:":2" }}****@{{ lead.email|cut:"@"|slice:"-1:" }}gmail.com
+                        {% else %}-{% endif %}
+                    </span>
+
+                        </div>
                     </div>
                 </td>
 
                 <!-- Mobile masked -->
-                <td>
+                <!-- <td>
                     <span class="phone-masked">
                         {% if lead.phone %}
                             {{ lead.phone|slice:":4" }}XXXXXX{{ lead.phone|slice:"-2:" }}
                         {% else %}-{% endif %}
                     </span>
-                </td>
+                </td> -->
 
                 <!-- Email masked -->
-                <td>
+                <!-- <td>
                     <span class="email-masked">
                         {% if lead.email %}
                             {{ lead.email|slice:":2" }}****@{{ lead.email|cut:"@"|slice:"-1:" }}gmail.com
                         {% else %}-{% endif %}
                     </span>
-                </td>
+                </td> -->
 
                 <!-- Property -->
                 <td>
