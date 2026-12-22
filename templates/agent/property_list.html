@@ -120,7 +120,7 @@
     <div class="premium-pagination">
         {% if page_obj.has_previous %}
         <a href="?page=1" class="pagination-link">First</a>
-        <a href="?page={{ page_obj.previous_page_number }}" class="pagination-link">Previous</a>
+        <a href="?page={{ page_obj.previous_page_number }}" class="pagination-link"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
         {% endif %}
 
         {% for num in page_obj.paginator.page_range %}
@@ -132,7 +132,7 @@
         {% endfor %}
 
         {% if page_obj.has_next %}
-        <a href="?page={{ page_obj.next_page_number }}" class="pagination-link">Next</a>
+        <a href="?page={{ page_obj.next_page_number }}" class="pagination-link"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
         <a href="?page={{ page_obj.paginator.num_pages }}" class="pagination-link">Last</a>
         {% endif %}
     </div>

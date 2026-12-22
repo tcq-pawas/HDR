@@ -405,9 +405,14 @@ class InvestmentManagementView(AdminDashboardMixin, TemplateView):
         
         from .forms import InvestmentForm, InvestmentListingForm
         
-        context['investments'] = Investment.objects.select_related(
+        investments = Investment.objects.select_related(
             'investor', 'listing', 'listing__property_obj'
         ).order_by('-investment_date')
+        investment_page = Paginator(investments, 10).get_page(
+            self.request.GET.get('page', 1)
+        )
+        context['investments'] = investment_page.object_list
+        context['page_obj'] = investment_page
         
         context['investment_listings'] = InvestmentListing.objects.select_related(
             'property_obj'
@@ -648,8 +653,15 @@ class PropertyReviewCenterView(AdminDashboardMixin, TemplateView):
         if seller_id:
             properties = properties.filter(seller_id=seller_id)
         
-        context['properties'] = properties
         context['total_properties'] = properties.count()
+        pagination_query = self.request.GET.copy()
+        pagination_query.pop('page', None)
+        property_page = Paginator(properties, 10).get_page(
+            self.request.GET.get('page', 1)
+        )
+        context['properties'] = property_page.object_list
+        context['page_obj'] = property_page
+        context['pagination_query'] = pagination_query.urlencode()
         
         # Statistics — agent properties only
         agent_props = Property.objects.filter(is_admin_list=False)
@@ -707,10 +719,17 @@ class AdminPropertyListView(AdminDashboardMixin, TemplateView):
         if status_filter:
             properties = properties.filter(status=status_filter)
 
-        context['properties'] = properties
         context['total_properties'] = properties.count()
         context['status_filter'] = status_filter
         context['sort_order'] = sort_order
+        pagination_query = self.request.GET.copy()
+        pagination_query.pop('page', None)
+        property_page = Paginator(properties, 10).get_page(
+            self.request.GET.get('page', 1)
+        )
+        context['properties'] = property_page.object_list
+        context['page_obj'] = property_page
+        context['pagination_query'] = pagination_query.urlencode()
         return context
 
 
