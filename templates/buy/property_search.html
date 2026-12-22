@@ -24,7 +24,7 @@
 <div style="background: #FAFAF7; min-height: 100vh;">
     <!-- Floating Search Panel -->
     <div style=" position: relative; z-index: 10;">
-        <div class="floating-search-container" style="border: 0 solid #e5e7eb; background: white; margin-top:8px; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.08)" id="property-filter-box" id="property-filter-box">
+        <div class="floating-search-container" style="border: 0 solid #e5e7eb; background: white; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.08)" id="property-filter-box">
             <form method="get">
                 <div class="search-form">   
               
@@ -127,7 +127,7 @@
     <!-- Main Content: Map and Listings -->
     <div class="property-grid-main-container">
         <!-- Map Section -->
-        <div class="map-panel" style=" border-top-right-radius: 4px;border-bottom-right-radius: 4px; position: sticky; top: 24px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+        <div class="map-panel" style="position: sticky; top: 24px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
             <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2629.518770529693!2d83.37602480010356!3d26.798350293782747!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399145b795d2cae9%3A0x98b3202d1e49fd25!2sHeyDay%20Realty%20Private%20Limited!5e1!3m2!1sen!2sin!4v1790075653843!5m2!1sen!2sin" width="100%" height="100%" style="display:block;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
             <div style="position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 10;">
                 <button class="map-control-btn" id="mapZoomIn" title="Zoom In" style="width: 40px; height: 36px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #0F6A3C; display: flex; align-items: center; justify-content: center;"><i class="bi bi-plus-lg"></i></button>
@@ -146,7 +146,7 @@
         <!-- Listing Section -->
         <div class="form-agri-land-for-sale">
             <!-- Listings Header -->
-            <div class="agri-land-header" style="margin-bottom: 24px; border:1px solid #e5e7eb; background:white; ">
+            <div class="agri-land-header" style="border:1px solid #e5e7eb; background:white; ">
                 <h1 class="form-agri-land-headline" style="font-size:1rem !important;">Farmland and Agriculture Land for Sale</h1>
                 <div class="formland-agr-listing-meta">
                     <div class="result-container">{{ total_results }} Results</div>
@@ -665,6 +665,16 @@
 </script>
 <script>
 /* Filters modal */
+(function () {
+    const desktop = window.matchMedia('(min-width: 769px)');
+
+    desktop.addEventListener('change', function (e) {
+        if (!e.matches) return;
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        document.body.scrollTop = 0;
+    });
+})();
+
 (function () {
     var MQ = window.matchMedia('(max-width: 1024px)');
     var box = document.getElementById('property-filter-box');
