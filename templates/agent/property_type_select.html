@@ -37,6 +37,25 @@
     </div>
 
 
+    <!-- ================= LISTING CAPACITY ================= -->
+
+    {% if listing_check %}
+
+    <div class="listing-capacity-banner" style="display:flex; align-items:center; gap:10px; padding:12px 18px; margin-bottom:24px; border-radius:12px; background:#eef6ff; border:1px solid #cfe3ff; color:#1d4ed8; font-weight:600;">
+        <i class="bi bi-bar-chart-fill"></i>
+        {% if listing_check.unlimited %}
+            Unlimited active listings on your plan.
+        {% elif listing_check.limit is not None %}
+            {{ listing_check.used }} of {{ listing_check.limit }} active listings used
+            {% if listing_check.remaining == 1 %}— 1 slot remaining{% elif listing_check.remaining > 1 %}— {{ listing_check.remaining }} slots remaining{% endif %}.
+        {% else %}
+            {{ listing_check.used }} active listings.
+        {% endif %}
+    </div>
+
+    {% endif %}
+
+
     <!-- ================= PROPERTY TYPES ================= -->
 
     <div class="property-type-grid">

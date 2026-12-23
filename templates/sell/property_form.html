@@ -13,6 +13,18 @@
                     <p class="small text-muted mb-0">Fill in the fields below to submit your property details.</p>
                 </div>
                 <div class="card-body p-4">
+                    {% if is_create and listing_check %}
+                    <div class="alert alert-info d-flex align-items-center gap-2" role="alert">
+                        <i class="bi bi-bar-chart"></i>
+                        {% if listing_check.unlimited %}
+                            Unlimited active listings on your plan.
+                        {% elif listing_check.limit is not None %}
+                            {{ listing_check.used }} of {{ listing_check.limit }} active listings used.
+                        {% else %}
+                            {{ listing_check.used }} active listings.
+                        {% endif %}
+                    </div>
+                    {% endif %}
                     <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
                         {% csrf_token %}
                         

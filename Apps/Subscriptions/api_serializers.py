@@ -71,6 +71,7 @@ class UserSubscriptionSerializer(serializers.ModelSerializer):
     is_expired = serializers.BooleanField(read_only=True)
     is_currently_active = serializers.BooleanField(read_only=True)
     days_remaining = serializers.SerializerMethodField()
+    listing_capacity = serializers.SerializerMethodField()
 
     class Meta:
         model = UserSubscription
@@ -78,6 +79,7 @@ class UserSubscriptionSerializer(serializers.ModelSerializer):
             'id', 'plan', 'pricing', 'status', 'status_display',
             'start_date', 'end_date', 'auto_renew',
             'is_expired', 'is_currently_active', 'days_remaining',
+            'listing_capacity',
             'created_at', 'updated_at',
         ]
 
@@ -86,6 +88,19 @@ class UserSubscriptionSerializer(serializers.ModelSerializer):
         if obj.end_date and obj.end_date > timezone.now():
             return (obj.end_date - timezone.now()).days
         return 0
+
+    def get_listing_capacity(self, obj):
+        """Active Listing capacity derived from the plan's Active Listing feature."""
+        from .utils import check_property_listing_eligibility
+        check = check_property_listing_eligibility(obj.user, subscription=obj)
+        return {
+            'allowed': check.allowed,
+            'used': check.used,
+            'limit': check.limit,
+            'remaining': check.remaining,
+            'unlimited': check.unlimited,
+            'message': check.message,
+        }
 
 
 class PaymentTransactionSerializer(serializers.ModelSerializer):

@@ -9,7 +9,7 @@ class SubscriptionPlanForm(forms.ModelForm):
         model = SubscriptionPlan
         fields = [
             "name", "slug", "short_description", "badge_text", "badge_image",
-            "button_text", "button_url", "is_active", "display_order", "property_limit",
+            "button_text", "button_url", "is_active", "display_order",
         ]
         widgets = {
             "name": forms.TextInput(attrs={"class": "form-control", "placeholder": "e.g. Harvest"}),
@@ -21,7 +21,6 @@ class SubscriptionPlanForm(forms.ModelForm):
             "button_url": forms.TextInput(attrs={"class": "form-control", "placeholder": "/checkout"}),
             "is_active": forms.CheckboxInput(attrs={"class": "form-check-input"}),
             "display_order": forms.NumberInput(attrs={"class": "form-control"}),
-            "property_limit": forms.NumberInput(attrs={"class": "form-control"}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -30,11 +29,9 @@ class SubscriptionPlanForm(forms.ModelForm):
             "short_description",
             "button_text",
             "display_order",
-            "property_limit",
         ):
             self.fields[field_name].required = True
         self.fields["display_order"].widget.attrs["min"] = "1"
-        self.fields["property_limit"].widget.attrs["min"] = "0"
 
     def clean_slug(self):
         slug = self.cleaned_data.get("slug")
