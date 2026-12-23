@@ -272,6 +272,9 @@ class AgentDashboardView(APIView):
             ).count(),
         }
 
+        from Apps.Subscriptions.utils import get_listing_capacity
+        stats['listing_capacity'] = get_listing_capacity(user)
+
         try:
             profile = user.agent_profile
         except AgentProfile.DoesNotExist:

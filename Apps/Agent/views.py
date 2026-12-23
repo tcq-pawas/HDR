@@ -372,8 +372,12 @@ def property_list(request):
         'page_obj': page_obj,
         'properties': page_obj.object_list,
         'status_filter': status_filter,
+        'listing_check': (
+            check_property_listing_eligibility(request.user)
+            if user_role == 'agent' else None
+        ),
     }
-    
+
     return render(request, 'agent/property_list.html', context)
 
 
@@ -435,7 +439,13 @@ def property_type_select(request):
         return blocked
 
     base_template = 'administration/admin_base.html' if (user_role == 'admin' or request.user.is_superuser or request.user.is_staff) else 'agent/agent_base.html'
-    return render(request, 'agent/property_type_select.html', {'base_template': base_template})
+    return render(request, 'agent/property_type_select.html', {
+        'base_template': base_template,
+        'listing_check': (
+            check_property_listing_eligibility(request.user)
+            if user_role == 'agent' else None
+        ),
+    })
 
 
 @login_required
@@ -535,7 +545,11 @@ def property_add(request, property_type):
         'form': form,
         'property_type': property_type,
         'title': title,
-        'base_template': base_template
+        'base_template': base_template,
+        'listing_check': (
+            check_property_listing_eligibility(request.user)
+            if user_role == 'agent' else None
+        ),
     }
 
     # Use different template for agricultural land

@@ -17,11 +17,33 @@
             <div class="header-title">
                 <h1>My Properties</h1>
                 <p class="header-subtitle">Manage your property listings</p>
+                {% if listing_check %}
+                <p class="header-subtitle mb-0" style="margin-top:4px;">
+                    <i class="bi bi-bar-chart"></i>
+                    {% if listing_check.unlimited %}
+                        Unlimited active listings on your plan.
+                    {% elif listing_check.limit is not None %}
+                        {{ listing_check.used }} of {{ listing_check.limit }} active listings used.
+                    {% else %}
+                        {{ listing_check.used }} active listings.
+                    {% endif %}
+                </p>
+                {% endif %}
             </div>
+            {% if listing_check and not listing_check.allowed %}
+            <div class="listing-limit-notice" style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+                <span class="text-muted" style="max-width:320px; font-size:0.9rem;">{{ listing_check.message }}</span>
+                <a href="{% url 'agent:subscription_plans' %}" class="premium-btn">
+                    <i class="bi bi-arrow-up-circle"></i>
+                    <span>Upgrade Plan</span>
+                </a>
+            </div>
+            {% else %}
             <a href="{% url 'agent:property_type_select' %}" class="premium-btn">
                 <i class="bi bi-plus-lg"></i>
                 <span>Add New Property</span>
             </a>
+            {% endif %}
         </div>
     </div>
 
