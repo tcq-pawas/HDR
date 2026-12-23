@@ -1160,17 +1160,16 @@ class SiteVisitForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        now = timezone.localtime(timezone.now()).replace(second=0, microsecond=0)
+        today = timezone.localtime(timezone.now()).date()
         self.fields['scheduled_date'].widget.attrs.update({
-            'min': now.strftime('%Y-%m-%dT%H:%M'),
+            'min': today.strftime('%Y-%m-%d'),
         })
 
     def clean_scheduled_date(self):
         scheduled_date = self.cleaned_data.get('scheduled_date')
         if scheduled_date:
-            scheduled_date = timezone.make_aware(scheduled_date) if timezone.is_naive(scheduled_date) else scheduled_date
-            if scheduled_date < timezone.now():
-                raise forms.ValidationError('Scheduled date & time cannot be in the past.')
+            if scheduled_date.date() if hasattr(scheduled_date, 'date') else scheduled_date < timezone.now().date():
+                raise forms.ValidationError('Scheduled date cannot be in the past.')
         return scheduled_date
 
     def clean_customer_phone(self):
@@ -1200,7 +1199,7 @@ class SiteVisitForm(forms.ModelForm):
                 'oninput': "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);",
             }),
             'customer_email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Customer Email'}),
-            'scheduled_date': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}),
+            'scheduled_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'status': forms.Select(attrs={'class': 'form-select'}),
             'notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Notes'}),
         }
@@ -1243,7 +1242,7 @@ class BookingForm(forms.ModelForm):
             'status': forms.Select(attrs={'class': 'form-select'}),
             'total_amount': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Total Amount', 'step': '0.01'}),
             'token_amount': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Token Amount', 'step': '0.01'}),
-            'token_paid_date': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}),
+            'token_paid_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Notes'}),
         }
 
@@ -1357,8 +1356,11 @@ class VerificationDocumentForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['document_type'].choices = [
-            ('', 'Select Document Type')
-        ] + list(VerificationDocument.DOCUMENT_TYPE_CHOICES)
+            ('', 'Select what you are uploading (Address Proof or ID Proof)')
+        ] + [
+            (value, label) for value, label in VerificationDocument.DOCUMENT_TYPE_CHOICES
+            if value in {'aadhaar', 'pan', 'voter_id', 'driving_license', 'passport'}
+        ]
         self.fields['document_type'].required = True
         self.fields['front_file'].required = True
         self.fields['back_file'].required = False
