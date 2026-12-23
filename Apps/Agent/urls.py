@@ -67,10 +67,6 @@ urlpatterns = [
     path('message-template/add/', views.message_template_add, name='message_template_add'),
     path('message-template/<int:pk>/edit/', views.message_template_edit, name='message_template_edit'),
     
-    # Customer Management
-    path('customers/', views.customer_list, name='customer_list'),
-    path('customer/<str:phone>/', views.customer_detail, name='customer_detail'),
-    
     # Subscription
     path('subscription/', views.subscription_plans, name='subscription_plans'),
 ]
