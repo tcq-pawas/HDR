@@ -21,7 +21,7 @@
 {% endblock %}
 
 {% block content %}
-<div style="background: #FAFAF7; min-height: 100vh;">
+<div class="property-search-page"> 
     <!-- Floating Search Panel -->
     <div style=" position: relative; z-index: 10;">
         <div class="floating-search-container" style="border: 0 solid #e5e7eb; background: white; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.08)" id="property-filter-box">
@@ -127,7 +127,7 @@
     <!-- Main Content: Map and Listings -->
     <div class="property-grid-main-container">
         <!-- Map Section -->
-        <div class="map-panel" style="position: sticky; top: 24px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+        <div class="map-panel">
             <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2629.518770529693!2d83.37602480010356!3d26.798350293782747!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399145b795d2cae9%3A0x98b3202d1e49fd25!2sHeyDay%20Realty%20Private%20Limited!5e1!3m2!1sen!2sin!4v1790075653843!5m2!1sen!2sin" width="100%" height="100%" style="display:block;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
             <div style="position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 10;">
                 <button class="map-control-btn" id="mapZoomIn" title="Zoom In" style="width: 40px; height: 36px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #0F6A3C; display: flex; align-items: center; justify-content: center;"><i class="bi bi-plus-lg"></i></button>
@@ -635,32 +635,39 @@
 </script>
 <script>
     (function () {
-        const panel = document.querySelector('.map-panel');
-        const first = panel && panel.querySelector('iframe');
-        if (!panel || !first || !('ResizeObserver' in window)) return;
+        const grid = document.querySelector('.property-grid-main-container');
+        if (!grid) return;
 
-        const src = first.getAttribute('src');
-        let lastW = 0, timer = null;
-
-        function mountMap() {
-            const old = panel.querySelector('iframe');
-            const f = document.createElement('iframe');
-            f.src = src;
-            f.setAttribute('allowfullscreen', '');
-            f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-            f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;display:block;';
-            if (old) old.replaceWith(f); else panel.prepend(f);
-            lastW = panel.clientWidth;
+        let rafId = null;
+        function updatePanelHeight() {
+            if (window.innerWidth <= 768) {
+                grid.style.removeProperty('--grid-top');
+                return;
+            }
+            const top = Math.max(0, Math.round(grid.getBoundingClientRect().top + window.scrollY));
+            grid.style.setProperty('--grid-top', top + 'px');
         }
 
-        new ResizeObserver(function () {
-            clearTimeout(timer);
-            timer = setTimeout(function () {
-                if (Math.abs(panel.clientWidth - lastW) > 30) mountMap();
-            }, 300);
-        }).observe(panel);
+        function scheduleUpdate() {
+            if (rafId !== null) return;
+            rafId = requestAnimationFrame(function () {
+                rafId = null;
+                updatePanelHeight();
+            });
+        }
 
-        requestAnimationFrame(function () { requestAnimationFrame(mountMap); }); // mount after layout settles
+        updatePanelHeight();
+        window.addEventListener('resize', scheduleUpdate);
+        window.addEventListener('load', scheduleUpdate);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(scheduleUpdate);
+        }
+        if ('ResizeObserver' in window) {
+            const filters = document.getElementById('property-filter-box');
+            if (filters) new ResizeObserver(scheduleUpdate).observe(filters);
+            const header = document.querySelector('header, nav');
+            if (header) new ResizeObserver(scheduleUpdate).observe(header);
+        }
     })();
 </script>
 <script>

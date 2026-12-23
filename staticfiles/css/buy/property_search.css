@@ -17,10 +17,8 @@
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 16px;
-        margin-left:18px;
-        margin-right:10px;
+        margin: 0 12px;
     }
-
     .property-card-actions {
         position: absolute;
         top: 10px;
@@ -430,40 +428,6 @@
         margin-bottom: 24px; 
     }
 
-    .property-grid-main-container {
-       --panel-height: calc(100vh - 320px);  
-       align-items: start;                 
-    }
-
-   @media (min-width: 769px) {
-    html, body {
-        overflow: hidden;
-    }
-  }
-
-  .map-panel{
-   border-top-right-radius: 4px;
-   border-bottom-right-radius: 4px; 
-  }
-
-    .map-panel,
-    .form-agri-land-for-sale {
-        height: var(--panel-height);
-        min-height: 384px;
-    }
-
-
-    .map-panel > iframe {
-        position: absolute;
-        inset: 0;
-        width: 100% !important;
-        height: 100% !important;
-        max-width: none !important;
-        aspect-ratio: auto !important;
-        border: 0;
-        display: block;
-    }
-
     .form-agri-land-for-sale {
         display: flex;
         flex-direction: column;
@@ -478,7 +442,7 @@
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
-        padding: 16px 4px 16px 0; 
+        padding: 16px 4px; 
         background:white;
         scrollbar-width: thin;
        scrollbar-color: #c5ccc8 transparent;       
@@ -497,43 +461,43 @@
         gap: 6px;
     }
 
-.sort-toggle .bi { 
-    font-size: 1rem;
-    -webkit-text-stroke: 0.4px currentColor;
-}
+    .sort-toggle .bi { 
+        font-size: 1rem;
+        -webkit-text-stroke: 0.4px currentColor;
+        }
 
-.sort-menu .dropdown-item.active,
-.sort-menu .dropdown-item:active {
-    background-color: #e6f3f0;
-    color: #00755e;
-    font-weight: 600;
-}
+    .sort-menu .dropdown-item.active,
+    .sort-menu .dropdown-item:active {
+        background-color: #e6f3f0;
+        color: #00755e;
+        font-weight: 600;
+    }
 
-.search-form-field select {
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    width: 100%;   
-    background-color: #f8fafc !important;
-    color: #374151;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='3,6 8,11 13,6'/></svg>") !important;
-    background-repeat: no-repeat !important;
-    background-position: right 12px center !important;  
-    background-size: 12px !important;
-    text-overflow: ellipsis;
-}
-
-.sort-form .sort-select::picker-icon,
-.search-form-field select.area-select::picker-icon {
-    display: none;
-}
+    .search-form-field select {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        width: 100%;   
+        background-color: #f8fafc !important;
+        color: #374151;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12'     height='12' viewBox='0 0 16 16' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round'   stroke-linejoin='round'><polyline points='3,6 8,11 13,6'/></svg>") !important;
+        background-repeat: no-repeat !important;
+        background-position: right 12px center !important;  
+        background-size: 12px !important;
+        text-overflow: ellipsis;
+    }
+    
+    .sort-form .sort-select::picker-icon,
+    .search-form-field select.area-select::picker-icon {
+        display: none;
+    }
  
-.sort-form .sort-select,
-.sort-form .sort-select::picker(select) ,
-.search-form-field select.area-select,
-.search-form-field select.area-select::picker(select) {
-    appearance: base-select;
-}
+    .sort-form .sort-select,
+    .sort-form .sort-select::picker(select) ,
+    .search-form-field select.area-select,
+    .search-form-field select.area-select::picker(select) {
+        appearance: base-select;
+    }
 
 .search-form-field select.area-select {
     display: flex;
@@ -671,13 +635,6 @@
    width: 60%;
 }
 
-
-
- /* .floating-search-container {
-  padding: 25px 34px 15px;
-   margin-top:14px !important;
-} */
-
 .floating-search-container {
     padding: 25px 34px 15px;
     margin-top: 14px;
@@ -777,29 +734,6 @@
     overflow: hidden; 
   }
 }
-
-
-    /* Responsive Design */
-
-    @media (min-width: 1024px) and (max-width: 1439px) {
-        .form-agri-land-for-sale {
-            width: 100%;
-            max-width: 710px;
-        }
-    }
-
-    @media (min-width: 1440px) and (max-width: 2558px) {
-        .form-agri-land-for-sale {
-            max-width: 830px;
-        }
-    }
-
-    @media (min-width: 2559px) and (max-width: 2560px) {
-        .form-agri-land-for-sale {
-            max-width: 1520px;
-        }
-    }
-
     @media (max-width: 1200px) {
         .properties-grid {
             grid-template-columns: repeat(2, 1fr) !important;
@@ -807,8 +741,8 @@
     }
     
     @media (max-width: 1023px) {
-    .search-form-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
+        .search-form-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
 
     @media (max-width: 992px) {
         /* Map moves below filters on tablet */
@@ -825,15 +759,11 @@
             position: relative !important;
             height: 400px !important;
         }
-/* 
-        .floating-search-container{
-            margin-top: 0 !important;
-            padding: 35px 34px 12px;
-        } */
-         .floating-search-container {
-        padding: 25px 34px 12px;
-        margin-top: 0;
-    }
+
+        .floating-search-container {
+           padding: 25px 34px 12px;
+           margin-top: 0;
+        }
 
     }
     
@@ -841,10 +771,6 @@
         .property-card-media {
             height: 200px;
         }
-
-        /* #property-filter-box {
-           margin-top: 37px;
-        } */
 
         /* Single column on mobile */
         .properties-grid {
@@ -1042,14 +968,10 @@
            padding-right: 28px !important;
         }
 
-        /* .floating-search-container{
-            padding:28px 16px;
-            margin-top: -2px !important;
-        } */
-         .floating-search-container {
-        padding: 28px 16px;
-        margin-top: 0;
-    }
+        .floating-search-container {
+           padding: 28px 16px;
+           margin-top: 0;
+        }
 
         .property-card-media {
             height: 180px;
@@ -1079,7 +1001,6 @@
         }
         
         .form-agri-land-headline{
-            /* padding:50px 4px; */
             text-align: center;
         }
     }
@@ -1128,13 +1049,69 @@
     }
 
     @media (min-width: 769px) {
-    body.site-public > footer.site-footer:not(.property-search-footer) {
-        display: none !important;
+        body.site-public > footer.site-footer:not(.property-search-footer) {
+            display: none !important;
+        }
     }
-}
 
     @media(max-width:320px){
         .clear-filters-btn{
             padding:4px;
         } 
+    }
+
+    .property-search-page {
+        background: #FAFAF7;
+        min-height: 100vh;
+    }
+
+    .property-grid-main-container {
+        --panel-height: calc(100vh - var(--grid-top, 210px));
+        --panel-height: calc(100dvh - var(--grid-top, 210px));
+        align-items: start;
+    }
+
+    .map-panel {
+        position: relative;
+        overflow: hidden;
+        background: #e2e8f0;
+        border-top-right-radius: 4px;
+        border-bottom-right-radius: 4px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .map-panel > iframe {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        aspect-ratio: auto !important;
+        transform: none !important;
+        border: 0 !important;
+        display: block !important;
+    }
+
+    @media (min-width: 769px) {
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .property-search-page {
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .map-panel,
+        .form-agri-land-for-sale {
+            height: var(--panel-height);
+            min-height: 320px;
+        }
+
+        .form-agri-land-for-sale {
+            width: 100%;
+            max-width: none;
+        }
     }
