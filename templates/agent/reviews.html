@@ -36,7 +36,6 @@
                         <th>Rating</th>
                         <th>Review</th>
                         <th>Date</th>
-                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -86,13 +85,8 @@
                                 <span class="rating-text">{{ review.rating }}/5</span>
                             </div>
                         </td>
-                        <td class="review-text-cell">{{ review.review_text|truncatewords:15 }}</td>
+                        <td class="review-text-cell">{{ review.review_text }}</td>
                         <td class="date-cell">{{ review.created_at|date:"M d, Y" }}</td>
-                        <td class="action-cell">
-                            <a class="action-btn" href="{% url 'agent:review_detail' review.id %}" title="View review" aria-label="View review">
-                                <i class="bi bi-eye-fill"></i>
-                            </a>
-                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
