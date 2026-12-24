@@ -24,7 +24,7 @@
 <div class="property-search-page"> 
     <!-- Floating Search Panel -->
     <div style=" position: relative; z-index: 10;">
-        <div class="floating-search-container" style="border: 0 solid #e5e7eb; background: white; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.08)" id="property-filter-box">
+        <div class="floating-search-container" style="border: 0 solid #e5e7eb; background: white; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 8px 24px rgba(16,24,40,0.08);" id="property-filter-box">
             <form method="get">
                 <div class="search-form">   
               
@@ -33,26 +33,26 @@
                         <!-- Location -->
                         <div class="search-form-field location-autocomplete-wrap">
                             <i class="bi bi-geo-alt-fill location-input-icon"></i>
-                            <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color:  #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;    ">Location</label> -->
-                            <input type="text" id="location-search" name="location" placeholder="Search locations across India" value="{{ filters.location }}" autocomplete="off" style="width: 100%; height: 35px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;" >
+                            
+                            <input type="text" id="location-search" name="location" placeholder="Search locations across India" value="{{ filters.location }}" autocomplete="off" style="height: 35px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;" >
                             <div id="location-suggestions" class="location-suggestions" role="listbox"></div>
                         </div>
 
-                        <div class="search-form-actions">
+                        <div class="search-form-actions small-screen-btns">
                             <button type="submit" class="search-submit-btn">
                                 <i class="bi bi-search"></i> Search
                             </button>
                             <a href="{% url 'buy:property_search' %}" class="clear-filters-btn">
                                 <i class="bi bi-x-circle"></i> Clear Filters
                             </a>
-                       </div>
+                        </div>
                     </div>
 
 
                     <div class="search-form-row">
                         <!-- Unit -->
                         <div class="search-form-field">
-                        <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Unit</label> 1px solid #e2e8f0-->
+                        
                         <select name="area_unit" class="area-select" style="height: 35px;  border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
                             <option value="Acre" {% if filters.area_unit == 'Acre' %}selected{% endif %}>Acre</option>
                             <option value="Bigha" {% if filters.area_unit == 'Bigha' %}selected{% endif %}>Bigha</option>
@@ -63,8 +63,8 @@
                         </div>
                         <!-- Price -->
                         <div class="search-form-field">
-                        <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Price</label> -->
-                        <select id="price-select-box" class="area-select" name="price_range" style="height:37px; border:1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
+                        
+                        <select id="price-select-box" class="area-select" name="price_range" >
                             <option value="">Prices</option>
                             <option value="under_10_lac" {% if filters.price_range == 'under_10_lac' %}selected{% endif %}>Under ₹10 Lac</option>
                             <option value="10_50_lac" {% if filters.price_range == '10_50_lac' %}selected{% endif %}>₹10 Lac - ₹50 Lac</option>
@@ -75,7 +75,7 @@
                         </div>
                         <!-- Type -->
                         <div class="search-form-field">
-                        <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Type</label> -->
+                       
                         <select name="property_type" class="area-select" style="height: 35px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
                             <option value="">Types</option>
                             <option value="Agricultural" {% if filters.property_type == 'Agricultural' %}selected{% endif %}>Agricultural</option>
@@ -87,7 +87,7 @@
                         </div>
                         <!-- Area -->
                         <div class="search-form-field">
-                        <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Area</label> -->
+                        
                         <select name="area_range" class="area-select" style="height: 35px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
                             <option value="">Areas</option>
                             <option value="1-5" {% if filters.area_range == '1-5' %}selected{% endif %}>1-5</option>
@@ -99,7 +99,7 @@
                         </div>
                         <!-- Status -->
                         <div class="search-form-field">
-                        <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Status</label> -->
+                        
                         <select name="status" class="area-select" style="height: 35px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
                             <option value="">Status</option>
                             <option value="Active" {% if filters.status == 'Active' %}selected{% endif %}>Active</option>
@@ -109,13 +109,22 @@
                         </div>
                         <!-- Sale By -->
                         <div class="search-form-field">
-                        <!-- <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #6b7a7a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Sale By</label> -->
+                        
                         <select name="sale_by" class="area-select" style="height: 35px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 12px; font-size: 0.95rem; font-weight: 400; background: #f8fafc; transition: 0.2s;">
                             <option value="">Sale By</option>
                             <option value="Owner" {% if filters.sale_by == 'Owner' %}selected{% endif %}>Owner</option>
                             <option value="Agent" {% if filters.sale_by == 'Agent' %}selected{% endif %}>Agent</option>
                             <option value="Builder" {% if filters.sale_by == 'Builder' %}selected{% endif %}>Builder</option>
                         </select>
+                        </div>
+
+                         <div class="search-form-actions big-screen-btn">
+                            <button type="submit" class="search-submit-btn">
+                                <i class="bi bi-search"></i> Search
+                            </button>
+                            <a href="{% url 'buy:property_search' %}" class="clear-filters-btn">
+                                <i class="bi bi-x-circle"></i> 
+                            </a>
                         </div>
 
                     </div> 
@@ -127,8 +136,13 @@
     <!-- Main Content: Map and Listings -->
     <div class="property-grid-main-container">
         <!-- Map Section -->
-        <div class="map-panel">
-            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2629.518770529693!2d83.37602480010356!3d26.798350293782747!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399145b795d2cae9%3A0x98b3202d1e49fd25!2sHeyDay%20Realty%20Private%20Limited!5e1!3m2!1sen!2sin!4v1790075653843!5m2!1sen!2sin" width="100%" height="100%" style="display:block;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <div class="map-panel" style="position: relative; overflow: hidden; isolation: isolate;">
+           <div style="position:absolute; inset:0; overflow:hidden; border-radius:inherit;">
+               <iframe src="https://www.google.com/maps?q=Gorakhpur%2C%20Uttar%20Pradesh&output=embed"
+                title="Map of Gorakhpur"
+                style="display:block; position:absolute; left:0; top:-150px; width:100%; height:calc(100% + 150px); border:0;"
+                allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+           </div>
             <div style="position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 10;">
                 <button class="map-control-btn" id="mapZoomIn" title="Zoom In" style="width: 40px; height: 36px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #0F6A3C; display: flex; align-items: center; justify-content: center;"><i class="bi bi-plus-lg"></i></button>
                 <button class="map-control-btn" id="mapZoomOut" title="Zoom Out" style="width: 40px; height: 36px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #0F6A3C; display: flex; align-items: center; justify-content: center;"><i class="bi bi-dash-lg"></i></button>
@@ -251,26 +265,7 @@
                                 </div>
 
                               </div>  
-                                <!-- <div class="property-card-meta">
-                                    <span><i class="bi bi-rulers"></i>
-                                        {% if property.total_area %}
-                                            {{ property.total_area|floatformat:-2 }} {{ property.get_area_unit_display|default:property.area_unit|capfirst }}
-                                        {% elif property.area_sqft %}
-                                            {{ property.area_sqft|floatformat:"0" }} Sq Ft
-                                        {% elif property.project_size_acre %}
-                                            {{ property.project_size_acre }} Acre
-                                        {% else %}
-                                            Area not specified
-                                        {% endif %}
-                                    </span> -->
-                                    <!-- <span><i class="bi bi-tag-fill"></i> {{ property.category|default:property.get_property_type_display }}</span> -->
-                                <!-- </div> -->
-                                <!-- <div class="property-card-buttons">
-                                    <a class="property-card-view-details" href="{% url 'buy:property_detail' property.id %}">View Details</a>
-                                    <button type="button" class="share-btn" data-property-title="{{ property.title|escapejs }}" data-property-url="{% url 'buy:property_detail' property.id %}" aria-label="Share {{ property.title|escape }}" style="border:2px solid red">
-                                        <i class="bi bi-share"></i> 
-                                    </button>
-                                </div> -->
+                            
                             </div>
                         </div>
                     {% endfor %}
