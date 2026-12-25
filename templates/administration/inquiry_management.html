@@ -212,7 +212,7 @@
 
                         <table class="table table-hover inquiry-table align-middle text-nowrap">
 
-                            <thead>
+                            {% if inquiries %}<thead>
 
                                 <tr>
 
@@ -287,7 +287,7 @@
 
                                 </tr>
 
-                            </thead>
+                            </thead>{% endif %}
 
                             <tbody class="inquiries-table-body">
 
@@ -539,7 +539,7 @@
 
             <li class="page-item">
 
-                <a class="page-link rounded-2" href="?page={{ page_obj.previous_page_number }}&search={{ search }}&status={{ selected_status }}&budget={{ selected_budget }}&date_filter={{ selected_date_filter }}&sort={{ current_sort }}">Previous</a>
+                <a class="page-link rounded-2" href="?page={{ page_obj.previous_page_number }}&search={{ search }}&status={{ selected_status }}&budget={{ selected_budget }}&date_filter={{ selected_date_filter }}&sort={{ current_sort }}"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
 
             </li>
 
@@ -566,7 +566,7 @@
 
                 <li class="page-item">
 
-                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&search={{ search }}&status={{ selected_status }}&budget={{ selected_budget }}&date_filter={{ selected_date_filter }}&sort={{ current_sort }}">Next</a>
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&search={{ search }}&status={{ selected_status }}&budget={{ selected_budget }}&date_filter={{ selected_date_filter }}&sort={{ current_sort }}"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
 
                 </li>
 

@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
@@ -295,9 +296,10 @@ def organization_members(request, organization_id):
         .select_related("agent", "invitation")
         .order_by("-is_owner", "-created_at")
     )
+    page_obj = Paginator(members, 10).get_page(request.GET.get("page", 1))
 
     member_rows = []
-    for m in members:
+    for m in page_obj.object_list:
         invitation = _safe_invitation(m)
         invite_url = None
         if (
@@ -322,6 +324,7 @@ def organization_members(request, organization_id):
         {
             "organization": organization,
             "member_rows": member_rows,
+            "page_obj": page_obj,
             "is_owner": owner_flag,
         },
     )

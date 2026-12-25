@@ -7,6 +7,14 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'admin/css/admin_property_list.css' %}">
+<style>
+    .admin-properties-pagination { display: flex; justify-content: center; padding: 1.25rem 1rem; border-top: 1px solid #e2e8f0; }
+    .admin-properties-pagination .pagination { display: flex; align-items: center; gap: .5rem; margin: 0; }
+    .admin-properties-pagination .page-link { min-width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #e2e8f0; border-radius: 8px !important; color: #475569; background: #fff; font-weight: 600; }
+    .admin-properties-pagination .page-item.active .page-link { color: #fff; background: linear-gradient(135deg, #005427 0%, #003d1c 100%); border-color: #005427; }
+    .admin-properties-pagination a.page-link:hover { color: #005427; border-color: #005427; background: #f8fafc; }
+    .admin-properties-pagination .page-item.disabled .page-link { color: #94a3b8; background: #f8fafc; }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -131,7 +139,7 @@
 
                 <table class="table table-hover mb-0 properties-table">
 
-                    <thead class="bg-light">
+                    {% if properties %}<thead class="bg-light">
 
                         <tr>
 
@@ -151,7 +159,7 @@
 
                         </tr>
 
-                    </thead>
+                    </thead>{% endif %}
 
 
                     <tbody>
@@ -325,6 +333,34 @@
             </div>
 
         </div>
+
+        {% if page_obj.has_other_pages %}
+        <div class="admin-properties-pagination">
+            <nav aria-label="Admin property pagination">
+                <ul class="pagination pagination-sm">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" aria-label="Previous page"><i class="fas fa-chevron-left" aria-hidden="true"></i></a></li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link"><i class="fas fa-chevron-left" aria-hidden="true"></i></span></li>
+                    {% endif %}
+                    {% for number in page_obj.paginator.page_range %}
+                        {% if number == page_obj.number %}
+                        <li class="page-item active" aria-current="page"><span class="page-link">{{ number }}</span></li>
+                        {% elif number == 1 or number == page_obj.paginator.num_pages or number >= page_obj.number|add:"-2" and number <= page_obj.number|add:"2" %}
+                        <li class="page-item"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ number }}">{{ number }}</a></li>
+                        {% elif number == page_obj.number|add:"-3" or number == page_obj.number|add:"3" %}
+                        <li class="page-item disabled"><span class="page-link">…</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}" aria-label="Next page"><i class="fas fa-chevron-right" aria-hidden="true"></i></a></li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link"><i class="fas fa-chevron-right" aria-hidden="true"></i></span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
 
     </div>
 

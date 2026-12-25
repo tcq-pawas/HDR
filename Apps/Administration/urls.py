@@ -6,6 +6,7 @@ from .dashboard_views import (
     UserProfileView, PropertyReviewCenterView, PropertyReviewDetailPageView, InquiryDetailPageView,
     InquiryBulkActionView, InquiryExportCSVView, InquiryExportExcelView, InquiryDeleteView,
     AdminPropertyListView, AdminFinancialsView, CustomerListView, AgentListView,
+    toggle_user_active_status, delete_managed_user,
 )
 from . import investor_views
 from . import communication_views
@@ -24,6 +25,8 @@ urlpatterns = [
     path('agents/', AgentListView.as_view(), name='agent-list'),
     path('users/', UserManagementView.as_view(), name='user-management-page'),
     path('users/<int:user_id>/', UserProfileView.as_view(), name='user-profile'),
+    path('users/<int:user_id>/toggle-status/', toggle_user_active_status, name='user-toggle-status'),
+    path('users/<int:user_id>/delete/', delete_managed_user, name='user-delete'),
     path('inquiries/<int:pk>/delete/', InquiryDeleteView.as_view(), name='inquiry-delete'),
     path('financials/', AdminFinancialsView.as_view(), name='financials'),
     

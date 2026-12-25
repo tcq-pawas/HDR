@@ -1188,7 +1188,7 @@ def site_visit_list(request):
     )
 
     # Pagination
-    paginator = Paginator(visits, 20)
+    paginator = Paginator(visits, 10)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
     
@@ -1312,7 +1312,7 @@ def booking_list(request):
         bookings = bookings.filter(status=status_filter)
     
     # Pagination
-    paginator = Paginator(bookings, 20)
+    paginator = Paginator(bookings, 10)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
     
@@ -1478,7 +1478,7 @@ def commission_list(request):
     total_pending = commissions.filter(status__in=['pending', 'approved']).aggregate(total=Sum('commission_amount'))['total'] or 0
     
     # Pagination
-    paginator = Paginator(commissions, 20)
+    paginator = Paginator(commissions, 10)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
     
@@ -1595,9 +1595,12 @@ def document_list(request):
         else:
             messages.error(request, "Please correct the errors below and try again.")
 
-    submitted_docs = VerificationDocument.objects.filter(
+    all_submitted_docs = VerificationDocument.objects.filter(
         agent=request.user, is_current=True
     ).order_by('-submitted_at')
+
+    submitted_docs_page = Paginator(all_submitted_docs, 10).get_page(request.GET.get('page', 1))
+    submitted_docs = all_submitted_docs
 
     submitted_type_codes = set(submitted_docs.values_list('document_type', flat=True))
     required_types = VerificationDocument.required_types()
@@ -1676,7 +1679,8 @@ def document_list(request):
     context = {
         'agent_profile': agent_profile,
         'form': form,
-        'submitted_docs': submitted_docs,
+        'submitted_docs': submitted_docs_page.object_list,
+        'page_obj': submitted_docs_page,
         'required_types': required_types,
         'additional_types': additional_types,
         'submitted_type_codes': submitted_type_codes,
@@ -1886,7 +1890,7 @@ def communication_list(request):
     agent_properties = Property.objects.filter(Q(seller=request.user) | Q(assigned_agent=request.user)).order_by('title')
     
     # Pagination
-    paginator = Paginator(communications, 20)
+    paginator = Paginator(communications, 10)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
 
@@ -2033,10 +2037,13 @@ def message_template_list(request):
     if user_role not in ['agent', 'owner']:
         raise PermissionDenied("Access denied. This page is only accessible to agents or owners.")
     
-    templates = MessageTemplate.objects.filter(agent=request.user).order_by('name')
+    template_page = Paginator(
+        MessageTemplate.objects.filter(agent=request.user).order_by('name'), 10
+    ).get_page(request.GET.get('page', 1))
     
     context = {
-        'templates': templates,
+        'templates': template_page.object_list,
+        'page_obj': template_page,
     }
     
     return render(request, 'agent/message_template_list.html', context)
@@ -2095,131 +2102,6 @@ def message_template_edit(request, pk):
     return render(request, 'agent/message_template_form.html', context)
 
 
-# ==================== Customer Management Views ====================
-
-@login_required
-def customer_list(request):
-    """List all customers (from bookings and leads)"""
-    user_role = get_user_role(request.user)
-    if user_role not in ['agent', 'owner']:
-        raise PermissionDenied("Access denied. This page is only accessible to agents or owners.")
-    
-    # Get unique customers from bookings and leads
-    bookings = Booking.objects.filter(agent=request.user).values('customer_name', 'customer_phone', 'customer_email').distinct()
-    leads = Lead.objects.filter(agent=request.user).values('name', 'phone', 'email').distinct()
-    inquiries = PropertyInquiry.objects.filter(
-        agent_profile__user=request.user
-    ).values('name', 'phone_number', 'email', 'enquiry_id', 'status', 'agent_profile', 'agent_profile__user__username', 'related_property__title', 'related_property__price').order_by('-created_at')
-    # Combine and deduplicate
-    customers = []
-    seen = set()
-    
-    for booking in bookings:
-        if not booking['customer_phone']:
-            continue
-        key = (booking['customer_phone'],)
-        if key not in seen:
-            customers.append({
-                'name': booking['customer_name'],
-                'phone': booking['customer_phone'],
-                'email': booking['customer_email'],
-                'source': 'Booking',
-                'enquiry_id': '-',
-                'status': '-',
-                'agent_profile': '-',
-            })
-            seen.add(key)
-            
-    for inquiry in inquiries:
-        if not inquiry['phone_number']:
-            continue
-        key = (inquiry['phone_number'],)
-        if key not in seen:
-            customers.append({
-                'name': inquiry['name'],
-                'phone': inquiry['phone_number'],
-                'email': inquiry['email'],
-                'source': 'Inquiry',
-                'enquiry_id': inquiry['enquiry_id'],
-                'status': inquiry['status'],
-                'agent_profile': inquiry['agent_profile'],
-                'agent_name': inquiry['agent_profile__user__username'],
-                'property_title': inquiry['related_property__title'],
-                'property_price': inquiry['related_property__price'],
-            })
-            seen.add(key)
-    
-    for lead in leads:
-        if not lead['phone']:
-            continue
-        key = (lead['phone'],)
-        if key not in seen:
-            customers.append({
-                'name': lead['name'],
-                'phone': lead['phone'],
-                'email': lead['email'],
-                'source': 'Lead',
-                'enquiry_id': '-',
-                'status': '-',
-                'agent_profile': '-',
-            })
-            seen.add(key)
-            
-   
-    
-    paginator = Paginator(customers, 10)
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
-
-    context = {
-        'page_obj': page_obj,
-        'customers': page_obj.object_list,
-    }
-    
-    return render(request, 'agent/customer_list.html', context)
-
-
-@login_required
-def customer_detail(request, phone):
-    """View customer details"""
-    user_role = get_user_role(request.user)
-    if user_role not in ['agent', 'owner']:
-        raise PermissionDenied("Access denied. This page is only accessible to agents or owners.")
-    
-    # Get customer's bookings
-    bookings = Booking.objects.filter(agent=request.user, customer_phone=phone).select_related('property')
-    
-    # Get customer's leads
-    leads = Lead.objects.filter(agent=request.user, phone=phone).select_related('property')
-    
-    # Get customer's site visits
-    visits = SiteVisit.objects.filter(agent=request.user, customer_phone=phone).select_related('property')
-    
-    # Get customer's communications
-    communications = Communication.objects.filter(agent=request.user, recipient=phone)
-    
-    
-    # Get customer's property inquiries
-    inquiries = PropertyInquiry.objects.filter(
-        agent_profile__user=request.user,
-        phone_number=phone
-    ).select_related('related_property')  
-
-    # Mark 'new' inquiries as 'viewed' since agent is now viewing them
-    inquiries.filter(status='new').update(status='viewed')  
-    
-    context = {
-        'phone': phone,
-        'bookings': bookings,
-        'leads': leads,
-        'visits': visits,
-        'communications': communications,
-        'inquiries': inquiries,
-    }
-    
-    return render(request, 'agent/customer_detail.html', context)
-   
-     
 @login_required
 def change_password(request):
     """Change user password"""

@@ -17,7 +17,7 @@ class AdminCommunicationListView(AdminDashboardMixin, ListView):
     model = Communication
     template_name = 'administration/communication_list.html'
     context_object_name = 'communications'
-    paginate_by = 20
+    paginate_by = 10
 
     def get_queryset(self):
         # We only want to see communications sent by this admin user
