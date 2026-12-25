@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.core.paginator import Paginator
 from django.views.generic import TemplateView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Sum, Count, Avg, Q, F
@@ -419,9 +420,15 @@ class CustomerInquiriesView(CustomerDashboardMixin, TemplateView):
         user = self.request.user
         profile, _ = CustomerProfile.objects.get_or_create(user=user)
 
-        context['inquiries'] = PropertyInquiry.objects.filter(
+        inquiries = PropertyInquiry.objects.filter(
             customer=user
         ).select_related('related_property').order_by('-created_at')
+        inquiry_page = Paginator(inquiries, 10).get_page(
+            self.request.GET.get('page', 1)
+        )
+        context['inquiries'] = inquiry_page.object_list
+        context['total_inquiries'] = inquiries.count()
+        context['page_obj'] = inquiry_page
         
         return context
 
@@ -434,9 +441,15 @@ class CustomerSavedPropertiesView(CustomerDashboardMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         user = self.request.user
         
-        context['saved_properties'] = SavedProperty.objects.filter(
+        saved_properties = SavedProperty.objects.filter(
             customer=user
         ).select_related('property').order_by('-saved_at')
+        saved_property_page = Paginator(saved_properties, 10).get_page(
+            self.request.GET.get('page', 1)
+        )
+        context['saved_properties'] = saved_property_page.object_list
+        context['total_saved_properties'] = saved_properties.count()
+        context['page_obj'] = saved_property_page
         
         return context
 
@@ -462,7 +475,10 @@ def update_profile(request):
                 request.user.last_name = name_parts[1] if len(name_parts) > 1 else ''
                 request.user.save()
             elif field == 'phone':
-                profile.phone = value
+                try:
+                    profile.update_phone(value)
+                except ValueError as exc:
+                    return JsonResponse({'success': False, 'error': str(exc)}, status=400)
             elif field == 'contact_method':
                 profile.preferred_contact_method = value
             profile.save()
@@ -485,7 +501,10 @@ def update_profile(request):
         preferred_contact_method = request.POST.get('preferred_contact_method')
 
         if phone:
-            profile.phone = phone
+            try:
+                profile.update_phone(phone)
+            except ValueError as exc:
+                return JsonResponse({'success': False, 'error': str(exc)}, status=400)
         if preferred_contact_method:
             profile.preferred_contact_method = preferred_contact_method
 

@@ -7,6 +7,8 @@ from django.urls import reverse_lazy, reverse
 from django.contrib import messages
 from django.db import transaction
 from django.contrib.auth.forms import PasswordResetForm
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.utils.decorators import method_decorator
 from Apps.Administration.smart_dashboard_views import AdminDashboardMixin
 from Apps.Investor.models import InvestorProfile, Investment
@@ -15,6 +17,7 @@ class InvestorListView(AdminDashboardMixin, ListView):
     model = InvestorProfile
     template_name = 'administration/investors/investor_list.html'
     context_object_name = 'investors'
+    paginate_by = 10
     
     def get_queryset(self):
         return InvestorProfile.objects.select_related('user').all().order_by('-created_at')
@@ -38,12 +41,28 @@ class InvestorCreateView(AdminDashboardMixin, TemplateView):
     def post(self, request, *args, **kwargs):
         first_name = request.POST.get('first_name', '')
         last_name = request.POST.get('last_name', '')
-        email = request.POST.get('email', '')
-        phone = request.POST.get('phone', '')
+        email = (request.POST.get('email') or '').strip()
+        phone = (request.POST.get('phone') or '').strip()
         status = request.POST.get('status', 'active')
+
+        if not phone:
+            messages.error(request, "Mobile number is required.")
+            return self.get(request, *args, **kwargs)
+        if not phone.isdigit() or len(phone) != 10:
+            messages.error(request, "Mobile number must be exactly 10 digits.")
+            return self.get(request, *args, **kwargs)
+        if InvestorProfile.objects.filter(phone=phone).exists():
+            messages.error(request, "This mobile number is already registered to another investor.")
+            return self.get(request, *args, **kwargs)
 
         if not email:
             messages.error(request, "Email is required.")
+            return self.get(request, *args, **kwargs)
+
+        try:
+            validate_email(email)
+        except ValidationError:
+            messages.error(request, "Please enter a valid email address, like abc123@gmail.com.")
             return self.get(request, *args, **kwargs)
 
         if User.objects.filter(email=email).exists():
@@ -122,19 +141,39 @@ class InvestorUpdateView(AdminDashboardMixin, TemplateView):
         profile = get_object_or_404(InvestorProfile, id=self.kwargs['pk'])
         user = profile.user
         
-        new_email = request.POST.get('email')
-        if new_email and new_email != user.email:
+        new_email = (request.POST.get('email') or '').strip()
+        if not new_email:
+            messages.error(request, "Email is required.")
+            return redirect('admin_dash:investor-update', pk=profile.pk)
+        try:
+            validate_email(new_email)
+        except ValidationError:
+            messages.error(request, "Please enter a valid email address, like abc123@gmail.com.")
+            return redirect('admin_dash:investor-update', pk=profile.pk)
+
+        if new_email != user.email:
             if User.objects.filter(email=new_email).exclude(id=user.id).exists():
                 messages.error(request, f"The email {new_email} is already in use.")
                 return redirect('admin_dash:investor-update', pk=profile.pk)
             user.email = new_email
             
+        phone = (request.POST.get('phone') or '').strip()
+        if not phone:
+            messages.error(request, "Mobile number is required.")
+            return redirect('admin_dash:investor-update', pk=profile.pk)
+        if not phone.isdigit() or len(phone) != 10:
+            messages.error(request, "Mobile number must be exactly 10 digits.")
+            return redirect('admin_dash:investor-update', pk=profile.pk)
+        if InvestorProfile.objects.filter(phone=phone).exclude(pk=profile.pk).exists():
+            messages.error(request, "This mobile number is already registered to another investor.")
+            return redirect('admin_dash:investor-update', pk=profile.pk)
+
         user.first_name = request.POST.get('first_name', user.first_name)
         user.last_name = request.POST.get('last_name', user.last_name)
         user.is_active = (request.POST.get('status') == 'active')
         user.save()
         
-        profile.phone = request.POST.get('phone', profile.phone)
+        profile.phone = phone
         profile.company_name = request.POST.get('company_name', profile.company_name)
         profile.save()
         
@@ -149,7 +188,7 @@ class InvestorDeleteView(AdminDashboardMixin, DeleteView):
     def post(self, request, *args, **kwargs):
         profile = self.get_object()
         user = profile.user
-        
+
         # Delete profile and user
         profile.delete()
         user.delete()
@@ -163,7 +202,7 @@ class InvestorToggleStatusView(AdminDashboardMixin, DetailView):
     def post(self, request, *args, **kwargs):
         profile = self.get_object()
         user = profile.user
-        
+
         if user.is_active:
             user.is_active = False
             action = "suspended"

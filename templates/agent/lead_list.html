@@ -18,7 +18,7 @@
                 <p class="header-subtitle">Manage and track your customer leads effectively</p>
             </div>
             <div class="header-actions">
-                <a href="?export=csv{% if status_filter %}&status={{ status_filter }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" class="premium-btn secondary">
+                <a href="?export=csv{% if status_filter %}&status={{ status_filter }}{% endif %}{% if source_filter %}&source={{ source_filter }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if date_from %}&date_from={{ date_from|date:'Y-m-d' }}{% endif %}{% if date_to %}&date_to={{ date_to|date:'Y-m-d' }}{% endif %}" class="premium-btn secondary">
                     <i class="bi bi-download"></i>
                     <span>Export Leads</span>
                 </a>
@@ -154,8 +154,8 @@
         <thead>
             <tr>
                 <th>Customer</th>
-                <th>Mobile</th>
-                <th>Email</th>
+                <!-- <th>Mobile</th>
+                <th>Email</th> -->
                 <th>Interested Property</th>
                 <th>Location</th>
                 <th>Created Date</th>
@@ -174,27 +174,41 @@
                         <div class="customer-avatar" style="background: {% cycle '#0abfa0' '#3498db' '#9b59b6' '#e67e22' '#27ae60' '#e74c3c' '#2980b9' '#8e44ad' '#d35400' '#16a085' %};">
                             {{ lead.name|slice:":1"|upper }}
                         </div>
-                        <div class="customer-name">{{ lead.name }}</div>
+                        <div class="customer-name">{{ lead.name }}
+                        </br>
+                           <span class="phone-masked">
+                            {% if lead.phone %}
+                            {{ lead.phone|slice:":4" }}XXXXXX{{ lead.phone|slice:"-2:" }}
+                            {% else %}-{% endif %}
+                           </span>
+                        </br>
+                           <span class="email-masked">
+                        {% if lead.email %}
+                            {{ lead.email|slice:":2" }}****@{{ lead.email|cut:"@"|slice:"-1:" }}gmail.com
+                        {% else %}-{% endif %}
+                    </span>
+
+                        </div>
                     </div>
                 </td>
 
                 <!-- Mobile masked -->
-                <td>
+                <!-- <td>
                     <span class="phone-masked">
                         {% if lead.phone %}
                             {{ lead.phone|slice:":4" }}XXXXXX{{ lead.phone|slice:"-2:" }}
                         {% else %}-{% endif %}
                     </span>
-                </td>
+                </td> -->
 
                 <!-- Email masked -->
-                <td>
+                <!-- <td>
                     <span class="email-masked">
                         {% if lead.email %}
                             {{ lead.email|slice:":2" }}****@{{ lead.email|cut:"@"|slice:"-1:" }}gmail.com
                         {% else %}-{% endif %}
                     </span>
-                </td>
+                </td> -->
 
                 <!-- Property -->
                 <td>
@@ -290,11 +304,5 @@
         </div>
     </div>
 
-<script>
-// Auto-submit on date change
-document.querySelectorAll('input[type="date"]').forEach(el => {
-    el.addEventListener('change', () => document.getElementById('leadFilterForm').submit());
-});
-</script>
 
 {% endblock %}

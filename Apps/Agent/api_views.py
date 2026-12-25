@@ -272,6 +272,9 @@ class AgentDashboardView(APIView):
             ).count(),
         }
 
+        from Apps.Subscriptions.utils import get_listing_capacity
+        stats['listing_capacity'] = get_listing_capacity(user)
+
         try:
             profile = user.agent_profile
         except AgentProfile.DoesNotExist:
@@ -526,6 +529,13 @@ class AgentInquiryViewSet(AgentRoleMixin, viewsets.ReadOnlyModelViewSet):
                 {'error': f'Invalid status. Choices: {list(valid)}'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        previous_status = inquiry.status
         inquiry.status = new_status
         inquiry.save(update_fields=['status'])
+        if new_status == 'viewed' and previous_status != 'viewed':
+            try:
+                from Apps.Administration.notification_utils import notify_customer_on_property_inquiry
+                notify_customer_on_property_inquiry(inquiry, event='viewed')
+            except Exception:
+                pass
         return Response(AgentInquirySerializer(inquiry).data)

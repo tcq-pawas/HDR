@@ -6,26 +6,30 @@
 {% block page_title %}Create New Investor{% endblock %}
 {% block page_subtitle %}Add a new investor to the platform and send an invitation email.{% endblock %}
 
+{% block page_actions %}
+    <a href="{% url 'admin_dash:investor-list' %}" class="btn btn-sm btn-outline-secondary text-nowrap flex-shrink-0 list-back-btn">
+        <i class="fas fa-arrow-left me-1" aria-hidden="true"></i> Back to List
+    </a>
+{% endblock %}
+
 {% block content %}
 <div class="row">
-    <div class="col-md-8 mx-auto">
+    <div class="col-md-8 mx-auto mt-3">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0">Investor Details</h5>
-                <a href="{% url 'admin_dash:investor-list' %}" class="btn btn-sm btn-outline-secondary">
-                    <i class="fas fa-arrow-left me-1"></i> Back to List
-                </a>
+                
             </div>
             <div class="card-body">
                
-                <!-- {% if messages %}
+                {% if messages %}
                     {% for message in messages %}
                         <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
                             {{ message }}
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     {% endfor %}
-                {% endif %} -->
+                {% endif %}
 
                 <form method="post" action="{% url 'admin_dash:investor-create' %}">
                     {% csrf_token %}
@@ -51,7 +55,7 @@
                         </div>
                         <div class="col-md-6">
                             <label for="phone" class="form-label">Mobile Number</label>
-                            <input type="tel" class="form-control" id="phone" name="phone" maxlength="10" minlength="10" pattern="[0-9]{10}" inputmode="numeric" title="Please enter a valid 10-digit phone number" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);">
+                            <input type="tel" class="form-control" id="phone" name="phone" required maxlength="10" minlength="10" pattern="[0-9]{10}" inputmode="numeric" title="Please enter a valid 10-digit phone number" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);">
                         </div>
                     </div>
                     

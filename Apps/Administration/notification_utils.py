@@ -114,6 +114,8 @@ def notify_agent_on_inquiry(property_obj, customer_name, customer_email, custome
         print(f"[WEBPUSH ERROR]: {e}")
 
     print("==================================================")
+
+
     print("[AGENT NOTIFICATION TRIGGERED]")
     print(f"Property: {property_title} (ID: {property_obj.id})")
     print(f"Agent: {agent_name} | Email: {agent_email} | Phone: {agent_phone}")
@@ -206,3 +208,38 @@ def notify_agent_on_inquiry(property_obj, customer_name, customer_email, custome
         print(f"[IN-APP NOTIFICATION FAILED]: {e}")
 
     print("==================================================")
+
+
+def notify_customer_on_property_inquiry(inquiry, event='submitted'):
+    """Create an in-app customer alert for an inquiry event."""
+    customer = inquiry.customer
+    if not customer:
+        return
+
+    property_title = inquiry.related_property.title if inquiry.related_property else 'a property'
+    agent_user = inquiry.agent_profile.user if inquiry.agent_profile_id else None
+
+    if event == 'viewed':
+        title = f"Your inquiry on '{property_title}' was viewed"
+        agent_name = (agent_user.get_full_name() or agent_user.username) if agent_user else 'The property advisor'
+        message = f"{agent_name} viewed your inquiry."
+        created_by = agent_user
+    else:
+        title = f"Inquiry submitted: {property_title}"
+        agent_name = (agent_user.get_full_name() or agent_user.username) if agent_user else 'the property advisor'
+        message = f"Your inquiry was sent to {agent_name}. Reference: {inquiry.enquiry_id}."
+        created_by = customer
+
+    try:
+        from Apps.Administration.models import Notification
+
+        notification = Notification.objects.create(
+            title=title,
+            message=message,
+            notification_type='info',
+            is_active=True,
+            created_by=created_by,
+        )
+        notification.target_users.add(customer)
+    except Exception as exc:
+        print(f"[CUSTOMER INQUIRY NOTIFICATION FAILED]: {exc}")

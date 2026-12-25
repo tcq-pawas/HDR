@@ -158,7 +158,7 @@
 
             <table class="table table-hover align-middle investors-table">
 
-                <thead>
+                {% if investors %}<thead>
 
                     <tr>
                         <th>Investor Name</th>
@@ -169,7 +169,7 @@
                         <th>Actions</th>
                     </tr>
 
-                </thead>
+                </thead>{% endif %}
 
 
                 <tbody>
@@ -335,6 +335,19 @@
             </table>
 
         </div>
+
+        {% if page_obj.has_other_pages %}
+        <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+            <small class="text-muted">Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} investors</small>
+            <nav aria-label="Investor pages">
+                <ul class="pagination pagination-sm mb-0">
+                    {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}"><i class="bi bi-chevron-left" aria-hidden="true"></i></a></li>{% endif %}
+                    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                    {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}"><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>{% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
 
     </div>
 

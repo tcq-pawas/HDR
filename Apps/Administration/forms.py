@@ -5,6 +5,7 @@ from Apps.Agent.models import AgentProfile
 from Apps.Investor.models import InvestorProfile, Investment, InvestmentListing
 from Apps.PublicPage.models import Property
 from django.core.validators import RegexValidator
+from django.core.exceptions import ValidationError
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm, PasswordResetForm
 
 
@@ -195,7 +196,8 @@ class InvestmentForm(forms.ModelForm):
     property = forms.ModelChoiceField(
         queryset=Property.objects.filter(status='approved'),
         widget=forms.Select(attrs={'class': 'form-select'}),
-        label='Select Property'
+        label='Select Property',
+        help_text='Only approved properties with an active investment listing are available. Create a listing first if the dropdown is empty.'
     )
     
     amount = forms.DecimalField(
@@ -289,6 +291,44 @@ class InvestmentForm(forms.ModelForm):
         
         return investment
 
+
+class InvestmentListingForm(forms.ModelForm):
+    """Create an active investment listing for an approved property."""
+
+    class Meta:
+        model = InvestmentListing
+        fields = [
+            'property_obj', 'title', 'description', 'investment_type',
+            'total_investment_needed', 'minimum_investment',
+            'expected_roi_percentage', 'investment_term_months',
+        ]
+        widgets = {
+            'property_obj': forms.Select(attrs={'class': 'form-select'}),
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'investment_type': forms.Select(attrs={'class': 'form-select'}),
+            'total_investment_needed': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0.01'}),
+            'minimum_investment': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0.01'}),
+            'expected_roi_percentage': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
+            'investment_term_months': forms.NumberInput(attrs={'class': 'form-control', 'min': '1'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['property_obj'].queryset = Property.objects.filter(status='approved').order_by('title')
+        self.fields['property_obj'].label = 'Select Approved Property'
+
+    def clean(self):
+        cleaned_data = super().clean()
+        total = cleaned_data.get('total_investment_needed')
+        minimum = cleaned_data.get('minimum_investment')
+        property_obj = cleaned_data.get('property_obj')
+        if property_obj and InvestmentListing.objects.filter(property_obj=property_obj, status='active').exists():
+            self.add_error('property_obj', 'This property already has an active investment listing.')
+        if total is not None and minimum is not None and minimum > total:
+            self.add_error('minimum_investment', 'Minimum investment cannot exceed the total investment needed.')
+        return cleaned_data
+
 from Apps.Agent.models import Communication
 
 class AdminCommunicationForm(forms.ModelForm):
@@ -301,13 +341,38 @@ class AdminCommunicationForm(forms.ModelForm):
             ('email', 'Email'),
             ('whatsapp', 'WhatsApp')
         ]
+
+    def clean_recipient(self):
+        recipient = self.cleaned_data['recipient'].strip()
+        communication_type = self.cleaned_data.get('communication_type')
+
+        if communication_type == 'email':
+            try:
+                recipient = forms.EmailField().clean(recipient)
+            except ValidationError:
+                raise ValidationError('Enter a valid email address for email communication.')
+        elif communication_type == 'whatsapp':
+            if not recipient.isdigit() or len(recipient) != 10:
+                raise ValidationError('Enter a valid 10-digit phone number for WhatsApp.')
+
+        return recipient
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if cleaned_data.get('communication_type') == 'email' and not cleaned_data.get('subject', '').strip():
+            self.add_error('subject', 'Subject is required for email communication.')
+        return cleaned_data
         
     class Meta:
         model = Communication
         fields = ['communication_type', 'recipient', 'subject', 'message']
         widgets = {
             'communication_type': forms.Select(attrs={'class': 'form-select'}),
-            'recipient': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Recipient (Phone or Email)'}),
+            'recipient': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Recipient (Phone or Email)',
+                'autocomplete': 'email',
+            }),
             'subject': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Subject (Optional for WhatsApp)'}),
             'message': forms.Textarea(attrs={'class': 'form-control', 'rows': 5, 'placeholder': 'Message'}),
         }

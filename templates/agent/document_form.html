@@ -19,6 +19,9 @@
     <div class="card">
         <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
+            {% if request.GET.booking_id %}
+                <input type="hidden" name="return_to_booking" value="{{ request.GET.booking_id }}">
+            {% endif %}
             
             <div class="form-row">
                 <div class="form-group">

@@ -1,7 +1,11 @@
 from django.shortcuts import render, get_object_or_404
+from django.contrib import messages
+from django.core.paginator import Paginator
+from django.views.decorators.http import require_POST
 from django.views.generic import TemplateView
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Count, Sum, Avg, Q
+from django.db.models import Count, Sum, Avg, Q, Value
+from django.db.models.functions import Concat
 from django.contrib.auth.models import User, Group
 from django.utils import timezone
 from datetime import timedelta, date
@@ -325,7 +329,7 @@ class InquiryManagementView(AdminDashboardMixin, TemplateView):
         # Budget filter
         budget = self.request.GET.get('budget', '')
         if budget:
-            enquiries = enquiries.filter(investment_budget=budget)
+            enquiries = enquiries.filter(budget=budget)
 
         # Date filter
         date_filter = self.request.GET.get('date_filter', '')
@@ -342,7 +346,7 @@ class InquiryManagementView(AdminDashboardMixin, TemplateView):
         allowed_sort_fields = [
             'enquiry_id', '-enquiry_id',
             'full_name', '-full_name',
-            'investment_budget', '-investment_budget',
+            'budget', '-budget',
             'status', '-status',
             'created_at', '-created_at',
         ]
@@ -399,17 +403,23 @@ class InvestmentManagementView(AdminDashboardMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         
-        from .forms import InvestmentForm
+        from .forms import InvestmentForm, InvestmentListingForm
         
-        context['investments'] = Investment.objects.select_related(
+        investments = Investment.objects.select_related(
             'investor', 'listing', 'listing__property_obj'
         ).order_by('-investment_date')
+        investment_page = Paginator(investments, 10).get_page(
+            self.request.GET.get('page', 1)
+        )
+        context['investments'] = investment_page.object_list
+        context['page_obj'] = investment_page
         
         context['investment_listings'] = InvestmentListing.objects.select_related(
             'property_obj'
         ).order_by('-created_at')
         
         context['form'] = InvestmentForm()
+        context['listing_form'] = InvestmentListingForm()
         
         # Calculate statistics
         all_investments = Investment.objects.all()
@@ -421,8 +431,19 @@ class InvestmentManagementView(AdminDashboardMixin, TemplateView):
         return context
     
     def post(self, request, *args, **kwargs):
-        from .forms import InvestmentForm
+        from .forms import InvestmentForm, InvestmentListingForm
         from django.contrib import messages
+
+        if request.POST.get('action') == 'create_listing':
+            listing_form = InvestmentListingForm(request.POST)
+            if listing_form.is_valid():
+                listing = listing_form.save(commit=False)
+                listing.status = 'active'
+                listing.save()
+                messages.success(request, f'Active investment listing created for {listing.property_obj.title}. The property is now available in Create Investment.')
+            else:
+                messages.error(request, f'Could not create investment listing: {listing_form.errors.as_text()}')
+            return redirect('admin_dash:investment-management-page')
         
         form = InvestmentForm(request.POST)
         
@@ -433,7 +454,12 @@ class InvestmentManagementView(AdminDashboardMixin, TemplateView):
                 f"Investment created successfully! {investment.investor.username} invested ${investment.amount} in {investment.listing.property_obj.title}"
             )
         else:
-            messages.error(request, f"Error creating investment: {form.errors}")
+            error_text = '; '.join(
+                str(error)
+                for field_errors in form.errors.values()
+                for error in field_errors
+            )
+            messages.error(request, f"Error creating investment: {error_text}")
         
         return redirect('admin_dash:investment-management-page')
 
@@ -627,8 +653,15 @@ class PropertyReviewCenterView(AdminDashboardMixin, TemplateView):
         if seller_id:
             properties = properties.filter(seller_id=seller_id)
         
-        context['properties'] = properties
         context['total_properties'] = properties.count()
+        pagination_query = self.request.GET.copy()
+        pagination_query.pop('page', None)
+        property_page = Paginator(properties, 10).get_page(
+            self.request.GET.get('page', 1)
+        )
+        context['properties'] = property_page.object_list
+        context['page_obj'] = property_page
+        context['pagination_query'] = pagination_query.urlencode()
         
         # Statistics — agent properties only
         agent_props = Property.objects.filter(is_admin_list=False)
@@ -676,15 +709,27 @@ class AdminPropertyListView(AdminDashboardMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        properties = Property.objects.filter(is_admin_list=True).order_by('-created_at')
+        sort_order = self.request.GET.get('sort', 'newest')
+        if sort_order not in ('newest', 'oldest'):
+            sort_order = 'newest'
+        ordering = '-created_at' if sort_order == 'newest' else 'created_at'
+        properties = Property.objects.filter(is_admin_list=True).order_by(ordering)
 
         status_filter = self.request.GET.get('status', '')
         if status_filter:
             properties = properties.filter(status=status_filter)
 
-        context['properties'] = properties
         context['total_properties'] = properties.count()
         context['status_filter'] = status_filter
+        context['sort_order'] = sort_order
+        pagination_query = self.request.GET.copy()
+        pagination_query.pop('page', None)
+        property_page = Paginator(properties, 10).get_page(
+            self.request.GET.get('page', 1)
+        )
+        context['properties'] = property_page.object_list
+        context['page_obj'] = property_page
+        context['pagination_query'] = pagination_query.urlencode()
         return context
 
 
@@ -700,12 +745,16 @@ class CustomerListView(AdminDashboardMixin, TemplateView):
         # Search
         search = self.request.GET.get('search', '').strip()
         if search:
-            customers = customers.filter(
+            customers = customers.annotate(
+                full_name=Concat('first_name', Value(' '), 'last_name')
+            ).filter(
+                Q(full_name__icontains=search) |
                 Q(username__icontains=search) |
                 Q(email__icontains=search) |
                 Q(first_name__icontains=search) |
-                Q(last_name__icontains=search)
-            )
+                Q(last_name__icontains=search) |
+                Q(customer_profile__phone__icontains=search)
+            ).distinct()
 
         # Status filter
         status = self.request.GET.get('status', '')
@@ -714,8 +763,13 @@ class CustomerListView(AdminDashboardMixin, TemplateView):
         elif status == 'inactive':
             customers = customers.filter(is_active=False)
 
-        context['customers'] = customers
-        context['total_customers'] = customers.count()
+        paginator = Paginator(customers, 10)
+        page_number = self.request.GET.get('page')
+        page_obj = paginator.get_page(page_number)
+
+        context['customers'] = page_obj.object_list
+        context['page_obj'] = page_obj
+        context['total_customers'] = paginator.count
         context['search'] = search
         context['selected_status'] = status
         return context
@@ -733,12 +787,16 @@ class AgentListView(AdminDashboardMixin, TemplateView):
         # Search
         search = self.request.GET.get('search', '').strip()
         if search:
-            agents = agents.filter(
+            agents = agents.annotate(
+                full_name=Concat('first_name', Value(' '), 'last_name')
+            ).filter(
+                Q(full_name__icontains=search) |
                 Q(username__icontains=search) |
                 Q(email__icontains=search) |
                 Q(first_name__icontains=search) |
-                Q(last_name__icontains=search)
-            )
+                Q(last_name__icontains=search) |
+                Q(agent_profile__phone__icontains=search)
+            ).distinct()
 
         # Status filter
         status = self.request.GET.get('status', '')
@@ -747,11 +805,51 @@ class AgentListView(AdminDashboardMixin, TemplateView):
         elif status == 'inactive':
             agents = agents.filter(is_active=False)
 
-        context['agents'] = agents
-        context['total_agents'] = agents.count()
+        paginator = Paginator(agents, 10)
+        page_number = self.request.GET.get('page')
+        page_obj = paginator.get_page(page_number)
+
+        context['agents'] = page_obj.object_list
+        context['page_obj'] = page_obj
+        context['total_agents'] = paginator.count
         context['search'] = search
         context['selected_status'] = status
         return context
+
+
+@role_required(['admin'])
+@require_POST
+def toggle_user_active_status(request, user_id):
+    """Activate or suspend a customer/agent account from the admin list."""
+    target_user = get_object_or_404(User, pk=user_id)
+    next_url = request.POST.get('next') or 'admin_dash:dashboard'
+
+    if target_user == request.user:
+        messages.error(request, "You cannot suspend your own account.")
+        return redirect(next_url)
+
+    target_user.is_active = not target_user.is_active
+    target_user.save(update_fields=['is_active'])
+    action = "activated" if target_user.is_active else "suspended"
+    messages.success(request, f"User '{target_user.get_full_name() or target_user.username}' {action} successfully.")
+    return redirect(next_url)
+
+
+@role_required(['admin'])
+@require_POST
+def delete_managed_user(request, user_id):
+    """Delete a customer/agent account from the admin list."""
+    target_user = get_object_or_404(User, pk=user_id)
+    next_url = request.POST.get('next') or 'admin_dash:dashboard'
+
+    if target_user == request.user:
+        messages.error(request, "You cannot delete your own account.")
+        return redirect(next_url)
+
+    display_name = target_user.get_full_name() or target_user.username
+    target_user.delete()
+    messages.success(request, f"User '{display_name}' deleted successfully.")
+    return redirect(next_url)
 
 
 class PropertyReviewDetailPageView(AdminDashboardMixin, TemplateView):

@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
 from django.core.paginator import Paginator
+from django.core.cache import cache
 from django.http import HttpResponse, JsonResponse, Http404
 from django.db import transaction
 from django.db.models import Q, Count, Sum
@@ -12,6 +13,10 @@ from django.core.exceptions import PermissionDenied
 from django.utils import timezone
 from datetime import timedelta
 import csv
+import uuid
+import json
+import urllib.parse
+import urllib.request
 
 from django.views.decorators.http import require_GET, require_POST
 from Apps.PublicPage.models import Property, PropertyInquiry, LocationData, PropertyImage, PropertyVideo
@@ -259,6 +264,22 @@ def agent_reviews(request):
 
 
 @login_required
+def agent_review_detail(request, pk):
+    """Display one review in a dedicated detail page."""
+    user_role = get_user_role(request.user)
+    if user_role not in ['agent', 'owner']:
+        raise PermissionDenied("Access denied. This page is only accessible to agents or owners.")
+
+    agent_profile = get_object_or_404(AgentProfile, user=request.user)
+    review = get_object_or_404(AgentReview, pk=pk, agent=agent_profile)
+
+    return render(request, 'agent/review_detail.html', {
+        'review': review,
+        'title': f'Review by {review.reviewer_name}',
+    })
+
+
+@login_required
 def profile(request):
     """View agent profile"""
     user_role = get_user_role(request.user)
@@ -351,8 +372,12 @@ def property_list(request):
         'page_obj': page_obj,
         'properties': page_obj.object_list,
         'status_filter': status_filter,
+        'listing_check': (
+            check_property_listing_eligibility(request.user)
+            if user_role == 'agent' else None
+        ),
     }
-    
+
     return render(request, 'agent/property_list.html', context)
 
 
@@ -414,7 +439,13 @@ def property_type_select(request):
         return blocked
 
     base_template = 'administration/admin_base.html' if (user_role == 'admin' or request.user.is_superuser or request.user.is_staff) else 'agent/agent_base.html'
-    return render(request, 'agent/property_type_select.html', {'base_template': base_template})
+    return render(request, 'agent/property_type_select.html', {
+        'base_template': base_template,
+        'listing_check': (
+            check_property_listing_eligibility(request.user)
+            if user_role == 'agent' else None
+        ),
+    })
 
 
 @login_required
@@ -514,7 +545,11 @@ def property_add(request, property_type):
         'form': form,
         'property_type': property_type,
         'title': title,
-        'base_template': base_template
+        'base_template': base_template,
+        'listing_check': (
+            check_property_listing_eligibility(request.user)
+            if user_role == 'agent' else None
+        ),
     }
 
     # Use different template for agricultural land
@@ -585,10 +620,12 @@ def property_view_details(request, pk):
         property_obj = get_object_or_404(Property.objects.select_related('seller'), pk=pk, seller=request.user)
 
     images = property_obj.images.all()
+    videos = property_obj.videos.all()
 
     context = {
         'property': property_obj,
         'images': images,
+        'videos': videos,
     }
 
     return render(request, 'agent/property_detail.html', context)
@@ -726,6 +763,51 @@ def get_cities_by_state(request):
         cities = LocationData.objects.filter(state=state).values_list('city', flat=True).distinct().order_by('city')
         return JsonResponse({'cities': list(cities)})
     return JsonResponse({'cities': []})
+
+
+@login_required
+@require_GET
+def geocode_place(request):
+    """Resolve a single place name to coordinates for the property form."""
+    query = (request.GET.get('q') or '').strip()[:250]
+    if not query:
+        return JsonResponse({'error': 'Place name is required.'}, status=400)
+
+    cache_key = f'property_geocode:{query.casefold()}'
+    cached_result = cache.get(cache_key)
+    if cached_result:
+        return JsonResponse(cached_result)
+
+    # Respect the public Nominatim service limit across application workers.
+    if not cache.add('property_geocode_nominatim_rate_limit', True, timeout=1):
+        return JsonResponse({'error': 'Please wait a moment and try again.'}, status=429)
+
+    url = 'https://nominatim.openstreetmap.org/search?' + urllib.parse.urlencode({
+        'format': 'jsonv2', 'limit': 1, 'q': query,
+    })
+    req = urllib.request.Request(
+        url,
+        headers={
+            'User-Agent': 'HHectare/1.0 (property location lookup)',
+            'Accept': 'application/json',
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=8) as response:
+            results = json.loads(response.read().decode('utf-8'))
+    except Exception:
+        return JsonResponse({'error': 'Location lookup is temporarily unavailable.'}, status=502)
+
+    if not results:
+        return JsonResponse({'error': 'No matching place was found.'}, status=404)
+
+    result = {
+        'lat': results[0]['lat'],
+        'lon': results[0]['lon'],
+        'display_name': results[0].get('display_name', query),
+    }
+    cache.set(cache_key, result, timeout=60 * 60 * 24 * 30)
+    return JsonResponse(result)
 
 
 @login_required
@@ -920,6 +1002,11 @@ def lead_list(request):
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
     
+    available_dates = list(
+        all_leads.exclude(created_at__isnull=True)
+        .dates('created_at', 'day', order='DESC')
+    )
+
     context = {
         'page_obj': page_obj,
         'leads': page_obj.object_list,
@@ -928,6 +1015,7 @@ def lead_list(request):
         'source_filter': source_filter,
         'date_from': date_from,
         'date_to': date_to,
+        'available_dates': available_dates,
     }
     
     return render(request, 'agent/lead_list.html', context)
@@ -1026,13 +1114,37 @@ def lead_add_followup(request, pk):
     
     lead = get_object_or_404(Lead.objects.select_related('agent'), pk=pk, agent=request.user)
     
+    submit_token = request.POST.get('submit_token') if request.method == 'POST' else uuid.uuid4().hex
+
     if request.method == 'POST':
         form = LeadFollowUpForm(request.POST)
         if form.is_valid():
             follow_up = form.save(commit=False)
             follow_up.lead = lead
             follow_up.agent = request.user
+
+            used_followup_tokens = request.session.get('used_followup_tokens', [])
+            if submit_token and submit_token in used_followup_tokens:
+                messages.warning(request, "This follow-up was already saved. Duplicate entries are not allowed.")
+                return redirect('agent:lead_detail', pk=lead.id)
+
+            duplicate_window = timezone.now() - timedelta(minutes=5)
+            duplicate_exists = LeadFollowUp.objects.filter(
+                lead=lead,
+                agent=request.user,
+                follow_up_type=follow_up.follow_up_type,
+                notes=follow_up.notes,
+                scheduled_date=follow_up.scheduled_date,
+                created_at__gte=duplicate_window,
+            ).exists()
+            if duplicate_exists:
+                messages.warning(request, "This follow-up was already saved. Duplicate entries are not allowed.")
+                return redirect('agent:lead_detail', pk=lead.id)
+
             follow_up.save()
+            if submit_token:
+                used_followup_tokens = (used_followup_tokens + [submit_token])[-1000:]
+                request.session['used_followup_tokens'] = used_followup_tokens
             messages.success(request, "Follow-up added successfully!")
             return redirect('agent:lead_detail', pk=lead.id)
     else:
@@ -1041,6 +1153,7 @@ def lead_add_followup(request, pk):
     context = {
         'form': form,
         'lead': lead,
+        'submit_token': submit_token,
         'title': f'Add Follow-up for {lead.name}'
     }
     
@@ -1068,8 +1181,14 @@ def site_visit_list(request):
     if date_to:
         visits = visits.filter(scheduled_date__date__lte=date_to)
     
+    available_dates = list(
+        SiteVisit.objects.filter(agent=request.user)
+        .exclude(scheduled_date__isnull=True)
+        .dates('scheduled_date', 'day', order='DESC')
+    )
+
     # Pagination
-    paginator = Paginator(visits, 20)
+    paginator = Paginator(visits, 10)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
     
@@ -1079,6 +1198,7 @@ def site_visit_list(request):
         'status_filter': status_filter,
         'date_from': date_from,
         'date_to': date_to,
+        'available_dates': available_dates,
     }
     
     return render(request, 'agent/site_visit_list.html', context)
@@ -1096,8 +1216,17 @@ def site_visit_add(request):
         if form.is_valid():
             visit = form.save(commit=False)
             visit.agent = request.user
-            visit.save()
-            messages.success(request, "Site visit scheduled successfully!")
+            recent_cutoff = timezone.now() - timedelta(seconds=10)
+            duplicate = SiteVisit.objects.filter(
+                agent=request.user,
+                property=visit.property,
+                customer_phone=visit.customer_phone,
+                scheduled_date=visit.scheduled_date,
+                created_at__gte=recent_cutoff,
+            ).exists()
+            if not duplicate:
+                visit.save()
+                messages.success(request, "Site visit scheduled successfully!")
             return redirect('agent:site_visit_list')
     else:
         form = SiteVisitForm()
@@ -1183,7 +1312,7 @@ def booking_list(request):
         bookings = bookings.filter(status=status_filter)
     
     # Pagination
-    paginator = Paginator(bookings, 20)
+    paginator = Paginator(bookings, 10)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
     
@@ -1323,7 +1452,8 @@ def installment_edit(request, pk):
     context = {
         'form': form,
         'installment': installment,
-        'title': f'Edit Installment'
+        'booking': installment.booking,
+        'title': 'Edit Installment'
     }
     
     return render(request, 'agent/installment_form.html', context)
@@ -1348,7 +1478,7 @@ def commission_list(request):
     total_pending = commissions.filter(status__in=['pending', 'approved']).aggregate(total=Sum('commission_amount'))['total'] or 0
     
     # Pagination
-    paginator = Paginator(commissions, 20)
+    paginator = Paginator(commissions, 10)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
     
@@ -1465,9 +1595,12 @@ def document_list(request):
         else:
             messages.error(request, "Please correct the errors below and try again.")
 
-    submitted_docs = VerificationDocument.objects.filter(
+    all_submitted_docs = VerificationDocument.objects.filter(
         agent=request.user, is_current=True
     ).order_by('-submitted_at')
+
+    submitted_docs_page = Paginator(all_submitted_docs, 10).get_page(request.GET.get('page', 1))
+    submitted_docs = all_submitted_docs
 
     submitted_type_codes = set(submitted_docs.values_list('document_type', flat=True))
     required_types = VerificationDocument.required_types()
@@ -1546,7 +1679,8 @@ def document_list(request):
     context = {
         'agent_profile': agent_profile,
         'form': form,
-        'submitted_docs': submitted_docs,
+        'submitted_docs': submitted_docs_page.object_list,
+        'page_obj': submitted_docs_page,
         'required_types': required_types,
         'additional_types': additional_types,
         'submitted_type_codes': submitted_type_codes,
@@ -1613,6 +1747,8 @@ def document_add(request):
     if user_role not in ['agent', 'owner']:
         raise PermissionDenied("Access denied. This page is only accessible to agents or owners.")
     
+    return_to_booking_id = request.POST.get('return_to_booking') or request.GET.get('booking_id')
+
     if request.method == 'POST':
         form = DocumentForm(request.POST, request.FILES)
         if form.is_valid():
@@ -1621,9 +1757,24 @@ def document_add(request):
             document.file_size = request.FILES['file'].size
             document.save()
             messages.success(request, "Document uploaded successfully!")
+            if return_to_booking_id:
+                booking = Booking.objects.filter(id=return_to_booking_id, agent=request.user).first()
+                if booking:
+                    return redirect('agent:booking_detail', pk=booking.id)
             return redirect('agent:document_list')
     else:
-        form = DocumentForm()
+        initial = {}
+        booking_id = request.GET.get('booking_id')
+        if booking_id:
+            booking = Booking.objects.filter(id=booking_id, agent=request.user).select_related('property').first()
+            if booking:
+                initial['booking'] = booking
+                if booking.property_id:
+                    initial['property'] = booking.property
+                initial['document_type'] = 'agreement'
+                initial['category'] = 'other'
+                initial['title'] = f'Agreement - {booking.property.title if booking.property else booking.customer_name}'
+        form = DocumentForm(initial=initial)
     
     form.fields['property'].queryset = Property.objects.filter(seller=request.user)
     form.fields['booking'].queryset = Booking.objects.filter(agent=request.user)
@@ -1720,6 +1871,12 @@ def communication_list(request):
     if date_to:
         communications = communications.filter(sent_at__date__lte=date_to)
         
+    available_dates = list(
+        Communication.objects.filter(agent=request.user)
+        .exclude(sent_at__isnull=True)
+        .dates('sent_at', 'day', order='DESC')
+    )
+
     date_range_display = "Select Date Range"
     if date_from and date_to:
         date_range_display = f"{date_from} to {date_to}"
@@ -1733,9 +1890,52 @@ def communication_list(request):
     agent_properties = Property.objects.filter(Q(seller=request.user) | Q(assigned_agent=request.user)).order_by('title')
     
     # Pagination
-    paginator = Paginator(communications, 20)
+    paginator = Paginator(communications, 10)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
+
+    for communication in page_obj.object_list:
+        matched_lead = communication.lead
+        matched_booking = communication.booking
+
+        if not matched_lead and communication.recipient:
+            matched_lead = Lead.objects.filter(
+                agent=request.user,
+                email__iexact=communication.recipient,
+            ).select_related('property').order_by('-created_at').first()
+        if not matched_booking and communication.recipient:
+            matched_booking = Booking.objects.filter(
+                agent=request.user,
+                customer_email__iexact=communication.recipient,
+            ).select_related('property').order_by('-created_at').first()
+
+        communication.display_customer_name = (
+            getattr(communication, 'recipient_name', '')
+            or getattr(matched_lead, 'name', '')
+            or getattr(matched_booking, 'customer_name', '')
+            or 'N/A'
+        )
+
+        matched_property = getattr(matched_booking, 'property', None) or getattr(matched_lead, 'property', None)
+        communication.display_property = getattr(matched_property, 'title', '') if matched_property else ''
+        communication.display_property_category = getattr(matched_property, 'category', '') if matched_property else ''
+        communication.display_property_image = ''
+        if matched_property and getattr(matched_property, 'featured_image', None):
+            try:
+                communication.display_property_image = matched_property.featured_image.url
+            except ValueError:
+                communication.display_property_image = ''
+        communication.display_location = ''
+        if matched_property:
+            communication.display_location = (
+                getattr(matched_property, 'location', '')
+                or getattr(matched_property, 'full_address', '')
+                or getattr(matched_property, 'locality', '')
+                or getattr(matched_property, 'district', '')
+                or getattr(matched_property, 'city', '')
+                or getattr(matched_property, 'state', '')
+                or 'N/A'
+            )
     
     context = {
         'page_obj': page_obj,
@@ -1747,6 +1947,7 @@ def communication_list(request):
         'date_range': date_range_display,
         'date_from': date_from,
         'date_to': date_to,
+        'available_dates': available_dates,
         'search_query': q,
     }
     
@@ -1768,6 +1969,37 @@ def communication_send(request):
         if form.is_valid():
             communication = form.save(commit=False)
             communication.agent = request.user
+
+            if not communication.recipient_name:
+                communication.recipient_name = ''
+
+            matching_lead = Lead.objects.filter(
+                agent=request.user,
+                email__iexact=communication.recipient,
+            ).select_related('property').order_by('-created_at').first()
+            if matching_lead:
+                communication.lead = matching_lead
+                communication.recipient_name = communication.recipient_name or matching_lead.name
+
+            matching_booking = Booking.objects.filter(
+                agent=request.user,
+                customer_email__iexact=communication.recipient,
+            ).select_related('property').order_by('-created_at').first()
+            if matching_booking:
+                communication.booking = matching_booking
+                communication.recipient_name = communication.recipient_name or matching_booking.customer_name
+
+            duplicate_window = timezone.now() - timedelta(seconds=30)
+            duplicate = Communication.objects.filter(
+                agent=request.user,
+                recipient=communication.recipient,
+                subject=communication.subject,
+                message=communication.message,
+                sent_at__gte=duplicate_window,
+            ).exists()
+            if duplicate:
+                messages.warning(request, "This email was already sent. Duplicate submission was blocked.")
+                return redirect('agent:communication_list')
             
             # Send Email
             try:
@@ -1805,10 +2037,13 @@ def message_template_list(request):
     if user_role not in ['agent', 'owner']:
         raise PermissionDenied("Access denied. This page is only accessible to agents or owners.")
     
-    templates = MessageTemplate.objects.filter(agent=request.user).order_by('name')
+    template_page = Paginator(
+        MessageTemplate.objects.filter(agent=request.user).order_by('name'), 10
+    ).get_page(request.GET.get('page', 1))
     
     context = {
-        'templates': templates,
+        'templates': template_page.object_list,
+        'page_obj': template_page,
     }
     
     return render(request, 'agent/message_template_list.html', context)
@@ -1867,131 +2102,6 @@ def message_template_edit(request, pk):
     return render(request, 'agent/message_template_form.html', context)
 
 
-# ==================== Customer Management Views ====================
-
-@login_required
-def customer_list(request):
-    """List all customers (from bookings and leads)"""
-    user_role = get_user_role(request.user)
-    if user_role not in ['agent', 'owner']:
-        raise PermissionDenied("Access denied. This page is only accessible to agents or owners.")
-    
-    # Get unique customers from bookings and leads
-    bookings = Booking.objects.filter(agent=request.user).values('customer_name', 'customer_phone', 'customer_email').distinct()
-    leads = Lead.objects.filter(agent=request.user).values('name', 'phone', 'email').distinct()
-    inquiries = PropertyInquiry.objects.filter(
-        agent_profile__user=request.user
-    ).values('name', 'phone_number', 'email', 'enquiry_id', 'status', 'agent_profile', 'agent_profile__user__username', 'related_property__title', 'related_property__price').order_by('-created_at')
-    # Combine and deduplicate
-    customers = []
-    seen = set()
-    
-    for booking in bookings:
-        if not booking['customer_phone']:
-            continue
-        key = (booking['customer_phone'],)
-        if key not in seen:
-            customers.append({
-                'name': booking['customer_name'],
-                'phone': booking['customer_phone'],
-                'email': booking['customer_email'],
-                'source': 'Booking',
-                'enquiry_id': '-',
-                'status': '-',
-                'agent_profile': '-',
-            })
-            seen.add(key)
-            
-    for inquiry in inquiries:
-        if not inquiry['phone_number']:
-            continue
-        key = (inquiry['phone_number'],)
-        if key not in seen:
-            customers.append({
-                'name': inquiry['name'],
-                'phone': inquiry['phone_number'],
-                'email': inquiry['email'],
-                'source': 'Inquiry',
-                'enquiry_id': inquiry['enquiry_id'],
-                'status': inquiry['status'],
-                'agent_profile': inquiry['agent_profile'],
-                'agent_name': inquiry['agent_profile__user__username'],
-                'property_title': inquiry['related_property__title'],
-                'property_price': inquiry['related_property__price'],
-            })
-            seen.add(key)
-    
-    for lead in leads:
-        if not lead['phone']:
-            continue
-        key = (lead['phone'],)
-        if key not in seen:
-            customers.append({
-                'name': lead['name'],
-                'phone': lead['phone'],
-                'email': lead['email'],
-                'source': 'Lead',
-                'enquiry_id': '-',
-                'status': '-',
-                'agent_profile': '-',
-            })
-            seen.add(key)
-            
-   
-    
-    paginator = Paginator(customers, 10)
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
-
-    context = {
-        'page_obj': page_obj,
-        'customers': page_obj.object_list,
-    }
-    
-    return render(request, 'agent/customer_list.html', context)
-
-
-@login_required
-def customer_detail(request, phone):
-    """View customer details"""
-    user_role = get_user_role(request.user)
-    if user_role not in ['agent', 'owner']:
-        raise PermissionDenied("Access denied. This page is only accessible to agents or owners.")
-    
-    # Get customer's bookings
-    bookings = Booking.objects.filter(agent=request.user, customer_phone=phone).select_related('property')
-    
-    # Get customer's leads
-    leads = Lead.objects.filter(agent=request.user, phone=phone).select_related('property')
-    
-    # Get customer's site visits
-    visits = SiteVisit.objects.filter(agent=request.user, customer_phone=phone).select_related('property')
-    
-    # Get customer's communications
-    communications = Communication.objects.filter(agent=request.user, recipient=phone)
-    
-    
-    # Get customer's property inquiries
-    inquiries = PropertyInquiry.objects.filter(
-        agent_profile__user=request.user,
-        phone_number=phone
-    ).select_related('related_property')  
-
-    # Mark 'new' inquiries as 'viewed' since agent is now viewing them
-    inquiries.filter(status='new').update(status='viewed')  
-    
-    context = {
-        'phone': phone,
-        'bookings': bookings,
-        'leads': leads,
-        'visits': visits,
-        'communications': communications,
-        'inquiries': inquiries,
-    }
-    
-    return render(request, 'agent/customer_detail.html', context)
-   
-     
 @login_required
 def change_password(request):
     """Change user password"""

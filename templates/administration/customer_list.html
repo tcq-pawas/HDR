@@ -68,7 +68,7 @@
 
                 <table class="table table-hover align-middle customers-table">
 
-                    <thead>
+                    {% if customers %}<thead>
                         <tr>
                             <th>Name</th>
                             <th>Email</th>
@@ -77,7 +77,7 @@
                             <th>Status</th>
                             <th>Actions</th>
                         </tr>
-                    </thead>
+                    </thead>{% endif %}
 
                     <tbody>
 
@@ -122,16 +122,34 @@
                             </td>
 
                             <td>
-
-                                <a
-                                    href="{% url 'admin_dash:user-profile' customer.id %}"
-                                    class="btn btn-sm btn-outline-primary customer-details-btn"
-                                    title="View Details"
-                                    aria-label="View Details"
-                                >
-                                    <i class="fas fa-eye"></i>
-                                </a>
-
+                                <div class="d-inline-flex align-items-center gap-2">
+                                    <a
+                                        href="{% url 'admin_dash:user-profile' customer.id %}"
+                                        class="btn btn-sm btn-outline-primary view-detail-btn customer-details-btn"
+                                        title="View Details"
+                                        aria-label="View Details"
+                                    >
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm {% if customer.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}"
+                                        title="{% if customer.is_active %}Suspend{% else %}Activate{% endif %} Customer"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#toggleCustomerModal{{ customer.id }}"
+                                    >
+                                        <i class="fas {% if customer.is_active %}fa-ban{% else %}fa-check-circle{% endif %}"></i>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        title="Delete Customer"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteCustomerModal{{ customer.id }}"
+                                    >
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
                             </td>
 
                         </tr>
@@ -158,10 +176,49 @@
             </div>
 
 
-            <!-- TOTAL -->
-            <div class="customers-total">
-                <strong>Total Customers:</strong>
-                {{ total_customers }}
+            <!-- TOTAL & PAGINATION -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+                <div class="customers-total mb-0">
+                    <strong>Total Customers:</strong>
+                    {{ total_customers }}
+                    {% if page_obj.paginator.count > 0 %}
+                        <span class="text-muted small ms-2">
+                            (Showing {{ page_obj.start_index }}–{{ page_obj.end_index }})
+                        </span>
+                    {% endif %}
+                </div>
+
+                {% if page_obj.has_other_pages %}
+                <nav aria-label="Customers pagination">
+                    <ul class="pagination pagination-sm mb-0">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left" aria-hidden="true"></i></span></li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                            {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if search %}&search={{ search|urlencode }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">{{ num }}</a>
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-right" aria-hidden="true"></i></span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
             </div>
 
         </div>
@@ -169,5 +226,56 @@
     </div>
 
 </div>
+
+<!-- Action Modals -->
+{% for customer in customers %}
+<div class="modal fade" id="toggleCustomerModal{{ customer.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{% if customer.is_active %}Suspend{% else %}Activate{% endif %} Customer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to {% if customer.is_active %}suspend{% else %}activate{% endif %}
+                <strong>{{ customer.get_full_name|default:customer.username }}</strong>?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{% url 'admin_dash:user-toggle-status' customer.id %}" class="m-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn-sm {% if customer.is_active %}btn-warning{% else %}btn-success{% endif %}">
+                        {% if customer.is_active %}Suspend{% else %}Activate{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteCustomerModal{{ customer.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger">Delete Customer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to permanently delete
+                <strong>{{ customer.get_full_name|default:customer.username }}</strong>? This action cannot be undone.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{% url 'admin_dash:user-delete' customer.id %}" class="m-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
 
 {% endblock %}

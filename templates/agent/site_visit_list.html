@@ -62,7 +62,7 @@
     <div class="premium-table-wrapper">
         <div class="premium-table">
             <table>
-                <thead>
+                {% if visits %}<thead>
                     <tr>
                         <th>Customer Name</th>
                         <th>Phone</th>
@@ -71,7 +71,7 @@
                         <th>Status</th>
                         <th>Actions</th>
                     </tr>
-                </thead>
+                </thead>{% endif %}
                 <tbody>
                     {% if visits %}
                         {% for visit in visits %}
@@ -79,7 +79,7 @@
                                 <td class="customer-name">{{ visit.customer_name }}</td>
                                 <td class="phone-cell">{{ visit.customer_phone }}</td>
                                 <td class="property-title">{{ visit.property.title|truncatewords:3 }}</td>
-                                <td class="date-cell">{{ visit.scheduled_date|date:"M d, Y H:i" }}</td>
+                                <td class="date-cell">{{ visit.scheduled_date|date:"d-m-Y" }}</td>
                                 <td class="status-cell">
                                     <span class="status-badge status-{{ visit.status }}">{{ visit.get_status_display }}</span>
                                 </td>
@@ -123,7 +123,7 @@
     {% if page_obj.has_other_pages %}
     <div class="premium-pagination">
         {% if page_obj.has_previous %}
-            <a href="?page={{ page_obj.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="pagination-link">Previous</a>
+            <a href="?page={{ page_obj.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="pagination-link"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
         {% endif %}
         {% for num in page_obj.paginator.page_range %}
             {% if page_obj.number == num %}
@@ -133,7 +133,7 @@
             {% endif %}
         {% endfor %}
         {% if page_obj.has_next %}
-            <a href="?page={{ page_obj.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="pagination-link">Next</a>
+            <a href="?page={{ page_obj.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="pagination-link"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
         {% endif %}
     </div>
     {% endif %}

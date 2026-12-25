@@ -17,6 +17,7 @@ from django.shortcuts import redirect
 from .forms import CreatePropertyInquiryForm
 from Apps.Agent.models import AgentProfile
 from django.db import models
+from django.views.decorators.http import require_GET
 
 
 
@@ -160,6 +161,11 @@ def create_inquiry(request):
             if request.user.is_authenticated:
                 inquiry.customer = request.user
             inquiry.save()
+            try:
+                from Apps.Administration.notification_utils import notify_customer_on_property_inquiry
+                notify_customer_on_property_inquiry(inquiry, event='submitted')
+            except Exception:
+                pass
             messages.success(request, "Your enquiry has been submitted successfully. Our property expert will get back to you shortly.")
             return redirect('customer:inquiries-page')
         else:
@@ -188,13 +194,8 @@ def create_inquiry(request):
 
 
 
-#  get_advisor_properties function :
+@require_GET
 def get_advisor_properties(request, agent_profile_id):
-    
-    # for authentication
-    if not request.user.is_authenticated:
-        return JsonResponse({'error': 'Authentication required'}, status=401)
-    
     try:
         agent_profile = AgentProfile.objects.select_related('user').get(id=agent_profile_id)
     except AgentProfile.DoesNotExist:

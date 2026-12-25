@@ -13,6 +13,7 @@ urlpatterns = [
     path('delete-account/', views.delete_account, name='delete_account'),
     path('document-verification/', views.document_verification, name='document_verification'),
     path('reviews/', views.agent_reviews, name='reviews'),
+    path('reviews/<int:pk>/', views.agent_review_detail, name='review_detail'),
     
     # Property Management
     path('properties/', views.property_list, name='property_list'),
@@ -26,6 +27,7 @@ urlpatterns = [
     
     # AJAX
     path('ajax/get-cities/', views.get_cities_by_state, name='get_cities'),
+    path('ajax/geocode-place/', views.geocode_place, name='geocode_place'),
     
     # Lead Management
     path('leads/', views.lead_list, name='lead_list'),
@@ -64,10 +66,6 @@ urlpatterns = [
     path('message-templates/', views.message_template_list, name='message_template_list'),
     path('message-template/add/', views.message_template_add, name='message_template_add'),
     path('message-template/<int:pk>/edit/', views.message_template_edit, name='message_template_edit'),
-    
-    # Customer Management
-    path('customers/', views.customer_list, name='customer_list'),
-    path('customer/<str:phone>/', views.customer_detail, name='customer_detail'),
     
     # Subscription
     path('subscription/', views.subscription_plans, name='subscription_plans'),

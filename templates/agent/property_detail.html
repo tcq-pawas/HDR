@@ -68,7 +68,7 @@
                     <h5 class="mb-0">Featured Image</h5>
                 </div>
                 <div class="card-body">
-                    <div class="gallery-main-image">
+                    <div class="gallery-main-image agent-feat-img">
                         <img src="{{ property.featured_image.url }}" alt="{{ property.title }}">
                     </div>
                 </div>
@@ -178,10 +178,23 @@
 
             <!-- Documents -->
             <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white border-0 py-3">
-                    <h5 class="mb-0">Documents</h5>
-                </div>
                 <div class="card-body">
+                    {% if videos %}
+                    <div class="mb-4">
+                        <h5 class="mb-3">Property Videos <span class="badge bg-primary ms-2">{{ videos|length }}</span></h5>
+                        <div class="row g-3">
+                            {% for vid in videos %}
+                            <div class="col-md-6">
+                                <video controls preload="metadata" class="w-100 rounded" style="max-height: 320px; background: #000;">
+                                    <source src="{{ vid.video.url }}">
+                                    Your browser does not support the video tag.
+                                </video>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    <h5 class="mb-3">Documents</h5>
                     <div class="documents-grid">
                         <div class="info-item">
                             <label class="text-muted small">Registry Copy</label>

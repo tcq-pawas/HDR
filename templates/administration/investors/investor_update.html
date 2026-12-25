@@ -47,7 +47,7 @@
                         </div>
                         <div class="col-md-6">
                             <label for="phone" class="form-label">Mobile Number</label>
-                            <input type="tel" class="form-control" id="phone" name="phone" value="{{ profile.phone|default:'' }}" maxlength="10" minlength="10" pattern="[0-9]{10}" inputmode="numeric" title="Please enter a valid 10-digit phone number" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);">
+                            <input type="tel" class="form-control" id="phone" name="phone" value="{{ profile.phone|default:'' }}" required maxlength="10" minlength="10" pattern="[0-9]{10}" inputmode="numeric" title="Please enter a valid 10-digit phone number" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);">
                         </div>
                     </div>
                     
@@ -65,7 +65,8 @@
                     </div>
                     
                     <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                        <a href="{% url 'admin_dash:investor-detail' profile.pk %}" class="btn btn-light me-md-2">Cancel</a>
+                        <a href="{% url 'admin_dash:investor-detail' profile.pk %}" class="btn btn-light me-md-2">
+                            <i class="fa fa-times "></i> Cancel</a>
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-save me-1"></i> Save Changes
                         </button>

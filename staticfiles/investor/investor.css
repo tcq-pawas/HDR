@@ -247,6 +247,14 @@ body.investor-dashboard {
   line-height: var(--line-height-heading);
 }
 
+.rio-summary{
+  padding-top: 16px;
+}
+
+.rio-circle-section{
+  padding-top:40px;
+}
+
 /* Analytics Cards */
 .analytics-card {
   min-height: 390px;
@@ -286,7 +294,8 @@ body.investor-dashboard {
 
 /* ROI Card */
 .roi-card {
-  min-height: 140px;
+  /* min-height: 140px; */
+  min-height: 366px;
   padding: 24px !important;
   border: none;
   border-radius: 12px;
@@ -670,6 +679,10 @@ body.investor-dashboard {
     gap: 14px;
     margin-bottom: 1.25rem !important;
   }
+  
+  .rio-circle-section{
+     padding-top:10px;
+  }
 
   .roi-data-page .roi-card .card-body {
     padding: 1rem !important;
@@ -772,6 +785,22 @@ body.investor-dashboard {
   gap: 10px;
   width: 100%;
   max-width: 200px !important;
+}
+
+.bg-hover-color:hover{
+   background-color: #E2E8F0 ;
+}
+
+.edit-save-btn {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border: none;
+}
+
+.edit-save-btn:hover,
+.edit-save-btn:focus-visible,
+.edit-save-btn:active {
+    color: #fff;
+    background: #157347 !important;
 }
 
 /* Stack investment card columns before the sidebar makes the content area tight */
@@ -908,6 +937,13 @@ body.investor-dashboard {
 }
 
 @media (max-width: 1024px) {
+  .invt-personal-info{
+     flex-direction: column;
+  }
+  .invt-personal-info .invt-kyc,
+  .invt-personal-info .invt-member{
+    width:100%;
+  }
   .roi-summary-cards{
       padding:34px 10px 25px; 
       gap: 19px;
@@ -1224,7 +1260,15 @@ body.investor-dashboard {
     font-size: 1.65rem !important;
   }
 }
-
+@media(max-width:992px){
+  .roi-card{
+      min-height: 140px;
+  }
+  .rio-circle-section {
+    padding-top:10px;
+    padding-bottom:10px;
+  }
+}
 /* Mobile */
 @media (max-width: 767.98px) {
   #personal-info-box-1 {
@@ -1348,8 +1392,13 @@ body.investor-dashboard {
   }
 
   .view-all-btn {
-    width: 100%;
+    width: 40%;
   }
+
+ .investments-card .section-header{
+    flex-direction:row;
+ }
+
 
   /* Chart */
   .chart-placeholder {
@@ -1537,3 +1586,5 @@ body.investor-dashboard {
     font-size: 1.25rem;
   }
 }
+
+

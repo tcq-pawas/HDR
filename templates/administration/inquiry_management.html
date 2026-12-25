@@ -212,7 +212,7 @@
 
                         <table class="table table-hover inquiry-table align-middle text-nowrap">
 
-                            <thead>
+                            {% if inquiries %}<thead>
 
                                 <tr>
 
@@ -248,11 +248,11 @@
 
                                     <th>
                                         
-                                        <a href="?sort={% if current_sort == 'investment_budget' %}-investment_budget{% else %}investment_budget{% endif %}&search={{ search }}&status={{ selected_status }}" class="text-decoration-none">
+                                        <a href="?sort={% if current_sort == 'budget' %}-budget{% else %}budget{% endif %}&search={{ search }}&status={{ selected_status }}" class="text-decoration-none">
                                         
                                             Investment Budget
                                         
-                                        {% if current_sort == 'investment_budget' %}▲{% elif current_sort == '-investment_budget' %}▼{% endif %}
+                                        {% if current_sort == 'budget' %}▲{% elif current_sort == '-budget' %}▼{% endif %}
                                         
                                         </a>
 
@@ -287,7 +287,7 @@
 
                                 </tr>
 
-                            </thead>
+                            </thead>{% endif %}
 
                             <tbody class="inquiries-table-body">
 
@@ -358,14 +358,14 @@
                                     </td>
 
                                     <td>
-                                        <div class="d-flex gap-2 align-items-center">
+                                        <div class="d-flex gap-2 align-items-center flex-nowrap">
 
-                                            <a href="{% url 'admin_dash:inquiry-detail-page' inquiry.id %}" class="action-icon-btn d-inline-flex align-items-center justify-content-center" title="View">
+                                            <a href="{% url 'admin_dash:inquiry-detail-page' inquiry.id %}" class="action-icon-btn d-inline-flex align-items-center justify-content-center text-decoration-none inquiry-view-btn" title="View">
 
                                                 <i class="fas fa-eye"></i>
 
                                             </a>
-                                            <button type="button" class="action-icon-btn d-inline-flex align-items-center justify-content-center" title="Share"
+                                            <button type="button" class="action-icon-btn d-inline-flex align-items-center justify-content-center inquiry-reply-btn" title="Share"
 
                                                 onclick="shareInquiry('{{ inquiry.enquiry_id }}', '{{ inquiry.full_name|default:''|escapejs }}', '{{ inquiry.email|default:'-'|escapejs }}', '{{ inquiry.phone_number|default:'-'|escapejs }}', '{% url 'admin_dash:inquiry-detail-page' inquiry.id %}')">
 
@@ -375,7 +375,7 @@
 
                                             <form method="POST" action="{% url 'admin_dash:inquiry-delete' inquiry.id %}" class="m-0">
                                                 {% csrf_token %}
-                                                <button type="button" class="action-icon-btn danger d-inline-flex align-items-center justify-content-center" title="Delete"
+                                                <button type="button" class="action-icon-btn danger d-inline-flex align-items-center justify-content-center inquiry-delet-btn" title="Delete"
                                                     onclick="confirmDeleteInquiry(this, '{{ inquiry.enquiry_id }}')">
                                                     <i class="fas fa-trash"></i>
                                                 </button>
@@ -539,7 +539,7 @@
 
             <li class="page-item">
 
-                <a class="page-link rounded-2" href="?page={{ page_obj.previous_page_number }}&search={{ search }}&status={{ selected_status }}&budget={{ selected_budget }}&date_filter={{ selected_date_filter }}&sort={{ current_sort }}">Previous</a>
+                <a class="page-link rounded-2" href="?page={{ page_obj.previous_page_number }}&search={{ search }}&status={{ selected_status }}&budget={{ selected_budget }}&date_filter={{ selected_date_filter }}&sort={{ current_sort }}"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
 
             </li>
 
@@ -566,7 +566,7 @@
 
                 <li class="page-item">
 
-                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&search={{ search }}&status={{ selected_status }}&budget={{ selected_budget }}&date_filter={{ selected_date_filter }}&sort={{ current_sort }}">Next</a>
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&search={{ search }}&status={{ selected_status }}&budget={{ selected_budget }}&date_filter={{ selected_date_filter }}&sort={{ current_sort }}"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
 
                 </li>
 
@@ -901,6 +901,12 @@
         border-radius: 10px;
         color: var(--primary);
         border: 2px solid var(--primary);
+    }
+
+    .btn.inquiry-filter-action.btn-outline-secondary:hover{
+        color:#fff ;
+        background: #6c757d;
+        border-color:#6c757d ;
     }
 
     .inquiry-filter-actions .dropdown {

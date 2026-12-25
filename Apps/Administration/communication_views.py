@@ -17,7 +17,7 @@ class AdminCommunicationListView(AdminDashboardMixin, ListView):
     model = Communication
     template_name = 'administration/communication_list.html'
     context_object_name = 'communications'
-    paginate_by = 20
+    paginate_by = 10
 
     def get_queryset(self):
         # We only want to see communications sent by this admin user
@@ -70,9 +70,7 @@ class AdminCommunicationSendView(AdminDashboardMixin, View):
                     
             elif communication.communication_type == 'whatsapp':
                 phone = communication.recipient.strip()
-                clean_phone = ''.join(c for c in phone if c.isdigit())
-                if len(clean_phone) == 10:
-                    clean_phone = '91' + clean_phone
+                clean_phone = '91' + phone
                 
                 whatsapp_url = f"https://api.whatsapp.com/send?phone={clean_phone}&text={urllib.parse.quote(communication.message)}"
                 
