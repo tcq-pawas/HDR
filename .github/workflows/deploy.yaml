@@ -159,14 +159,24 @@ jobs:
             exit 1
           fi
 
+          # Trim accidental whitespace/newlines from pasted secrets
+          EC2_HOST="$(printf '%s' "$EC2_HOST" | tr -d '[:space:]')"
+          EC2_USER="$(printf '%s' "$EC2_USER" | tr -d '[:space:]')"
+
           set +e
-          ssh-keyscan -H -T 10 "$EC2_HOST" > /tmp/ssh-keyscan.out 2> /tmp/ssh-keyscan.err
+          ssh-keyscan -H -T 15 -v "$EC2_HOST" > /tmp/ssh-keyscan.out 2> /tmp/ssh-keyscan.err
           SCAN_EXIT=$?
           set -e
 
           if [ "$SCAN_EXIT" -ne 0 ] || [ ! -s /tmp/ssh-keyscan.out ]; then
             echo "::error::ssh-keyscan failed for host '${EC2_HOST}' (exit=${SCAN_EXIT})."
+            echo "----- ssh-keyscan STDERR -----"
             cat /tmp/ssh-keyscan.err || true
+            echo "------------------------------"
+            echo "DNS check:"
+            getent hosts "$EC2_HOST" || true
+            echo "Port 22 TCP check:"
+            nc -vz -w 5 "$EC2_HOST" 22 || true
             exit 1
           fi
 
