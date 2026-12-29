@@ -2,6 +2,7 @@ import logging
 import re
 from dataclasses import dataclass
 from datetime import timedelta
+from typing import Optional
 
 from django.core.exceptions import ObjectDoesNotExist
 from django.utils import timezone
@@ -35,16 +36,16 @@ class PropertyListingCheck:
     message: str = ""
     title: str = ""
     redirect_to_plans: bool = False
-    used: int | None = None
-    limit: int | None = None      # None = unlimited (or unknown)
-    remaining: int | None = None  # None = unlimited (or unknown)
+    used: Optional[int] = None
+    limit: Optional[int] = None      # None = unlimited (or unknown)
+    remaining: Optional[int] = None  # None = unlimited (or unknown)
     unlimited: bool = False
 
 
 @dataclass(frozen=True)
 class PlanListingLimit:
     """Resolved listing cap for a subscription plan."""
-    limit: int | None       # None when unlimited
+    limit: Optional[int]       # None when unlimited
     unlimited: bool
     configured: bool        # True when resolved from the Active Listing feature
     source: str             # 'active_listing_feature' | 'property_limit_fallback'

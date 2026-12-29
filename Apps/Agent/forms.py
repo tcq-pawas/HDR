@@ -1386,6 +1386,9 @@ class VerificationDocumentForm(forms.ModelForm):
         back_file = cleaned.get('back_file')
         front_file = cleaned.get('front_file')
 
+        # Document types that typically have a back side (Aadhaar, Voter ID, Driving License)
+        double_sided_types = {'aadhaar', 'voter_id', 'driving_license'}
+
         if not document_type:
             self.add_error('document_type', 'Please select a document type.')
 
@@ -1395,7 +1398,8 @@ class VerificationDocumentForm(forms.ModelForm):
         if not front_file:
             self.add_error('front_file', 'Please upload the front side of your document.')
 
-        if not no_back_side and not back_file:
+        # Back side required only for double-sided document types unless "no back side" is checked
+        if document_type in double_sided_types and not no_back_side and not back_file:
             self.add_error('back_file', 'Please upload the back side of your document.')
 
         cleaned['has_back_side'] = not bool(no_back_side)

@@ -53,8 +53,7 @@
             .navbar-collapse {
                padding: 2rem !important;
             }
-        }
-        
+        }  
     </style>
     <!-- Schema.org Organization + WebSite -->
     {% block schema_jsonld %}
@@ -126,12 +125,10 @@
     <div class="nav-header d-flex align-items-center justify-content-between">
        
         <div class="d-flex align-items-center gap-2">  
-          <!-- Toggler (hamburger) -->
-          <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
-            data-bs-target="#mainNav" aria-controls="mainNav"
-            aria-expanded="false" aria-label="Toggle navigation">
-           <span class="navbar-toggler-icon"></span>
-          </button> 
+           <button class="navbar-toggler border-0" type="button" data-bs-toggle="offcanvas"
+           data-bs-target="#mainNav" aria-controls="mainNav" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+           </button>
 
           <!-- LEFT: Logo -->
           <a class="navbar-brand p-0" href="{% url 'public:home' %}">
@@ -154,9 +151,6 @@
             aria-label="Account menu for {{ display_name }}">
 
                 <!-- User Name -->
-                <!-- <span class="avatar avatar-initial rounded-circle" aria-hidden="true">
-                    {{ display_name|first|upper }}
-                </span> -->
                 <span class="avatar avatar-initial rounded-circle text-white" aria-hidden="true">
                   {% if user.first_name or user.last_name %}
                     {{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}
@@ -168,7 +162,7 @@
                 <i class="bi bi-chevron-down user-menu-chevron" aria-hidden="true"></i>
             </button>
 
-            <ul class="dropdown-menu dropdown-menu-end shadow mt-4 ">
+            <ul class="dropdown-menu dropdown-menu-end shadow mt-2">
               <li><a class="dropdown-item" href="/dashboard/"><i class="bi bi-speedometer2"></i>My Dashboard</a></li>
               <li><a class="dropdown-item" href=""><i class="bi bi-gear"></i>Settings</a></li>
               <li><hr class="dropdown-divider"></li>
@@ -184,17 +178,17 @@
     </div>            
 
     <!-- Toggler (hamburger) -->
-    <!-- <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
-            data-bs-target="#mainNav" aria-controls="mainNav"
-            aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon" style="border:2px solid black"></span>
-    </button> -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mainNav"   aria-labelledby="mainNavLabel">
+       <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title" id="mainNavLabel">
+               <img src="{% static 'img/logo.png' %}" alt="Menu" style="height:40px; width:auto; display:block;">
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+       </div>
+       <div class="offcanvas-body flex-lg-grow-1 align-items-lg-center">
 
-    <!-- COLLAPSIBLE MENU (NO d-flex here) -->
-    <div class="collapse navbar-collapse" id="mainNav">
-
-      <!-- MIDDLE: Menu links – centered with mx-auto -->
-      <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1 gap-lg-2">
+        <!-- MIDDLE: Menu links – centered with mx-auto -->
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1 gap-lg-2">
         <li class="nav-item">
           <a class="nav-link active" aria-current="page" href="{% url 'public:home' %}">Home</a>
         </li>
@@ -219,11 +213,11 @@
         <li class="nav-item">
           <a class="nav-link" href="{% url 'public:contact' %}">Contact</a>
         </li>
-      </ul>
+        </ul>
 
-      <!-- RIGHT: Auth Button – pushed right with ms-lg-auto -->
-      {% if user.is_authenticated %}
-        <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0 ms-lg-2">
+        <!-- RIGHT: Auth Button – pushed right with ms-lg-auto -->
+        {% if user.is_authenticated %}
+        <div class="d-none d-lg-flex align-items-center gap-2 mt-2 mt-lg-0 ms-lg-2">
           <div class="dropdown">
             <button class="btn btn-success d-flex align-items-center gap-2 px-2 py-1 rounded-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" style="background: linear-gradient(135deg, #198754 0%, #034330 100%);border: none;box-shadow: 0 2px 8px rgba(52, 67, 60, 0.3);">
               {% if user.agent_profile and user.agent_profile.profile_image and user.agent_profile.profile_image.name %}
@@ -233,21 +227,21 @@
               {% endif %}
               <span class="fw-semibold text-white">{% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}</span>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end shadow">
+            <ul class="dropdown-menu dropdown-menu-end shadow mt-3">
               <li><a class="dropdown-item" href="/dashboard/">My Dashboard</a></li>
               <li><hr class="dropdown-divider"></li>
               <li><a class="dropdown-item text-danger" href="{% url 'auth:logout' %}">Logout</a></li>
             </ul>
           </div>
         </div>
-      {% else %}
+        {% else %}
         <a href="{% url 'auth:login' %}" id="login-btn" class="btn btn-success fw-bold px-4 py-2 rounded-pill shadow-sm mt-2 mt-lg-0 ms-lg-2">
           Login
         </a>
-      {% endif %}
+        {% endif %}
 
+       </div>
     </div>
-
   </div>
 </nav>
 

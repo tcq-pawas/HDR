@@ -357,7 +357,17 @@
                     {% endif %}
 
                     <div class="form-group mb-3">
-                        <label for="id_document_type" class="form-label">What are you uploading? (Address Proof or ID Proof) <span class="text-danger">*</span></label>
+                        <label for="id_document_category" class="form-label">Select Category <span class="text-danger">*</span></label>
+                        <select id="id_document_category" class="form-select">
+                            <option value="">Select category (Address Proof or Identity Proof)</option>
+                            <option value="identity">Identity Proof</option>
+                            <option value="address">Address Proof</option>
+                        </select>
+                        <div class="invalid-feedback" id="err_document_category">Please select a category.</div>
+                    </div>
+
+                    <div class="form-group mb-3 d-none" id="documentTypeGroup">
+                        <label for="id_document_type" class="form-label">Select Document Type <span class="text-danger">*</span></label>
                         {{ form.document_type }}
                         <div class="invalid-feedback" id="err_document_type">Please select a document type.</div>
                     </div>
@@ -471,7 +481,61 @@
     const MAX_MB = 10;
     const detailUrlTemplate = "{% url 'agent:verification_document_detail' pk=0 %}".replace('/0/', '/__ID__/');
 
+    const categorySelect = document.getElementById('id_document_category');
+    const documentTypeGroup = document.getElementById('documentTypeGroup');
     const typeSelect = document.getElementById('id_document_type');
+    const DOC_CATEGORY_OPTIONS = {
+        identity: [
+            { value: 'aadhaar', label: 'Aadhaar Card' },
+            { value: 'pan', label: 'PAN Card' },
+            { value: 'voter_id', label: 'Voter ID' },
+            { value: 'driving_license', label: 'Driving License' },
+            { value: 'passport', label: 'Passport' }
+        ],
+        address: [
+            { value: 'aadhaar', label: 'Aadhaar Card' },
+            { value: 'voter_id', label: 'Voter ID' },
+            { value: 'driving_license', label: 'Driving License' },
+            { value: 'passport', label: 'Passport' }
+        ]
+    };
+
+    function updateDocTypeOptions(selectedValue) {
+        if (!categorySelect || !typeSelect || !documentTypeGroup) return;
+        const cat = categorySelect.value;
+        if (!cat || !DOC_CATEGORY_OPTIONS[cat]) {
+            documentTypeGroup.classList.add('d-none');
+            typeSelect.innerHTML = '<option value="">Select document type</option>';
+            typeSelect.value = '';
+            toggleOtherName();
+            toggleBackSideByDocType();
+            return;
+        }
+        documentTypeGroup.classList.remove('d-none');
+        const options = DOC_CATEGORY_OPTIONS[cat];
+        typeSelect.innerHTML = '<option value="">Select document type</option>';
+        options.forEach(function (opt) {
+            const o = document.createElement('option');
+            o.value = opt.value;
+            o.textContent = opt.label;
+            typeSelect.appendChild(o);
+        });
+        if (selectedValue && options.some(o => o.value === selectedValue)) {
+            typeSelect.value = selectedValue;
+        } else {
+            typeSelect.value = '';
+        }
+        toggleOtherName();
+        toggleBackSideByDocType();
+    }
+
+    if (categorySelect) {
+        categorySelect.addEventListener('change', function () {
+            categorySelect.classList.remove('is-invalid');
+            updateDocTypeOptions('');
+        });
+    }
+
     const otherNameGroup = document.getElementById('otherNameGroup');
     const noBackSide = document.getElementById('id_no_back_side');
     const backUploadBox = document.getElementById('backUploadBox');
@@ -485,6 +549,14 @@
         if (!typeSelect) return;
         const isOther = typeSelect.value === 'other';
         otherNameGroup.classList.toggle('d-none', !isOther);
+        updatePreviewLabel();
+    }
+
+    function toggleBackSideByDocType() {
+        if (!typeSelect || !noBackSide || !backUploadBox || !backRequiredMark) return;
+        const singleSided = typeSelect.value === 'pan' || typeSelect.value === 'passport';
+        noBackSide.checked = singleSided;
+        toggleBackSide();
         updatePreviewLabel();
     }
 
@@ -654,7 +726,9 @@
 
     if (typeSelect) {
         typeSelect.addEventListener('change', toggleOtherName);
+        typeSelect.addEventListener('change', toggleBackSideByDocType);
         toggleOtherName();
+        toggleBackSideByDocType();
     }
     if (noBackSide) {
         noBackSide.addEventListener('change', toggleBackSide);

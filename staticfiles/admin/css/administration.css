@@ -6635,6 +6635,27 @@ input.avail-checkbox::after{
     display: block;
 }
 
+.property-review-table .property-actions a.btn-outline-primary   { 
+    --btn-color: #004526; 
+}
+.property-review-table .property-actions a.btn-outline-secondary { 
+    --btn-color: #6c757d; 
+}
+.property-review-table .property-actions a.btn-outline-danger    { 
+    --btn-color: #dc3545; 
+}
+
+
+.property-review-table .property-actions a.btn,
+.property-review-table .property-actions a.btn:hover,
+.property-review-table .property-actions a.btn:focus,
+.property-review-table .property-actions a.btn:active {
+    background: transparent;
+    color: var(--btn-color);
+    border-color: var(--btn-color);
+    box-shadow: none;
+}
+
 /* Mobile property cards */
 .mobile-property-list {
     display: none;
@@ -7144,9 +7165,9 @@ input.avail-checkbox::after{
         gap: 8px;
     }
 
-    .mobile-property-actions {
+    /* .mobile-property-actions {
         grid-template-columns: 1fr;
-    }
+    } */
 
     .mobile-property-actions .btn {
         width: 100%;
@@ -7500,6 +7521,11 @@ input.avail-checkbox::after{
         font-size: 0.82rem;
     }
 }
+@media (max-width: 952px){
+    .prop-review-section {
+       justify-content: flex-end;
+    }
+}
 
 @media (max-width: 768px) {
     .property-review-action-btn button{
@@ -7601,6 +7627,18 @@ input.avail-checkbox::after{
     .create-report-modal .modal-footer {
         padding: 12px 16px;
     }
+
+    #propertyFilterForm .filter-box{
+        padding-bottom:0;
+    }
+}
+
+@media (min-width: 952px) and (max-width: 1217px) {
+  .prop-review-section {
+    width:100%;
+    justify-content: flex-end;
+    margin-left: auto !important;
+  }
 }
 
 @media (max-width: 400px) {
@@ -10121,6 +10159,46 @@ input.avail-checkbox::after{
         min-width: 0 !important;
         box-sizing: border-box !important;
     }
+}
+
+@media (max-width: 660px) {
+  .investors-table-wrapper .investors-table {
+    display: block;
+    min-width: 0 !important;
+  }
+  .investors-table-wrapper .investors-table thead { 
+    display: none; 
+}
+  .investors-table-wrapper .investors-table tbody,
+  .investors-table-wrapper .investors-table tr {
+     display: block; 
+    }
+
+  .investors-table-wrapper .investors-table tr {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    padding: 8px;
+  }
+  .investors-table-wrapper .investors-table tbody td {
+    display: block;
+    position: static !important;
+    width: 100% !important;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border: 0;
+    padding: 4px 6px !important;
+  }
+  .investors-table-wrapper .investors-table td:nth-child(n)::before {
+    content: none;
+  }
+  .investors-table-wrapper .investors-table td[data-label]:nth-child(n)::before {
+    content: attr(data-label);
+    display: block;
+    font-size: .7rem;
+    font-weight: 700;
+    color: #94a3b8;
+  }
 }
 
 /* ============================================================

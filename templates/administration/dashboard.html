@@ -198,7 +198,9 @@ dashboard.{% endblock %}
     Chart.defaults.font.family = 'Inter';
     Chart.defaults.color = '#64748B';
     // User Growth Chart
-    const userGrowthCtx = document.getElementById('userGrowthChart').getContext('2d');
+    const userGrowthCanvas = document.getElementById('userGrowthChart');
+    if (userGrowthCanvas) {
+    const userGrowthCtx = userGrowthCanvas.getContext('2d');
     new Chart(userGrowthCtx, {
         type: 'line',
         data: {
@@ -242,8 +244,11 @@ dashboard.{% endblock %}
             }
         }
     });
+    }
     // Property Status Chart
-    const propertyStatusCtx = document.getElementById('propertyStatusChart').getContext('2d');
+    const propertyStatusCanvas = document.getElementById('propertyStatusChart');
+    if (propertyStatusCanvas) {
+    const propertyStatusCtx = propertyStatusCanvas.getContext('2d');
     new Chart(propertyStatusCtx, {
         type: 'doughnut',
         data: {
@@ -265,8 +270,11 @@ dashboard.{% endblock %}
             cutout: '70%'
         }
     });
+    }
     // Investment Chart
-    const investmentCtx = document.getElementById('investmentChart').getContext('2d');
+    const investmentCanvas = document.getElementById('investmentChart');
+    if (investmentCanvas) {
+    const investmentCtx = investmentCanvas.getContext('2d');
     new Chart(investmentCtx, {
         type: 'bar',
         data: {
@@ -301,8 +309,11 @@ dashboard.{% endblock %}
             }
         }
     });
+    }
     // Lead Chart
-    const leadCtx = document.getElementById('leadChart').getContext('2d');
+    const leadCanvas = document.getElementById('leadChart');
+    if (leadCanvas) {
+    const leadCtx = leadCanvas.getContext('2d');
     new Chart(leadCtx, {
         type: 'bar',
         data: {
@@ -337,8 +348,11 @@ dashboard.{% endblock %}
             }
         }
     });
+    }
     // User Distribution Chart
-    const userDistributionCtx = document.getElementById('userDistributionChart').getContext('2d');
+    const userDistributionCanvas = document.getElementById('userDistributionChart');
+    if (userDistributionCanvas) {
+    const userDistributionCtx = userDistributionCanvas.getContext('2d');
     new Chart(userDistributionCtx, {
         type: 'pie',
         data: {
@@ -359,8 +373,11 @@ dashboard.{% endblock %}
             }
         }
     });
+    }
     // Conversion Chart
-    const conversionCtx = document.getElementById('conversionChart').getContext('2d');
+    const conversionCanvas = document.getElementById('conversionChart');
+    if (conversionCanvas) {
+    const conversionCtx = conversionCanvas.getContext('2d');
     new Chart(conversionCtx, {
         type: 'line',
         data: {
@@ -397,8 +414,11 @@ dashboard.{% endblock %}
             }
         }
     });
+    }
     // ROI Chart
-    const roiCtx = document.getElementById('roiChart').getContext('2d');
+    const roiCanvas = document.getElementById('roiChart');
+    if (roiCanvas) {
+    const roiCtx = roiCanvas.getContext('2d');
     new Chart(roiCtx, {
         type: 'line',
         data: {
@@ -435,5 +455,6 @@ dashboard.{% endblock %}
             }
         }
     });
+    }
 </script>
 {% endblock %}
