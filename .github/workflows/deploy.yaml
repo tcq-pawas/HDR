@@ -111,6 +111,8 @@ jobs:
       PROJECT_DIR: /home/ubuntu/HDR
       DOMAIN: ${{ github.ref_name == 'Production' && 'hhectare.com' || 'x-realtors.in' }}
       DEPLOYMENT_URL: ${{ github.ref_name == 'Production' && 'https://hhectare.com' || 'https://staging.x-realtors.in' }}
+      GUNICORN_WORKERS: ${{ github.ref_name == 'Production' && '2' || '1' }}
+      PG_MAX_CONNECTIONS: ${{ github.ref_name == 'Production' && '100' || '50' }}
       WEB_IMAGE: ${{ needs.build-and-push.outputs.web_image }}:${{ needs.build-and-push.outputs.image_tag }}
       NGINX_IMAGE: ${{ needs.build-and-push.outputs.nginx_image }}:${{ needs.build-and-push.outputs.image_tag }}
 
@@ -209,6 +211,8 @@ jobs:
             PROJECT_DIR="$PROJECT_DIR" \
             DOMAIN="$DOMAIN" \
             DEPLOYMENT_URL="$DEPLOYMENT_URL" \
+            GUNICORN_WORKERS="$GUNICORN_WORKERS" \
+            PG_MAX_CONNECTIONS="$PG_MAX_CONNECTIONS" \
             WEB_IMAGE="$WEB_IMAGE" \
             NGINX_IMAGE="$NGINX_IMAGE" \
             bash -s << 'ENDSSH'
@@ -236,6 +240,8 @@ jobs:
           # Save active deployment settings so manual docker compose commands work too
           cat > .deploy.env << EOF
           DOMAIN=${DOMAIN}
+          GUNICORN_WORKERS=${GUNICORN_WORKERS}
+          PG_MAX_CONNECTIONS=${PG_MAX_CONNECTIONS}
           WEB_IMAGE=${WEB_IMAGE}
           NGINX_IMAGE=${NGINX_IMAGE}
           EOF
@@ -313,6 +319,7 @@ jobs:
           echo "✓ Domain:      $DOMAIN"
           echo "✓ Web image:   $WEB_IMAGE"
           echo "✓ Nginx image: $NGINX_IMAGE"
+          echo "✓ Tuning:      workers=$GUNICORN_WORKERS, pg_max_connections=$PG_MAX_CONNECTIONS"
           echo "✓ Health:      PostgreSQL, Gunicorn, Nginx OK"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
           echo "🌐 Deployment URL: $DEPLOYMENT_URL"
