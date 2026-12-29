@@ -98,9 +98,9 @@ jobs:
           cache-from: type=gha,scope=nginx-${{ steps.meta.outputs.env_slug }}
           cache-to: type=gha,mode=max,scope=nginx-${{ steps.meta.outputs.env_slug }}
 
-  # ============================================
-  # Job 2: Pull images & deploy to target EC2
-  # ============================================
+  # ====================================================
+  # Job 2: Pull images & deploy to target EC2 test build
+  # ====================================================
   deploy:
     name: Deploy to EC2 (${{ github.ref_name == 'Production' && 'Production' || 'Staging' }})
     needs: build-and-push
