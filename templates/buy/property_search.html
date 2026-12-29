@@ -184,6 +184,32 @@
                 </div>
             </div> 
 
+            {% if page_obj.has_other_pages %}
+            <nav class="pagination-bar" aria-label="Property pages">
+                {% if page_obj.has_previous %}
+                    <a href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"><i class="bi bi-arrow-left" style="margin-right:6px;"></i>Previous</a>
+                {% else %}
+                    <span class="disabled" aria-disabled="true"><i class="bi bi-arrow-left" style="margin-right:6px;"></i>Previous</span>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if num >= page_obj.number|add:'-1' and num <= page_obj.number|add:'1' or page_obj.number == 1 and num == 3 or page_obj.number == page_obj.paginator.num_pages and num == page_obj.paginator.num_pages|add:'-2' %}
+                        {% if num == page_obj.number %}
+                            <span class="active" aria-current="page">{{ num }}</span>
+                        {% else %}
+                            <a href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ num }}">{{ num }}</a>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <a href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next<i class="bi bi-arrow-right" style="margin-left:6px;"></i></a>
+                {% else %}
+                    <span class="disabled" aria-disabled="true">Next<i class="bi bi-arrow-right" style="margin-left:6px;"></i></span>
+                {% endif %}
+            </nav>
+            {% endif %}
+
             <!-- Properties Grid -->
             {% if properties %}
             <div class="listing-scroll">
@@ -514,93 +540,6 @@
             });
         });
     });
-
-    // Infinite scroll for the property listing 
-    (function () {
-        const box = document.querySelector('.listing-scroll');
-        const grid     = box && box.querySelector('.properties-grid');
-        const sentinel = document.getElementById('infinite-sentinel');
-        const loader   = document.getElementById('infinite-loader');
-        if (!box || !grid || !sentinel) return;
-
-        let nextUrl = sentinel.dataset.nextUrl || '';
-        let loading = false;
-
-        function bindShare(btn) {
-            btn.addEventListener('click', function () {
-                const title = this.dataset.propertyTitle || 'Property';
-                const url = new URL(this.dataset.propertyUrl, window.location.origin).href;
-                if (navigator.share) {
-                    navigator.share({ title, text: 'Check out this property', url }).catch(() => {});
-                } else if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText(url).then(() => alert('Property link copied to clipboard.'));
-                } else {
-                    window.prompt('Copy this property link:', url);
-                }
-        });
-    }
-
-    function initCard(card) {
-        
-        card.querySelectorAll('.inr-price-value').forEach(el => {
-            const a = el.getAttribute('data-amount');
-            if (a !== null && typeof formatInrPrice === 'function') el.textContent = formatInrPrice(a);
-        });
-        card.querySelectorAll('.share-btn').forEach(bindShare);
-        const dots = card.querySelectorAll('.carousel-dot');
-        dots.forEach(dot => dot.addEventListener('click', () => {
-            dots.forEach(d => { d.style.background = 'rgba(255,255,255,0.5)'; d.style.width = '6px'; d.style.borderRadius = '50%'; });
-            dot.style.background = '#F4B400'; dot.style.width = '18px'; dot.style.borderRadius = '4px';
-        }));
-    }
-
-    async function loadMore() {
-        if (loading || !nextUrl) return;
-        loading = true;
-        loader.textContent = 'Loading more…';
-        loader.style.display = 'block';
-        let ok = true;
-        try {
-            const res = await fetch(nextUrl, { credentials: 'same-origin' });
-            if (!res.ok) throw new Error('HTTP ' + res.status);   
-            const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-
-            const here = location.pathname + location.search;
-            doc.querySelectorAll('.properties-grid .property-listing-card').forEach(card => {
-                const node = document.importNode(card, true);
-                grid.appendChild(node);
-                initCard(node);
-
-                node.querySelectorAll('input[name="next"]').forEach(i => { i.value = here; });
-                node.querySelectorAll('a[href*="next="]').forEach(a => {
-                    a.setAttribute('href', a.getAttribute('href').split('next=')[0] + 'next=' + encodeURIComponent(here));
-                });
-            });
-
-            const nextSentinel = doc.getElementById('infinite-sentinel');
-            nextUrl = (nextSentinel && nextSentinel.dataset.nextUrl) || '';
-
-            if (nextUrl) { observer.unobserve(sentinel); observer.observe(sentinel); }
-        } catch (e) {
-            ok = false;
-            console.error('Could not load more properties', e);
-            loader.textContent = 'Could not load more. Click to retry.';
-        } finally {
-            loading = false;
-            if (ok) loader.style.display = 'none';
-            if (ok && !nextUrl) observer.disconnect();
-        }
-    }
-
-    loader.style.cursor = 'pointer';
-    loader.addEventListener('click', loadMore);  
-
-    const observer = new IntersectionObserver(entries => {
-        if (entries[0].isIntersecting) loadMore();
-    }, { root: box, rootMargin: '200px' });
-
-    if (nextUrl) observer.observe(sentinel);
-})();
 
 </script>
 <script>
