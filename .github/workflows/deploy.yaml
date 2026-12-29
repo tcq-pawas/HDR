@@ -1,0 +1,327 @@
+name: Build & Deploy
+
+on:
+  push:
+    branches:
+      - staging
+      - Production
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  # ============================================
+  # Job 1: Build images & push to Docker registry
+  # ============================================
+  build-and-push:
+    name: Build & Push Images (${{ github.ref_name == 'Production' && 'Production' || 'Staging' }})
+    runs-on: ubuntu-latest
+    outputs:
+      web_image: ${{ steps.meta.outputs.web_image }}
+      nginx_image: ${{ steps.meta.outputs.nginx_image }}
+      image_tag: ${{ steps.meta.outputs.image_tag }}
+      env_slug: ${{ steps.meta.outputs.env_slug }}
+
+    steps:
+      - name: Validate Target Branch
+        run: |
+          if [ "${{ github.ref_name }}" != "staging" ] && [ "${{ github.ref_name }}" != "Production" ]; then
+            echo "::error::Unsupported branch '${{ github.ref_name }}'. Only 'staging' and 'Production' are supported."
+            exit 1
+          fi
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Compute Image Metadata
+        id: meta
+        run: |
+          set -euo pipefail
+          REPO_LOWER="$(printf '%s' "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')"
+          if [ "${{ github.ref_name }}" = "Production" ]; then
+            ENV_SLUG="production"
+          else
+            ENV_SLUG="staging"
+          fi
+          SHORT_SHA="$(printf '%s' "${{ github.sha }}" | cut -c1-7)"
+          IMAGE_TAG="${ENV_SLUG}-${SHORT_SHA}"
+
+          {
+            echo "env_slug=${ENV_SLUG}"
+            echo "image_tag=${IMAGE_TAG}"
+            echo "web_image=${REGISTRY}/${REPO_LOWER}-web"
+            echo "nginx_image=${REGISTRY}/${REPO_LOWER}-nginx"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "Prepared tags for ${ENV_SLUG}: ${IMAGE_TAG}"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push Web Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./docker/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.web_image }}:${{ steps.meta.outputs.image_tag }}
+            ${{ steps.meta.outputs.web_image }}:${{ steps.meta.outputs.env_slug }}
+          cache-from: type=gha,scope=web-${{ steps.meta.outputs.env_slug }}
+          cache-to: type=gha,mode=max,scope=web-${{ steps.meta.outputs.env_slug }}
+
+      - name: Build & Push Nginx Image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./docker/nginx
+          file: ./docker/nginx/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.nginx_image }}:${{ steps.meta.outputs.image_tag }}
+            ${{ steps.meta.outputs.nginx_image }}:${{ steps.meta.outputs.env_slug }}
+          cache-from: type=gha,scope=nginx-${{ steps.meta.outputs.env_slug }}
+          cache-to: type=gha,mode=max,scope=nginx-${{ steps.meta.outputs.env_slug }}
+
+  # ============================================
+  # Job 2: Pull images & deploy to target EC2
+  # ============================================
+  deploy:
+    name: Deploy to EC2 (${{ github.ref_name == 'Production' && 'Production' || 'Staging' }})
+    needs: build-and-push
+    runs-on: ubuntu-latest
+
+    env:
+      ENV_NAME: ${{ github.ref_name == 'Production' && 'Production' || 'Staging' }}
+      PROJECT_DIR: /home/ubuntu/HDR
+      DOMAIN: ${{ github.ref_name == 'Production' && 'hhectare.com' || 'x-realtors.in' }}
+      DEPLOYMENT_URL: ${{ github.ref_name == 'Production' && 'https://hhectare.com' || 'https://staging.x-realtors.in' }}
+      WEB_IMAGE: ${{ needs.build-and-push.outputs.web_image }}:${{ needs.build-and-push.outputs.image_tag }}
+      NGINX_IMAGE: ${{ needs.build-and-push.outputs.nginx_image }}:${{ needs.build-and-push.outputs.image_tag }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            docker-compose.yml
+          sparse-checkout-cone-mode: false
+
+      - name: Configure SSH
+        env:
+          EC2_SSH_KEY: ${{ github.ref_name == 'Production' && secrets.PROD_EC2_SSH_KEY || secrets.EC2_SSH_KEY }}
+          EC2_HOST: ${{ github.ref_name == 'Production' && secrets.PROD_EC2_HOST || secrets.EC2_HOST }}
+          EC2_USER: ${{ github.ref_name == 'Production' && secrets.PROD_EC2_USER || secrets.EC2_USER }}
+        run: |
+          set -euo pipefail
+
+          echo "============================================"
+          echo "SSH configuration diagnostics ($ENV_NAME)"
+          echo "============================================"
+
+          if [ -z "${EC2_HOST:-}" ]; then
+            echo "::error::EC2 host secret is empty or not set for $ENV_NAME"
+            exit 1
+          fi
+          if [ -z "${EC2_USER:-}" ]; then
+            echo "::error::EC2 user secret is empty or not set for $ENV_NAME"
+            exit 1
+          fi
+          if [ -z "${EC2_SSH_KEY:-}" ]; then
+            echo "::error::EC2 SSH key secret is empty or not set for $ENV_NAME"
+            exit 1
+          fi
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          # Support both real newlines and literal \n in the secret
+          printf '%s\n' "$EC2_SSH_KEY" | sed 's/\r$//' | sed 's/\\n/\n/g' > ~/.ssh/ec2_key.pem
+          chmod 600 ~/.ssh/ec2_key.pem
+
+          if ! grep -q "BEGIN .*PRIVATE KEY" ~/.ssh/ec2_key.pem; then
+            echo "::error::EC2 SSH key is not a valid PEM private key (missing BEGIN PRIVATE KEY line)"
+            exit 1
+          fi
+
+          # Trim accidental whitespace/newlines from pasted secrets
+          EC2_HOST="$(printf '%s' "$EC2_HOST" | tr -d '[:space:]')"
+          EC2_USER="$(printf '%s' "$EC2_USER" | tr -d '[:space:]')"
+
+          set +e
+          ssh-keyscan -H -T 15 -v "$EC2_HOST" > /tmp/ssh-keyscan.out 2> /tmp/ssh-keyscan.err
+          SCAN_EXIT=$?
+          set -e
+
+          if [ "$SCAN_EXIT" -ne 0 ] || [ ! -s /tmp/ssh-keyscan.out ]; then
+            echo "::error::ssh-keyscan failed for host '${EC2_HOST}' (exit=${SCAN_EXIT})."
+            echo "----- ssh-keyscan STDERR -----"
+            cat /tmp/ssh-keyscan.err || true
+            echo "------------------------------"
+            echo "DNS check:"
+            getent hosts "$EC2_HOST" || true
+            echo "Port 22 TCP check:"
+            nc -vz -w 5 "$EC2_HOST" 22 || true
+            exit 1
+          fi
+
+          cat /tmp/ssh-keyscan.out >> ~/.ssh/known_hosts
+          echo "SSH configuration completed successfully"
+
+      - name: Pull Images & Deploy on EC2
+        env:
+          EC2_USER: ${{ github.ref_name == 'Production' && secrets.PROD_EC2_USER || secrets.EC2_USER }}
+          EC2_HOST: ${{ github.ref_name == 'Production' && secrets.PROD_EC2_HOST || secrets.EC2_HOST }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          # Ensure target project directory exists and upload latest docker-compose.yml
+          ssh -i ~/.ssh/ec2_key.pem "${EC2_USER}@${EC2_HOST}" \
+            "mkdir -p '${PROJECT_DIR}/backups/postgres'"
+          scp -i ~/.ssh/ec2_key.pem docker-compose.yml \
+            "${EC2_USER}@${EC2_HOST}:${PROJECT_DIR}/docker-compose.yml"
+
+          # Log in to registry on EC2 via stdin so token never appears in process args
+          printf '%s\n' "$GHCR_TOKEN" | ssh -i ~/.ssh/ec2_key.pem "${EC2_USER}@${EC2_HOST}" \
+            "docker login '${REGISTRY}' -u '${GHCR_USER}' --password-stdin"
+
+          # Pull images, recreate containers, and verify health
+          ssh -i ~/.ssh/ec2_key.pem "${EC2_USER}@${EC2_HOST}" \
+            ENV_NAME="$ENV_NAME" \
+            REGISTRY="$REGISTRY" \
+            PROJECT_DIR="$PROJECT_DIR" \
+            DOMAIN="$DOMAIN" \
+            DEPLOYMENT_URL="$DEPLOYMENT_URL" \
+            WEB_IMAGE="$WEB_IMAGE" \
+            NGINX_IMAGE="$NGINX_IMAGE" \
+            bash -s << 'ENDSSH'
+
+          set -euo pipefail
+
+          cleanup() {
+            docker logout "$REGISTRY" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          cd "$PROJECT_DIR"
+
+          echo "🚀 Starting $ENV_NAME deployment on $DOMAIN..."
+          echo ""
+
+          # Ensure server-side env files exist (never overwritten by CI)
+          for env_path in docker/env/backend/.env docker/env/postgres/.env; do
+            if [ ! -f "$env_path" ]; then
+              echo "::error::Missing $PROJECT_DIR/$env_path on $ENV_NAME EC2. Create it before deploying."
+              exit 1
+            fi
+          done
+
+          # Save active deployment settings so manual docker compose commands work too
+          cat > .deploy.env << EOF
+          DOMAIN=${DOMAIN}
+          WEB_IMAGE=${WEB_IMAGE}
+          NGINX_IMAGE=${NGINX_IMAGE}
+          EOF
+
+          dc() {
+            docker compose --env-file .deploy.env -f docker-compose.yml "$@"
+          }
+
+          echo "::group::📥 Pulling images from registry"
+          echo "  Web:   $WEB_IMAGE"
+          echo "  Nginx: $NGINX_IMAGE"
+          dc pull
+          echo "::endgroup::"
+          echo ""
+
+          echo "::group::▶️  Starting containers"
+          dc up -d --remove-orphans
+          echo "::endgroup::"
+          echo ""
+
+          echo "::group::⏳ Waiting for application startup"
+          sleep 25
+          echo "::endgroup::"
+          echo ""
+
+          echo "::group::📊 Container status"
+          dc ps --format "table {{.Name}}\t{{.Status}}\t{{.Ports}}"
+          echo "::endgroup::"
+          echo ""
+
+          echo "::group::🔍 Service health check"
+          FAILED=0
+
+          if dc exec -T postgres sh -c 'pg_isready -U "${POSTGRES_USER:-postgres}" -d "${POSTGRES_DB:-postgres}"' 2>/dev/null; then
+            echo "✓ PostgreSQL: Healthy"
+          else
+            echo "✗ PostgreSQL: Unhealthy"
+            dc logs postgres --tail=20
+            FAILED=1
+          fi
+
+          if dc exec -T web pgrep -f gunicorn >/dev/null 2>&1; then
+            echo "✓ Gunicorn: Running"
+          else
+            echo "✗ Gunicorn: Not running"
+            dc logs web --tail=30
+            FAILED=1
+          fi
+
+          if dc exec -T nginx pgrep -f nginx >/dev/null 2>&1; then
+            echo "✓ Nginx: Running"
+          else
+            echo "✗ Nginx: Not running"
+            dc logs nginx --tail=20
+            FAILED=1
+          fi
+          echo "::endgroup::"
+          echo ""
+
+          if [ "$FAILED" -ne 0 ]; then
+            echo "::error::$ENV_NAME health check failed"
+            exit 1
+          fi
+
+          echo "::group::🧹 Pruning dangling images"
+          docker image prune -f || true
+          echo "::endgroup::"
+          echo ""
+
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "📋 DEPLOYMENT SUMMARY"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "✓ Environment: $ENV_NAME"
+          echo "✓ Directory:   $PROJECT_DIR"
+          echo "✓ Domain:      $DOMAIN"
+          echo "✓ Web image:   $WEB_IMAGE"
+          echo "✓ Nginx image: $NGINX_IMAGE"
+          echo "✓ Health:      PostgreSQL, Gunicorn, Nginx OK"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "🌐 Deployment URL: $DEPLOYMENT_URL"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "✅ $ENV_NAME deployment completed successfully"
+
+          ENDSSH
+
+      - name: Cleanup SSH Key
+        if: always()
+        run: |
+          rm -f ~/.ssh/ec2_key.pem
