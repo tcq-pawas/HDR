@@ -55,23 +55,16 @@ class BuyAppTests(TestCase):
         response = self.client.get(reverse('buy:property_search') + "?location=Texas")
         self.assertNotContains(response, "Approved Mansion")
 
-    def test_property_search_shows_two_per_page_and_view_more_opens_next_page(self):
-        second_property = Property.objects.create(
-            title="Second Approved Property",
-            price=900000,
-            location="Beverly Hills",
-            property_type="sale",
-            category="Agricultural Land",
-            status="approved",
-        )
-        Property.objects.create(
-            title="Third Approved Property",
-            price=800000,
-            location="Beverly Hills",
-            property_type="sale",
-            category="Agricultural Land",
-            status="approved",
-        )
+    def test_property_search_pagination_preserves_location_filter(self):
+        for number in range(15):
+            Property.objects.create(
+                title=f"Pagination Property {number}",
+                price=900000,
+                location="Beverly Hills",
+                property_type="sale",
+                category="Agricultural Land",
+                status="approved",
+            )
 
         first_page = self.client.get(reverse('buy:property_search'), {'location': 'Beverly'})
         filtered_properties = Property.objects.filter(
@@ -81,17 +74,27 @@ class BuyAppTests(TestCase):
             show_to_public=True,
             is_admin_list=False,
         ).order_by('-created_at')
-        expected_first_page = list(filtered_properties[:2])
-        expected_second_page = list(filtered_properties[2:4])
+        expected_first_page = list(filtered_properties[:15])
+        expected_second_page = list(filtered_properties[15:])
         self.assertEqual(list(first_page.context['properties']), expected_first_page)
-        self.assertEqual(len(expected_first_page), 2)
+        self.assertEqual(len(expected_first_page), 15)
+        self.assertContains(first_page, 'aria-label="Property pages"')
+        self.assertContains(first_page, 'aria-current="page">1</span>')
         self.assertContains(first_page, 'href="?location=Beverly&amp;page=2"')
+        self.assertNotContains(first_page, 'infinite-sentinel')
 
         second_page = self.client.get(
             reverse('buy:property_search'), {'location': 'Beverly', 'page': 2}
         )
         self.assertEqual(list(second_page.context['properties']), expected_second_page)
         self.assertEqual(len(expected_second_page), 1)
+        self.assertContains(second_page, 'aria-current="page">2</span>')
+        self.assertContains(second_page, 'href="?location=Beverly&amp;page=1"')
+
+        single_page = self.client.get(
+            reverse('buy:property_search'), {'q': 'Pagination Property 14'}
+        )
+        self.assertNotContains(single_page, 'aria-label="Property pages"')
 
     def test_price_filter_uses_non_overlapping_ranges_for_farmland(self):
         under_ten_lac = Property.objects.create(
