@@ -6,7 +6,7 @@ from .dashboard_views import (
     UserProfileView, PropertyReviewCenterView, PropertyReviewDetailPageView, InquiryDetailPageView,
     InquiryBulkActionView, InquiryExportCSVView, InquiryExportExcelView, InquiryDeleteView,
     AdminPropertyListView, AdminFinancialsView, CustomerListView, AgentListView,
-    toggle_user_active_status, delete_managed_user,
+    toggle_user_active_status, delete_managed_user, InquiryUnreadCountAPIView,
 )
 from . import investor_views
 from . import communication_views
@@ -69,4 +69,5 @@ urlpatterns = [
     path('document-verifications/<int:profile_id>/reject/', views.reject_kyc, name='reject_kyc'),
     path('document-verifications/doc/<int:doc_id>/approve/', views.approve_verification_document, name='approve_verification_document'),
     path('document-verifications/doc/<int:doc_id>/reject/', views.reject_verification_document, name='reject_verification_document'),
+    path('api/inquiries/unread-count/', InquiryUnreadCountAPIView.as_view(), name='inquiry-unread-count'),
 ]
