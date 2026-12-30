@@ -184,6 +184,32 @@
                 </div>
             </div> 
 
+            {% if page_obj.has_other_pages %}
+            <nav class="pagination-bar" aria-label="Property pages">
+                {% if page_obj.has_previous %}
+                    <a href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"><i class="bi bi-arrow-left" style="margin-right:6px;"></i>Previous</a>
+                {% else %}
+                    <span class="disabled" aria-disabled="true"><i class="bi bi-arrow-left" style="margin-right:6px;"></i>Previous</span>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if num >= page_obj.number|add:'-1' and num <= page_obj.number|add:'1' or page_obj.number == 1 and num == 3 or page_obj.number == page_obj.paginator.num_pages and num == page_obj.paginator.num_pages|add:'-2' %}
+                        {% if num == page_obj.number %}
+                            <span class="active" aria-current="page">{{ num }}</span>
+                        {% else %}
+                            <a href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ num }}">{{ num }}</a>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <a href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next<i class="bi bi-arrow-right" style="margin-left:6px;"></i></a>
+                {% else %}
+                    <span class="disabled" aria-disabled="true">Next<i class="bi bi-arrow-right" style="margin-left:6px;"></i></span>
+                {% endif %}
+            </nav>
+            {% endif %}
+
             <!-- Properties Grid -->
             {% if properties %}
             <div class="listing-scroll">
