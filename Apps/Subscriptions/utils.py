@@ -290,3 +290,45 @@ def check_property_listing_eligibility(user, subscription=SUBSCRIPTION_UNSET):
     return PropertyListingCheck(
         allowed=True, used=used, limit=limit, remaining=remaining,
     )
+
+
+def auto_assign_free_plan(user):
+    """
+    Automatically assigns the free subscription plan to an agent
+    if they don't already have an active subscription.
+    """
+    try:
+        existing = get_user_subscription(user)
+        if existing is not None and (
+            existing.is_currently_active or existing.status == 'pending'
+        ):
+            return False
+
+        # Find the Free plan (assuming it's a plan with price=0)
+        free_pricing = PlanPricing.objects.filter(price=0).first()
+
+        if free_pricing:
+            end_date = timezone.now() + timedelta(days=365)
+
+            UserSubscription.objects.update_or_create(
+                user=user,
+                defaults={
+                    'plan': free_pricing.plan,
+                    'pricing': free_pricing,
+                    'start_date': timezone.now(),
+                    'end_date': end_date,
+                    'status': 'active',
+                    'auto_renew': False,
+                },
+            )
+            return True
+
+        logger.warning(
+            "Failed to auto-assign free plan to %s: No 0-price PlanPricing found.",
+            user.username,
+        )
+        return False
+
+    except Exception as e:
+        logger.error("Error assigning free plan to %s: %s", user.username, str(e))
+        return False

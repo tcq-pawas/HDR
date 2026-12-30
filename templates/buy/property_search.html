@@ -163,7 +163,10 @@
             <div class="agri-land-header" style="border:1px solid #e5e7eb; background:white; ">
                 <h1 class="form-agri-land-headline" style="font-size:1rem !important;">Farmland and Agriculture Land for Sale</h1>
                 <div class="formland-agr-listing-meta">
-                    <div class="result-container">{{ total_results }} Results</div>
+                    <div class="d-flex align-items-center gap-2 flex-nowrap">
+                        <div class="result-container text-nowrap">Current Page: {{ page_obj.object_list|length }}</div>
+                        <div class="result-container text-nowrap">Total: {{ total_results }} Results</div>
+                    </div>
                     <form method="get" class="sort-form">
                             {% for key, value in filters.items %}
                                 {% if key != 'sort_by' %}
