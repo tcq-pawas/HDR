@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.shortcuts import render, get_object_or_404, redirect
+from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Q
@@ -94,9 +95,33 @@ def property_search(request):
             ).values_list('property_id', flat=True)
         )
     
+    import json
+    map_properties = []
+    for prop in properties.exclude(latitude__isnull=True).exclude(longitude__isnull=True).values(
+        'id', 'title', 'price', 'location', 'category', 'latitude', 'longitude'
+    ):
+        try:
+            lat = float(prop['latitude'])
+            lng = float(prop['longitude'])
+        except (TypeError, ValueError):
+            continue
+        if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+            continue
+        map_properties.append({
+            'id': prop['id'],
+            'title': prop['title'] or 'Property',
+            'price': str(prop['price']) if prop['price'] is not None else '',
+            'location': prop['location'] or '',
+            'category': prop['category'] or '',
+            'lat': lat,
+            'lng': lng,
+            'url': reverse('buy:property_detail', args=[prop['id']]),
+        })
+
     context = {
         'page_obj': page_obj,
         'properties': page_obj.object_list,
+        'map_properties_json': json.dumps(map_properties),
         'saved_property_ids': saved_property_ids,
         'total_results': paginator.count,
         'pagination_query': pagination_params.urlencode(),

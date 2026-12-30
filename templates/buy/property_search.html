@@ -13,6 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="{% static 'css/buy/property_search.css' %}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 
 {% endblock %}
 
@@ -136,20 +137,15 @@
     <!-- Main Content: Map and Listings -->
     <div class="property-grid-main-container">
         <!-- Map Section -->
-        <div class="map-panel" style="position: relative; overflow: hidden; isolation: isolate;">
-           <div style="position:absolute; inset:0; overflow:hidden; border-radius:inherit;">
-               <iframe src="https://www.google.com/maps?q=Gorakhpur%2C%20Uttar%20Pradesh&output=embed"
-                title="Map of Gorakhpur"
-                style="display:block; position:absolute; left:0; top:-150px; width:100%; height:calc(100% + 150px); border:0;"
-                allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-           </div>
-            <div style="position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 10;">
+        <div class="map-panel" id="indiaMapPanel" style="position: relative; overflow: hidden; isolation: isolate;">
+           <div id="indiaPropertyMap" style="position:absolute; inset:0; width:100%; height:100%; z-index:1;"></div>
+            <div style="position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 500;">
                 <button class="map-control-btn" id="mapZoomIn" title="Zoom In" style="width: 40px; height: 36px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #0F6A3C; display: flex; align-items: center; justify-content: center;"><i class="bi bi-plus-lg"></i></button>
                 <button class="map-control-btn" id="mapZoomOut" title="Zoom Out" style="width: 40px; height: 36px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #0F6A3C; display: flex; align-items: center; justify-content: center;"><i class="bi bi-dash-lg"></i></button>
                 <button class="map-control-btn" id="mapLayers" title="Layers" style="width: 40px; height: 36px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #0F6A3C; display: flex; align-items: center; justify-content: center;"><i class="bi bi-layers"></i></button>
                 <button class="map-control-btn" id="mapFullscreen" title="Fullscreen" style="width: 40px; height: 36px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: #0F6A3C; display: flex; align-items: center; justify-content: center;"><i class="bi bi-fullscreen"></i></button>
             </div>
-            <div style="position: absolute; left: 16px; bottom: 16px; z-index: 10;">
+            <div style="position: absolute; left: 16px; bottom: 16px; z-index: 500;">
                 <label style="display: flex; align-items: center; gap: 8px; background: white; padding: 8px 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-size: 0.85rem; font-weight: 500; color: #1a2e2a; cursor: pointer;">
                     <input type="checkbox" id="searchAsIMove" style="accent-color: #0F6A3C;">
                     Search as I move
@@ -689,6 +685,107 @@
     function sync() { MQ.matches ? build() : teardown(); }
     MQ.addEventListener ? MQ.addEventListener('change', sync) : MQ.addListener(sync);
     sync();
+})();
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(function () {
+    const mapEl = document.getElementById('indiaPropertyMap');
+    if (!mapEl || typeof L === 'undefined') return;
+
+    // Center on India
+    const map = L.map(mapEl, {
+        center: [22.5937, 78.9629],
+        zoom: 5,
+        minZoom: 4,
+        zoomControl: false,
+        scrollWheelZoom: true
+    });
+
+    const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+    }).addTo(map);
+
+    const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 19
+    });
+
+    let isSatellite = false;
+    const properties = {{ map_properties_json|safe }};
+
+    function formatPrice(value) {
+        const num = Number(value);
+        if (!Number.isFinite(num) || num <= 0) return '';
+        if (num >= 10000000) return '₹' + (num / 10000000).toFixed(2).replace(/\.00$/, '') + ' Cr';
+        if (num >= 100000) return '₹' + (num / 100000).toFixed(2).replace(/\.00$/, '') + ' L';
+        return '₹' + num.toLocaleString('en-IN');
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+    }
+
+    properties.forEach(function (prop) {
+        if (typeof prop.lat !== 'number' || typeof prop.lng !== 'number') return;
+
+        const marker = L.circleMarker([prop.lat, prop.lng], {
+            radius: 6,
+            fillColor: '#0F6A3C',
+            color: '#ffffff',
+            weight: 2,
+            opacity: 1,
+            fillOpacity: 0.95
+        }).addTo(map);
+
+        const priceText = formatPrice(prop.price);
+        const popupHtml =
+            '<div style="min-width:170px;">' +
+                '<div style="font-weight:700;color:#0F6A3C;font-size:13px;margin-bottom:2px;">' + escapeHtml(prop.title) + '</div>' +
+                (priceText ? '<div style="font-weight:600;color:#111827;font-size:12px;">' + priceText + '</div>' : '') +
+                (prop.location ? '<div style="color:#6b7280;font-size:11px;margin-top:2px;">' + escapeHtml(prop.location) + '</div>' : '') +
+                '<a href="' + escapeHtml(prop.url) + '" style="display:inline-block;margin-top:6px;font-size:11px;font-weight:600;color:#0F6A3C;text-decoration:none;">View Details →</a>' +
+            '</div>';
+
+        marker.bindPopup(popupHtml);
+    });
+
+    // Wire up custom map control buttons
+    const zoomInBtn = document.getElementById('mapZoomIn');
+    const zoomOutBtn = document.getElementById('mapZoomOut');
+    const layersBtn = document.getElementById('mapLayers');
+    const fullscreenBtn = document.getElementById('mapFullscreen');
+    const mapPanel = document.getElementById('indiaMapPanel');
+
+    if (zoomInBtn) zoomInBtn.addEventListener('click', function () { map.zoomIn(); });
+    if (zoomOutBtn) zoomOutBtn.addEventListener('click', function () { map.zoomOut(); });
+    if (layersBtn) {
+        layersBtn.addEventListener('click', function () {
+            if (isSatellite) {
+                map.removeLayer(satelliteLayer);
+                streetLayer.addTo(map);
+            } else {
+                map.removeLayer(streetLayer);
+                satelliteLayer.addTo(map);
+            }
+            isSatellite = !isSatellite;
+        });
+    }
+    if (fullscreenBtn && mapPanel) {
+        fullscreenBtn.addEventListener('click', function () {
+            if (!document.fullscreenElement) {
+                mapPanel.requestFullscreen && mapPanel.requestFullscreen();
+            } else {
+                document.exitFullscreen && document.exitFullscreen();
+            }
+        });
+    }
+    document.addEventListener('fullscreenchange', function () {
+        setTimeout(function () { map.invalidateSize(); }, 150);
+    });
 })();
 </script>
 {% endblock %}
