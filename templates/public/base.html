@@ -164,7 +164,7 @@
 
             <ul class="dropdown-menu dropdown-menu-end shadow mt-2">
               <li><a class="dropdown-item" href="/dashboard/"><i class="bi bi-speedometer2"></i>My Dashboard</a></li>
-              <li><a class="dropdown-item" href=""><i class="bi bi-gear"></i>Settings</a></li>
+              <!-- <li><a class="dropdown-item" href=""><i class="bi bi-gear"></i>Settings</a></li> -->
               <li><hr class="dropdown-divider"></li>
               <li>
                 <a class="dropdown-item text-danger" href="{% url 'auth:logout' %}"><i class="bi bi-box-arrow-in-right"></i>Logout</a>
@@ -460,7 +460,7 @@
                 <p class="footer-brand-description">Buy • Sell • Invest • Discover</p>
                 <div class="footer-social">
                     <a href="https://facebook.com" target="_blank" rel="noopener" class="footer-social-link" title="Facebook">𝗙</a>
-                    <a href="https://instagram.com" target="_blank" rel="noopener" class="footer-social-link" title="Instagram">◎</a>
+                    <a href="https://instagram.com" target="_blank" rel="noopener" class="footer-social-link" title="Instagram"> <i class="bi bi-instagram"></i></a>
                     <a href="https://linkedin.com" target="_blank" rel="noopener" class="footer-social-link" title="LinkedIn">in</a>
                     <a href="https://twitter.com" target="_blank" rel="noopener" class="footer-social-link" title="Twitter/X">𝗫</a>
                 </div>
@@ -530,6 +530,25 @@
         }(window, document,'script','https://connect.facebook.net/en_US/fbevents.js');
         fbq('init', '1505854271355081');
         fbq('track', 'PageView');
+</script>
+<script>
+   (function () {
+  var menu = document.getElementById('mainNav');
+  if (!menu || !window.bootstrap) return;
+
+ // Close the drawer on link click without delaying navigation
+  menu.addEventListener('click', function (e) {
+    if (e.target.closest('a[href]') && menu.classList.contains('show')) {
+      bootstrap.Offcanvas.getOrCreateInstance(menu).hide();
+    }
+  });
+
+  // Close the drawer if the page is restored from the back/forward cache
+  window.addEventListener('pageshow', function (e) {
+    var drawer = bootstrap.Offcanvas.getInstance(menu);
+    if (e.persisted && drawer) drawer.hide();
+  });
+})();
 </script>
 <noscript>
     <img height="1" width="1" style="display:none"
