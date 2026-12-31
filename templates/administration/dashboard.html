@@ -101,8 +101,8 @@ dashboard.{% endblock %}
                 </a>
             </div>
             <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                <div class="table-responsive recent-table-wrap">
+                    <table class="table table-hover align-middle mb-0 recent-table">
                         <thead class="table-light">
                             <tr>
                                 <th class="ps-3 border-0">Property Title</th>
@@ -118,10 +118,10 @@ dashboard.{% endblock %}
                                 <td class="ps-3">
                                     <div class="fw-semibold">{{ property.title }}</div>
                                 </td>
-                                <td class="small text-muted">{{ property.property_type|default:"-" }}</td>
-                                <td class="small text-muted">₹{{ property.price|default:0|intcomma }}</td>
-                                <td class="small text-muted">{{ property.city|default:"-" }}</td>
-                                <td>
+                                <td class="small text-muted" data-label="Type">{{ property.property_type|default:"-" }}</td>
+                                <td class="small text-muted" data-label="Price">₹{{ property.price|default:0|intcomma }}</td>
+                                <td class="small text-muted" data-label="Location">{{ property.city|default:"-" }}</td>
+                                <td data-label="Status">
                                     {% if property.status == 'approved' %}
                                         <span class="badge bg-success bg-opacity-10 text-success border border-success">Approved</span>
                                     {% elif property.status == 'pending' %}

@@ -38,7 +38,7 @@
 </section>
 
 <!-- Search Panel -->
-<section class="search-section" style="margin:50px 0;">
+<section class="search-section search-panel" style="margin:50px 0;">
     <div class="page-container">
         <div class="search-card">
             <form method="GET" action="{% url 'public:agents' %}" class="search-form">
@@ -49,12 +49,14 @@
                         <div id="location-suggestions" class="location-suggestions" role="listbox"></div>
                     </div>
                     <input type="text" name="specialization" class="search-input" placeholder="Specialization" value="{{ specialization }}" style="font-size: 12px !important;">
-                    <button type="submit" class="search-btn">
-                        <i class="fas fa-search"></i>
-                    </button>
-                    <a href="{% url 'public:agents' %}" class="reset-btn">
-                        <i class="fas fa-redo"></i>
-                    </a>
+                    <div class="search-actions-btn">
+                        <button type="submit" class="search-btn">
+                            <i class="fas fa-search"></i>
+                        </button>
+                        <a href="{% url 'public:agents' %}" class="reset-btn">
+                            <i class="fas fa-redo"></i>
+                        </a>
+                     </div>
                 </div>
             </form>
         </div>

@@ -6046,7 +6046,7 @@ iframe, embed, object, video {
         min-height: 44px;
 
 
-
+    }
 
 
 
@@ -10113,6 +10113,21 @@ footer.footer.site-footer,
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
+
+  .site-navbar {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        transform: none !important;
+        filter: none !important;
+  }
+
+   #mainNav .nav-link {
+        transition: color .2s, background-color .2s !important;
+   }
+
+  .site-navbar #mainNav {
+        --bs-offcanvas-transition: transform .18s ease-out;
+  }
 }
 
 @media (max-width: 768px) {
@@ -10201,4 +10216,22 @@ footer.footer.site-footer,
         font-size: 0.75rem !important;
     }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { 
+        navigation: auto; 
+    }
+
+    /* Animate the navbar separately from the page content */
+    .site-navbar { view-transition-name: site-navbar; }
+
+    ::view-transition-old(root) { 
+        animation: page-out .08s ease-in both; 
+    }
+    ::view-transition-new(root) { 
+        animation: page-in .15s ease-out both; 
+    }
+
+    @keyframes page-out { to { opacity: 0; } }
+    @keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
 }

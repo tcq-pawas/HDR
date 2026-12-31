@@ -171,11 +171,11 @@
                             {% endfor %}
                             <div class="sort-select-wrapper">
                                 <select name="sort_by" class="sort-select" onchange="this.form.submit()" aria-label="Sort properties">
-                                    <option value="-created_at" {% if filters.sort_by == '-created_at' %}selected{% endif %}>Latest</option>
-                                    <option value="price" {% if filters.sort_by == 'price' %}selected{% endif %}>Price: Low to High</option>
-                                    <option value="-price" {% if filters.sort_by == '-price' %}selected{% endif %}>Price: High to Low</option>
-                                    <option value="area_sqft" {% if filters.sort_by == 'area_sqft' %}selected{% endif %}>Area: Low to High</option>
-                                    <option value="-area_sqft" {% if filters.sort_by == '-area_sqft' %}selected{% endif %}>Area: High to Low</option>
+                                    <option value="latest" {% if filters.sort_by == 'latest' %}selected{% endif %}>Latest</option>
+                                    <option value="price_low" {% if filters.sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                                    <option value="price_high" {% if filters.sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                                    <option value="area_low" {% if filters.sort_by == 'area_low' %}selected{% endif %}>Area: Low to High</option>
+                                    <option value="area_high" {% if filters.sort_by == 'area_high' %}selected{% endif %}>Area: High to Low</option>
                                 </select>
                                 <i class="bi bi-chevron-down sort-select-icon"></i>
                             </div>
@@ -309,7 +309,7 @@
                             <p class="footer-brand-description">Buy • Sell • Invest • Discover</p>
                             <div class="footer-social">
                     <a href="https://facebook.com" target="_blank" rel="noopener" class="footer-social-link" title="Facebook">𝗙</a>
-                    <a href="https://instagram.com" target="_blank" rel="noopener" class="footer-social-link" title="Instagram">◎</a>
+                    <a href="https://instagram.com" target="_blank" rel="noopener" class="footer-social-link" title="Instagram"> <i class="bi bi-instagram"></i></a>
                     <a href="https://linkedin.com" target="_blank" rel="noopener" class="footer-social-link" title="LinkedIn">in</a>
                     <a href="https://twitter.com" target="_blank" rel="noopener" class="footer-social-link" title="Twitter/X">𝗫</a>
                             </div>
@@ -512,6 +512,93 @@
             });
         });
     });
+
+    // Infinite scroll for the property listing 
+    // (function () {
+    //     const box = document.querySelector('.listing-scroll');
+    //     const grid     = box && box.querySelector('.properties-grid');
+    //     const sentinel = document.getElementById('infinite-sentinel');
+    //     const loader   = document.getElementById('infinite-loader');
+    //     if (!box || !grid || !sentinel) return;
+
+    //     let nextUrl = sentinel.dataset.nextUrl || '';
+    //     let loading = false;
+
+    //     function bindShare(btn) {
+    //         btn.addEventListener('click', function () {
+    //             const title = this.dataset.propertyTitle || 'Property';
+    //             const url = new URL(this.dataset.propertyUrl, window.location.origin).href;
+    //             if (navigator.share) {
+    //                 navigator.share({ title, text: 'Check out this property', url }).catch(() => {});
+    //             } else if (navigator.clipboard && window.isSecureContext) {
+    //                 navigator.clipboard.writeText(url).then(() => alert('Property link copied to clipboard.'));
+    //             } else {
+    //                 window.prompt('Copy this property link:', url);
+    //             }
+    //     });
+    // }
+
+//     function initCard(card) {
+        
+//         card.querySelectorAll('.inr-price-value').forEach(el => {
+//             const a = el.getAttribute('data-amount');
+//             if (a !== null && typeof formatInrPrice === 'function') el.textContent = formatInrPrice(a);
+//         });
+//         card.querySelectorAll('.share-btn').forEach(bindShare);
+//         const dots = card.querySelectorAll('.carousel-dot');
+//         dots.forEach(dot => dot.addEventListener('click', () => {
+//             dots.forEach(d => { d.style.background = 'rgba(255,255,255,0.5)'; d.style.width = '6px'; d.style.borderRadius = '50%'; });
+//             dot.style.background = '#F4B400'; dot.style.width = '18px'; dot.style.borderRadius = '4px';
+//         }));
+//     }
+
+//     async function loadMore() {
+//         if (loading || !nextUrl) return;
+//         loading = true;
+//         loader.textContent = 'Loading more…';
+//         loader.style.display = 'block';
+//         let ok = true;
+//         try {
+//             const res = await fetch(nextUrl, { credentials: 'same-origin' });
+//             if (!res.ok) throw new Error('HTTP ' + res.status);   
+//             const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+
+//             const here = location.pathname + location.search;
+//             doc.querySelectorAll('.properties-grid .property-listing-card').forEach(card => {
+//                 const node = document.importNode(card, true);
+//                 grid.appendChild(node);
+//                 initCard(node);
+
+//                 node.querySelectorAll('input[name="next"]').forEach(i => { i.value = here; });
+//                 node.querySelectorAll('a[href*="next="]').forEach(a => {
+//                     a.setAttribute('href', a.getAttribute('href').split('next=')[0] + 'next=' + encodeURIComponent(here));
+//                 });
+//             });
+
+//             const nextSentinel = doc.getElementById('infinite-sentinel');
+//             nextUrl = (nextSentinel && nextSentinel.dataset.nextUrl) || '';
+
+//             if (nextUrl) { observer.unobserve(sentinel); observer.observe(sentinel); }
+//         } catch (e) {
+//             ok = false;
+//             console.error('Could not load more properties', e);
+//             loader.textContent = 'Could not load more. Click to retry.';
+//         } finally {
+//             loading = false;
+//             if (ok) loader.style.display = 'none';
+//             if (ok && !nextUrl) observer.disconnect();
+//         }
+//     }
+
+//     loader.style.cursor = 'pointer';
+//     loader.addEventListener('click', loadMore);  
+
+//     const observer = new IntersectionObserver(entries => {
+//         if (entries[0].isIntersecting) loadMore();
+//     }, { root: box, rootMargin: '200px' });
+
+//     if (nextUrl) observer.observe(sentinel);
+// })();
 
 </script>
 <script>
