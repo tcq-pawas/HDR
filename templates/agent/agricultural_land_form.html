@@ -244,6 +244,18 @@
                 </div>
                 <div class="form-row">
                     <div class="form-group">
+                        <label for="{{ form.price_per_sqft.id_for_label }}">Price Per Sq.ft (₹)</label>
+                        {{ form.price_per_sqft }}
+                        {% if form.price_per_sqft.errors %}<div class="error-message">{{ form.price_per_sqft.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.booking_amount.id_for_label }}">Booking Amount (₹)</label>
+                        {{ form.booking_amount }}
+                        {% if form.booking_amount.errors %}<div class="error-message">{{ form.booking_amount.errors }}</div>{% endif %}
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
                         <label for="{{ form.expected_roi.id_for_label }}">Expected ROI (%)</label>
                         {{ form.expected_roi }}
                         {% if form.expected_roi.errors %}<div class="error-message">{{ form.expected_roi.errors }}</div>{% endif %}
@@ -349,6 +361,18 @@
         <div class="wizard-step" data-step="7">
             <div class="form-section">
                 <h3>Location & Accessibility</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.city.id_for_label }}">City</label>
+                        {{ form.city }}
+                        {% if form.city.errors %}<div class="error-message">{{ form.city.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.locality.id_for_label }}">Locality</label>
+                        {{ form.locality }}
+                        {% if form.locality.errors %}<div class="error-message">{{ form.locality.errors }}</div>{% endif %}
+                    </div>
+                </div>
                 <div class="form-row">
                     <div class="form-group">
                         <label for="{{ form.village.id_for_label }}">Village</label>

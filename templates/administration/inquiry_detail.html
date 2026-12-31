@@ -244,12 +244,24 @@
         spinner.classList.remove('d-none');
         form.querySelector('[type=submit]').disabled = true;
 
+        const csrfInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
+        const headers = { 'X-Requested-With': 'XMLHttpRequest' };
+        if (csrfInput && csrfInput.value) {
+            headers['X-CSRFToken'] = csrfInput.value;
+        }
+
         fetch(window.location.href, {
             method: 'POST',
-            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            headers: headers,
             body: formData,
         })
-        .then(res => res.json())
+        .then(res => {
+            const contentType = res.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                throw new Error('Server returned HTTP ' + res.status);
+            }
+            return res.json();
+        })
         .then(data => {
             if (data.success) {
                 // Badge update in-place
@@ -267,7 +279,7 @@
                 showToast('❌ ' + (data.error || 'Update failed'), false);
             }
         })
-        .catch(() => { showToast('❌ Network error. Please try again.', false); })
+        .catch(err => { showToast('❌ ' + (err && err.message ? err.message : 'Network error. Please try again.'), false); })
         .finally(() => {
             btnText.textContent = 'Update Status';
             spinner.classList.add('d-none');

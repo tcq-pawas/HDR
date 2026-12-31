@@ -386,10 +386,11 @@
                                 {% if property.latitude and property.longitude %}
                                 <div class="ratio ratio-16x9 border rounded overflow-hidden">
                                     <iframe
-                                        src="https://www.openstreetmap.org/export/embed.html?bbox={{ property.longitude|add:'-0.01' }}%2C{{ property.latitude|add:'-0.01' }}%2C{{ property.longitude|add:'0.01' }}%2C{{ property.latitude|add:'0.01' }}&amp;layer=mapnik&amp;marker={{ property.latitude }}%2C{{ property.longitude }}"
+                                        src="https://www.google.com/maps?q={{ property.latitude }},{{ property.longitude }}&amp;z=15&amp;output=embed"
                                         title="Property location map"
                                         loading="lazy"
-                                        referrerpolicy="no-referrer-when-downgrade">
+                                        referrerpolicy="no-referrer-when-downgrade"
+                                        style="border:0;">
                                     </iframe>
                                 </div>
                                 {% elif property.google_map_location %}

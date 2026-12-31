@@ -463,10 +463,10 @@ class AgriculturalLandForm(forms.ModelForm):
             'electricity_availability', 'water_availability',
             'solar_facility', 'farm_house_available', 'storage_facility',
             # Location
-            'state', 'district', 'tehsil', 'village', 'pincode', 'full_address',
+            'state', 'district', 'city', 'locality', 'tehsil', 'village', 'pincode', 'full_address',
             'google_map_location', 'latitude', 'longitude',
             # Investment Information
-            'price', 'price_per_acre', 'total_land_price', 'negotiable',
+            'price', 'price_per_acre', 'price_per_sqft', 'booking_amount', 'total_land_price', 'negotiable',
             'expected_roi', 'appreciation_potential', 'investment_type',
             # Media
             'featured_image', 'property_video', 'drone_video', 'virtual_tour_360',
@@ -557,12 +557,16 @@ class AgriculturalLandForm(forms.ModelForm):
                 'oninput': "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);",
             }),
             'full_address': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Full Address'}),
+            'city': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'City'}),
+            'locality': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Locality'}),
             'google_map_location': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'Google Map Location URL'}),
             'latitude': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Latitude', 'step': '0.000001'}),
             'longitude': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Longitude', 'step': '0.000001'}),
             # Investment Information
             'price': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Total Price (₹)', 'step': '0.01', 'id': 'total_price_input'}),
             'price_per_acre': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Price Per Acre (₹)', 'step': '0.01', 'readonly': 'readonly'}),
+            'price_per_sqft': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Price Per Sq.ft (₹)', 'step': '0.01'}),
+            'booking_amount': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Booking Amount (₹)', 'step': '0.01'}),
             'total_land_price': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Total Land Price (₹)', 'step': '0.01'}),
             'negotiable': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'expected_roi': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Expected ROI %', 'step': '0.01'}),
@@ -606,6 +610,18 @@ class AgriculturalLandForm(forms.ModelForm):
         # Set property type and category for agricultural land
         instance.property_type = 'sale'
         instance.category = 'Plots'
+
+        # Build location string from entered address fields
+        location_parts = [
+            instance.locality or getattr(instance, 'village', ''),
+            instance.city or getattr(instance, 'district', ''),
+            instance.state,
+        ]
+        built_location = ', '.join(part.strip() for part in location_parts if part and part.strip())
+        if built_location:
+            instance.location = built_location
+        elif getattr(instance, 'full_address', ''):
+            instance.location = instance.full_address.strip()
         
         if commit:
             instance.save()
