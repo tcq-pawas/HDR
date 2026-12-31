@@ -63,11 +63,75 @@ def property_search(request):
                 properties = properties.filter(price__lt=max_p)
     
     if property_type:
-        properties = properties.filter(category=property_type)
+        type_norm = property_type.strip().lower()
+        if type_norm in ('farm land', 'farmland'):
+            properties = properties.filter(
+                Q(category__icontains='farmland') | Q(category__icontains='farm land')
+            )
+        elif type_norm in ('plot', 'plots'):
+            properties = properties.filter(category__icontains='plot')
+        elif type_norm == 'residential':
+            properties = properties.filter(
+                Q(category__icontains='residential') | Q(category__icontains='apartment') | Q(category__icontains='villa') | Q(category__icontains='house')
+            )
+        else:
+            properties = properties.filter(category__icontains=property_type.strip())
     
     if area_range:
-        # Area range filtering (placeholder - would need area field)
-        pass
+        area_bounds = {
+            '1-5': (Decimal('1'), Decimal('5')),
+            '5-10': (Decimal('5'), Decimal('10')),
+            '10-20': (Decimal('10'), Decimal('20')),
+            '20-50': (Decimal('20'), Decimal('50')),
+            '50+': (Decimal('50'), None),
+        }
+        if area_range in area_bounds:
+            min_a, max_a = area_bounds[area_range]
+            area_q = Q()
+            if max_a is not None:
+                area_q = (
+                    Q(total_area__gte=min_a, total_area__lte=max_a) |
+                    Q(plot_area__gte=min_a, plot_area__lte=max_a) |
+                    Q(area_sqft__gte=min_a, area_sqft__lte=max_a)
+                )
+            else:
+                area_q = (
+                    Q(total_area__gte=min_a) |
+                    Q(plot_area__gte=min_a) |
+                    Q(area_sqft__gte=min_a)
+                )
+            properties = properties.filter(area_q)
+            if area_unit:
+                unit_norm = area_unit.strip().lower().replace(' ', '')
+                unit_aliases = {
+                    'sqft': ['sqft', 'sq ft', 'sq.ft', 'square feet'],
+                    'sqyard': ['sqyard', 'sq yard', 'sq.yd', 'square yard'],
+                    'acre': ['acre', 'acres'],
+                    'bigha': ['bigha'],
+                    'hectare': ['hectare', 'hectares'],
+                }
+                match_values = unit_aliases.get(unit_norm, [area_unit.strip().lower()])
+                unit_q = Q()
+                for val in match_values:
+                    unit_q |= Q(area_unit__iexact=val)
+                properties = properties.filter(unit_q)
+    
+    if status_filter:
+        status_norm = status_filter.strip().lower()
+        if status_norm == 'sold':
+            properties = Property.objects.filter(
+                is_active=True,
+                show_to_public=True,
+                is_admin_list=False,
+            ).filter(
+                Q(status__iexact='sold') | Q(land_status__iexact='sold') | Q(possession_status__iexact='sold')
+            ).prefetch_related('images').order_by('-created_at')
+        elif status_norm in ('active', 'available'):
+            properties = properties.filter(is_active=True, status='approved')
+    
+    if sale_by:
+        sale_by_norm = sale_by.strip().lower()
+        properties = properties.filter(seller__groups__name__iexact=sale_by_norm).distinct()
     
     # Apply sorting
     sort_options = {

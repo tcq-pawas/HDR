@@ -1114,6 +1114,23 @@
     {% endblock %}
 
     <script src="{% static 'js/inr-format.js' %}"></script>
+    <script>
+        (function () {
+            function moveModalsToBody() {
+                document.querySelectorAll('.modal').forEach(function (modalEl) {
+                    if (modalEl.parentElement !== document.body) {
+                        document.body.appendChild(modalEl);
+                    }
+                });
+            }
+            document.addEventListener('DOMContentLoaded', moveModalsToBody);
+            document.addEventListener('show.bs.modal', function (e) {
+                if (e.target && e.target.parentElement !== document.body) {
+                    document.body.appendChild(e.target);
+                }
+            }, true);
+        })();
+    </script>
 </body>
 
 
