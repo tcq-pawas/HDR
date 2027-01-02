@@ -344,20 +344,8 @@ Welcome Back, {{ user.first_name|default:user.username }} 👋
 
 
 
-                <div class="chart-placeholder">
-
-
-
-                    <span>
-
-                        <i class="fas fa-chart-line me-2"></i>
-
-                        Chart.js Line Chart Here
-
-                    </span>
-
-
-
+                <div style="position: relative; height: 240px; width: 100%;">
+                    <canvas id="portfolioGrowthChart"></canvas>
                 </div>
 
 
@@ -492,11 +480,11 @@ Welcome Back, {{ user.first_name|default:user.username }} 👋
 
 
 
-                    <button class="btn btn-outline-secondary view-all-btn">
+                    <a href="{% url 'investor:investments-page' %}" class="btn btn-outline-secondary view-all-btn">
 
                         View All
 
-                    </button>
+                    </a>
 
 
 
@@ -854,6 +842,64 @@ Welcome Back, {{ user.first_name|default:user.username }} 👋
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+(function () {
+    const canvas = document.getElementById('portfolioGrowthChart');
+    if (!canvas || typeof Chart === 'undefined') return;
 
+    const months = {{ portfolio_labels_json|safe }};
+    const dataPoints = {{ portfolio_values_json|safe }};
+
+    new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: months,
+            datasets: [{
+                label: 'Portfolio Value (₹)',
+                data: dataPoints,
+                borderColor: '#006638',
+                backgroundColor: 'rgba(0, 102, 56, 0.12)',
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#006638',
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function (ctx) {
+                            return '₹' + Number(ctx.parsed.y || 0).toLocaleString('en-IN');
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function (value) {
+                            if (value >= 10000000) return '₹' + (value / 10000000).toFixed(1) + 'Cr';
+                            if (value >= 100000) return '₹' + (value / 100000).toFixed(1) + 'L';
+                            return '₹' + Number(value).toLocaleString('en-IN');
+                        }
+                    },
+                    grid: { color: '#E2E8F0' }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+})();
+</script>
 
 {% endblock %}

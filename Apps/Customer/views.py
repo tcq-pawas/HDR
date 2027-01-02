@@ -169,7 +169,17 @@ def create_inquiry(request):
             messages.success(request, "Your enquiry has been submitted successfully. Our property expert will get back to you shortly.")
             return redirect('customer:inquiries-page')
         else:
-            messages.error(request, "Please correct the errors below and try again.")
+            error_details = []
+            for field, errs in form.errors.items():
+                if field == '__all__':
+                    error_details.append(str(errs[0]))
+                else:
+                    label = form.fields[field].label if field in form.fields and form.fields[field].label else field.replace('_', ' ').title()
+                    error_details.append(f"{label}: {errs[0]}")
+            if error_details:
+                messages.error(request, "Please correct the following errors — " + "; ".join(error_details))
+            else:
+                messages.error(request, "Please correct the errors below and try again.")
     else:
         initial = {}
         if request.user.is_authenticated:

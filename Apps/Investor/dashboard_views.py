@@ -70,6 +70,30 @@ class InvestorDashboardView(InvestorDashboardMixin, TemplateView):
         ).order_by('-total_amount')
         
         context['portfolio_breakdown'] = list(portfolio_breakdown)
+
+        # Real 6-month cumulative portfolio growth from confirmed investments
+        import json
+        from datetime import date
+        today = date.today()
+        month_labels = []
+        month_values = []
+        for offset in range(5, -1, -1):
+            year = today.year
+            month = today.month - offset
+            while month <= 0:
+                month += 12
+                year -= 1
+            if month == 12:
+                next_month_start = date(year + 1, 1, 1)
+            else:
+                next_month_start = date(year, month + 1, 1)
+            month_labels.append(date(year, month, 1).strftime('%b %Y'))
+            cumulative = confirmed_investments.filter(
+                investment_date__lt=next_month_start
+            ).aggregate(total=Sum('amount'))['total'] or 0
+            month_values.append(float(cumulative))
+        context['portfolio_labels_json'] = json.dumps(month_labels)
+        context['portfolio_values_json'] = json.dumps(month_values)
         
         # Properties invested in with detailed information
         context['invested_properties'] = confirmed_investments.select_related(

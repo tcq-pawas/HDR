@@ -79,9 +79,16 @@ class CustomerDashboardView(CustomerDashboardMixin, TemplateView):
         context['recommended_properties'] = self._get_recommended_properties(user)
         
         # Available properties (limited data for public view)
-        context['featured_properties'] = Property.objects.filter(
-            is_featured=True, is_active=True, is_admin_list=False
-        ).values('id', 'title', 'price', 'location', 'property_type', 'area_sqft')[:6]
+        featured_qs = Property.objects.filter(
+            is_featured=True, is_active=True, status='approved', is_admin_list=False
+        )
+        if not featured_qs.exists():
+            featured_qs = Property.objects.filter(
+                is_active=True, status='approved', show_to_public=True, is_admin_list=False
+            ).order_by('-created_at')
+        context['featured_properties'] = featured_qs.values(
+            'id', 'title', 'price', 'location', 'property_type', 'area_sqft'
+        )[:6]
         
         return context
     
