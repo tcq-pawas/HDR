@@ -376,22 +376,46 @@ class InquiryManagementView(AdminDashboardMixin, TemplateView):
         context['selected_date_filter'] = date_filter
         context['current_sort'] = sort_by
         
-        # Get distinct budget values for filter dropdown
-        budget_list = list(set(ContactInquiry.objects.exclude(
+        # Get distinct non-empty budget values for filter dropdown
+        raw_budgets = set(ContactInquiry.objects.exclude(
             budget__isnull=True
-        ).exclude(budget='').values_list('budget', flat=True)))
+        ).exclude(budget='').values_list('budget', flat=True))
+        invalid_budget_tokens = {'', '-', '--', 'n/a', 'na', 'none', 'null'}
+        budget_label_map = {
+            'under_10_lac': 'Under ₹10 Lac',
+            'under_10_lacs': 'Under ₹10 Lac',
+            'below_10_lac': 'Under ₹10 Lac',
+            '10_50_lac': '₹10 - ₹50 Lac',
+            '10_50_lacs': '₹10 - ₹50 Lac',
+            '50_lac_1cr': '₹50 Lac - ₹1 Cr',
+            '50_lacs_1cr': '₹50 Lac - ₹1 Cr',
+            '1cr_10cr': '₹1 - ₹10 Cr',
+            'above_10cr': 'Above ₹10 Cr',
+        }
+        cleaned_budgets = []
+        seen_raw = set()
+        for raw in raw_budgets:
+            val = (raw or '').strip()
+            if val.lower() in invalid_budget_tokens or val in seen_raw:
+                continue
+            seen_raw.add(val)
+            key = val.lower().replace(' ', '_').replace('-', '_')
+            label = budget_label_map.get(key, val.replace('_', ' ').title() if '_' in val else val)
+            cleaned_budgets.append((val, label))
         
-        # Sort budgets - put "Below" first, then sort by size
-        def budget_sort_key(budget_str):
-            if 'below' in budget_str.lower() or 'under' in budget_str.lower():
+        # Sort budgets - put "Below/Under" first, then sort by numeric value
+        def budget_sort_key(item):
+            label = item[1]
+            if 'below' in label.lower() or 'under' in label.lower():
                 return (0, 0)
-            # Extract first number from budget string for sorting
-            numbers = re.findall(r'\d+', budget_str)
+            numbers = re.findall(r'\d+', label)
             if numbers:
                 return (1, int(numbers[0]))
-            return (2, budget_str)
+            return (2, label)
         
-        context['budget_choices'] = sorted(budget_list, key=budget_sort_key)
+        sorted_budgets = sorted(cleaned_budgets, key=budget_sort_key)
+        context['budget_choices'] = sorted_budgets
+        context['selected_budget_label'] = dict(sorted_budgets).get(budget, budget)
 
         return context
 

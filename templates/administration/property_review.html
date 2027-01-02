@@ -424,9 +424,9 @@
                                 type="button"
                                 class="property-custom-select-option {% if request.GET.seller == agent.id|stringformat:'s' %}is-selected{% endif %}"
                                 data-value="{{ agent.id }}"
-                                data-label="{{ agent.username }}"
+                                data-label="{{ agent.get_full_name|default:agent.username }}"
                             >
-                                {{ agent.username }}
+                                {{ agent.get_full_name|default:agent.username }}
                             </button>
 
                             {% endfor %}

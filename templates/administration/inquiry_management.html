@@ -123,13 +123,13 @@
                                     <div class="custom-filter-dropdown">
                                         <input type="hidden" name="budget" value="{{ selected_budget|default:'' }}">
                                         <button type="button" class="custom-filter-toggle bg-white text-start overflow-hidden d-flex align-items-center justify-content-between gap-2" aria-expanded="false">
-                                            <span class="custom-filter-value overflow-hidden text-truncate text-nowrap">{% if selected_budget %}{{ selected_budget }}{% else %}All Budgets{% endif %}</span>
+                                            <span class="custom-filter-value overflow-hidden text-truncate text-nowrap">{% if selected_budget %}{{ selected_budget_label|default:selected_budget }}{% else %}All Budgets{% endif %}</span>
                                             <i class="fas fa-chevron-down flex-shrink-0"></i>
                                         </button>
                                         <div class="custom-filter-menu overflow-x-hidden bg-white">
                                             <button type="button" class="custom-filter-option d-block w-100 border-0 bg-transparent text-start {% if not selected_budget %}active{% endif %}" data-value="">All Budgets</button>
-                                            {% for b in budget_choices %}
-                                            <button type="button" class="custom-filter-option d-block w-100 border-0 bg-transparent text-start {% if selected_budget == b %}active{% endif %}" data-value="{{ b|escapejs }}">{{ b }}</button>
+                                            {% for value, label in budget_choices %}
+                                            <button type="button" class="custom-filter-option d-block w-100 border-0 bg-transparent text-start {% if selected_budget == value %}active{% endif %}" data-value="{{ value|escapejs }}">{{ label }}</button>
                                             {% endfor %}
                                         </div>
                                     </div>
