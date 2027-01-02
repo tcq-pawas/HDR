@@ -276,6 +276,70 @@ class InvestorProfileView(InvestorDashboardMixin, TemplateView):
         profile, created = InvestorProfile.objects.get_or_create(user=user)
         context['profile'] = profile
         context['created'] = created
+
+        # Investment statistics (for profile stat cards and recent investments)
+        investments = Investment.objects.filter(investor=user).select_related(
+            'listing', 'listing__property_obj'
+        ).order_by('-investment_date')
+        confirmed_investments = investments.filter(status='confirmed')
+        pending_investments = investments.filter(status='pending')
+
+        context['investment_stats'] = {
+            'total_investments': investments.count(),
+            'active_investments': confirmed_investments.count(),
+            'pending_investments': pending_investments.count(),
+            'total_invested_amount': confirmed_investments.aggregate(
+                total=Sum('amount')
+            )['total'] or 0,
+            'average_investment_size': confirmed_investments.aggregate(
+                avg=Avg('amount')
+            )['avg'] or 0,
+        }
+
+        investor_roi_data = ROIData.objects.filter(
+            investment__investor=user
+        ).select_related('investment', 'investment__listing')
+
+        context['roi_analysis'] = {
+            'total_returns': investor_roi_data.aggregate(
+                total=Sum('total_returns')
+            )['total'] or 0,
+            'total_roi_percentage': investor_roi_data.aggregate(
+                avg_roi=Avg('actual_roi_percentage')
+            )['avg_roi'] or 0,
+            'active_roi_records': investor_roi_data.count(),
+        }
+
+        context['recent_investments'] = investments[:5]
+
+        # Real 12-month cumulative portfolio data (for 1Y / 6M / 3M chart toggles)
+        import json
+        from datetime import date
+        today = date.today()
+        total_returns_val = float(context['roi_analysis']['total_returns'] or 0)
+        total_invested_val = float(context['investment_stats']['total_invested_amount'] or 0)
+        roi_ratio = (total_returns_val / total_invested_val) if total_invested_val > 0 else 0
+
+        perf_labels = []
+        perf_invested = []
+        perf_value = []
+        for offset in range(11, -1, -1):
+            year = today.year
+            month = today.month - offset
+            while month <= 0:
+                month += 12
+                year -= 1
+            next_month_start = date(year + 1, 1, 1) if month == 12 else date(year, month + 1, 1)
+            perf_labels.append(date(year, month, 1).strftime('%b %Y'))
+            cumulative = float(confirmed_investments.filter(
+                investment_date__lt=next_month_start
+            ).aggregate(total=Sum('amount'))['total'] or 0)
+            perf_invested.append(cumulative)
+            perf_value.append(round(cumulative * (1 + roi_ratio), 2))
+
+        context['perf_labels_json'] = json.dumps(perf_labels)
+        context['perf_invested_json'] = json.dumps(perf_invested)
+        context['perf_value_json'] = json.dumps(perf_value)
         
         return context
     

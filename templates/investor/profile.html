@@ -131,10 +131,10 @@
             <!-- <div class="d-flex justify-content-between align-items-center mb-4"> -->
             <div class="btn-group-box">    
                 <h4 class="fw-bold mb-0" style="color: #1e293b;">Portfolio Performance</h4>
-                <div class="btn-group">
-                    <button class="btn btn-outline-success btn-sm active">1Y</button>
-                    <button class="btn btn-outline-success btn-sm">6M</button>
-                    <button class="btn btn-outline-success btn-sm">3M</button>
+                <div class="btn-group" id="portfolioPeriodGroup">
+                    <button type="button" class="btn btn-outline-success btn-sm active" data-months="12">1Y</button>
+                    <button type="button" class="btn btn-outline-success btn-sm" data-months="6">6M</button>
+                    <button type="button" class="btn btn-outline-success btn-sm" data-months="3">3M</button>
                 </div>
             </div>
             <div class="portfolio-chart-wrapper">
@@ -588,13 +588,17 @@
         // Portfolio Performance Chart
         const ctx = document.getElementById('portfolioChart');
         if (ctx) {
+            const allLabels = {{ perf_labels_json|safe }};
+            const allValues = {{ perf_value_json|safe }};
+            const allInvested = {{ perf_invested_json|safe }};
+
             const portfolioChart = new Chart(ctx.getContext('2d'), {
                 type: 'line',
                 data: {
-                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    labels: allLabels,
                     datasets: [{
                         label: 'Portfolio Value',
-                        data: [100000, 105000, 108000, 112000, 115000, 118000, 122000, 125000, 128000, 132000, 135000, 140000],
+                        data: allValues,
                         borderColor: '#10b981',
                         backgroundColor: 'rgba(16, 185, 129, 0.1)',
                         borderWidth: 3,
@@ -606,7 +610,7 @@
                         pointBorderWidth: 2
                     }, {
                         label: 'Invested Amount',
-                        data: [100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000],
+                        data: allInvested,
                         borderColor: '#3b82f6',
                         backgroundColor: 'rgba(59, 130, 246, 0.1)',
                         borderWidth: 3,
@@ -669,6 +673,21 @@
                     }
                 }
             });
+
+            const periodGroup = document.getElementById('portfolioPeriodGroup');
+            if (periodGroup) {
+                periodGroup.querySelectorAll('button[data-months]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        const monthsCount = parseInt(this.dataset.months, 10) || 12;
+                        periodGroup.querySelectorAll('button').forEach(function (b) { b.classList.remove('active'); });
+                        this.classList.add('active');
+                        portfolioChart.data.labels = allLabels.slice(-monthsCount);
+                        portfolioChart.data.datasets[0].data = allValues.slice(-monthsCount);
+                        portfolioChart.data.datasets[1].data = allInvested.slice(-monthsCount);
+                        portfolioChart.update();
+                    });
+                });
+            }
         }
     });
 

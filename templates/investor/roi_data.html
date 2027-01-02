@@ -381,7 +381,11 @@
                 `;
             }, 1000);
             
-            new bootstrap.Modal(document.getElementById('monthDetailsModal')).show();
+            const modalEl = document.getElementById('monthDetailsModal');
+            if (modalEl && modalEl.parentElement !== document.body) {
+                document.body.appendChild(modalEl);
+            }
+            new bootstrap.Modal(modalEl).show();
         }
         
         function exportMonthData(month) {
